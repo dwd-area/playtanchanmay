@@ -18,14 +18,21 @@
     "pickAvatar": "Chọn bạn đồng hành",
     "pickColor": "Chọn màu của bạn",
     "roomNameDefault": "Phòng của {name}",
-    "invited": "Bạn được mời vào phòng {code}. Nhập tên rồi bấm Tham gia."
+    "invited": "Bạn được mời vào phòng {code}. Nhập tên rồi bấm Tham gia.",
+    "roomNamePlaceholder": "Tên phòng (không bắt buộc)",
+    "roomKeyPlaceholder": "Khóa phòng, ví dụ: friday-night (không bắt buộc)",
+    "roomKeyHelp": "Khóa: 8–24 chữ cái hoặc số, có thể có dấu gạch ngang giữa các nhóm. Bạn bè nhập khóa để vào phòng. Để trống để dùng khóa ngẫu nhiên."
   },
   "errors": {
     "generic": "Có lỗi xảy ra. Hãy tải lại trang và thử lại.",
     "ROOM_NOT_FOUND": "Không tìm thấy phòng. Kiểm tra lại mã.",
     "ROOM_FULL": "Phòng đã đầy.",
     "nameRequired": "Vui lòng nhập tên hiển thị.",
-    "ROOM_LOCKED": "Phòng này đã bị khóa."
+    "ROOM_LOCKED": "Phòng này đã bị khóa.",
+    "KEY_INVALID": "Khóa cần 8–24 chữ cái hoặc số (có thể có dấu gạch ngang giữa các nhóm).",
+    "KEY_TAKEN": "Khóa này đã được dùng. Hãy thử khóa khác.",
+    "TOO_MANY_ATTEMPTS": "Nhập sai khóa quá nhiều lần. Hãy chờ vài phút rồi thử lại.",
+    "FORBIDDEN": "Chỉ chủ phòng mới làm được việc này."
   },
   "lobby": {
     "title": "Phòng của tôi",
@@ -43,8 +50,6 @@
   "room": {
     "online": "Đang online ({count})",
     "you": "(bạn)",
-    "copyCode": "Sao chép mã",
-    "codeCopied": "Đã sao chép mã phòng",
     "startGame": "Bắt đầu {game}",
     "waitingPlayers": "Đang chờ đủ {count} người chơi…",
     "backToRoom": "Quay lại phòng",
@@ -307,6 +312,10 @@
     "confirmDelete": "Đồng ý xóa",
     "cancel": "Hủy",
     "kicked": "Bạn đã bị xóa khỏi phòng.",
-    "closed": "Phòng đã bị xóa."
+    "closed": "Phòng đã bị xóa.",
+    "key": "Khóa phòng",
+    "changeKey": "Đổi khóa",
+    "keyChanged": "Đã đổi khóa phòng",
+    "keyWarning": "Đổi khóa sẽ làm khóa cũ và các liên kết mời cũ ngừng hoạt động."
   }
 }

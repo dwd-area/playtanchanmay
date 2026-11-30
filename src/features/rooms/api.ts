@@ -1,15 +1,25 @@
 import { supabase } from '@/lib/supabase';
 
-export async function createRoom(name: string) {
-  const { data, error } = await supabase.rpc('create_room', { room_name: name });
+/** `key` empty = random 6-character key. Throws KEY_INVALID or KEY_TAKEN for custom keys. */
+export async function createRoom(name: string, key = '') {
+  const { data, error } = await supabase.rpc('create_room', { room_name: name, room_key: key.trim() || null });
   if (error) throw error;
-  return data;
+  return data as RoomRow;
 }
 
-export async function joinRoom(code: string) {
+/** Throws ROOM_NOT_FOUND, ROOM_LOCKED, ROOM_FULL or TOO_MANY_ATTEMPTS. */
+export async function joinRoom(code: string): Promise<RoomRow> {
   const { data, error } = await supabase.rpc('join_room', { room_code: code.trim() });
   if (error) throw error;
-  return data;
+  const row = (Array.isArray(data) ? data[0] : data) as RoomRow | undefined;
+  if (!row) throw new Error('ROOM_NOT_FOUND');
+  return row;
+}
+
+export async function setRoomKey(roomId: string, key: string): Promise<RoomRow> {
+  const { data, error } = await supabase.rpc('set_room_key', { rid: roomId, new_key: key });
+  if (error) throw error;
+  return data as RoomRow;
 }
 
 export async function listMyRooms() {

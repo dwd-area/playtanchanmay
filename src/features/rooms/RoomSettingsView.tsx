@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { useT } from '@/i18n';
 import type { MemberRow, RoomRow } from './api';
+import { isValidKey, normalizeKey } from './key';
 
 export interface RoomSettingsViewProps {
   room: RoomRow;
@@ -11,6 +12,7 @@ export interface RoomSettingsViewProps {
   onClose: () => void;
   onCopy: () => void;
   onShare?: () => void;
+  onChangeKey: (key: string) => void;
   onSave: (patch: { name: string; max_players: number; locked: boolean }) => void;
   onKick: (userId: string) => void;
   onLeave: () => void;
@@ -25,6 +27,8 @@ export function RoomSettingsView(p: RoomSettingsViewProps) {
   const [max, setMax] = useState(p.room.max_players);
   const [locked, setLocked] = useState(p.room.locked);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [key, setKey] = useState(p.room.code);
+  const keyChanged = normalizeKey(key) !== p.room.code;
   const dirty = name.trim() !== p.room.name || max !== p.room.max_players || locked !== p.room.locked;
   const field = 'w-full rounded-theme border-theme border-primary-soft bg-surface-2 p-2';
 
@@ -39,6 +43,24 @@ export function RoomSettingsView(p: RoomSettingsViewProps) {
             {p.onShare && <button className="shrink-0 rounded-theme border-theme border-primary px-3" onClick={p.onShare}>{t('roomSettings.share')}</button>}
           </div>
           <p className="mt-1 text-xs text-muted">{t('roomSettings.code', { code: p.room.code })}</p>
+          {isOwner && (
+            <div className="mt-2">
+              <label className="block text-sm">
+                {t('roomSettings.key')}
+                <div className="flex gap-2">
+                  <input className={field} value={key} maxLength={24} onChange={(e) => setKey(e.target.value.toUpperCase())} />
+                  <button
+                    className="shrink-0 rounded-theme border-theme border-primary px-3 disabled:opacity-50"
+                    disabled={!keyChanged || !isValidKey(key)}
+                    onClick={() => p.onChangeKey(normalizeKey(key))}
+                  >
+                    {t('roomSettings.changeKey')}
+                  </button>
+                </div>
+              </label>
+              <p className="mt-1 text-xs text-muted">{keyChanged && !isValidKey(key) ? t('landing.roomKeyHelp') : t('roomSettings.keyWarning')}</p>
+            </div>
+          )}
         </section>
 
         <section>

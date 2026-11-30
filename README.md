@@ -222,6 +222,10 @@ npm test                     # unit tests only (game rules)
 
 Open the app with `?i18n=keys` (dev only) to see keys instead of text. Add a language: new JSON file, then one import and one line in each map in `src/i18n/index.tsx`.
 
+## 4.1a Room keys
+
+When creating a room you can type a room name and your own key (8–24 letters or numbers, dashes allowed between groups, e.g. `friday-night`); leave it empty for a random 6-character key. Friends enter the key (or open `/join/<key>`) to get in. No password. Keys are case-insensitive and unique. The owner can change the key in room settings; the old key and old links then stop working. Wrong guesses are limited (8 misses per 10 minutes per account) and the lock switch closes a room to newcomers. Use a hard-to-guess key: anyone who knows it can join.
+
 ## 4.1b Invites and room settings
 
 The ⚙ button in the room header opens a pop-up: invite link (copy or share), members, and for the room owner: rename, max players, lock the room (nobody new can join), remove members, delete the room. Non-owners can leave. Removing someone only removes their membership; they can rejoin with the link unless the room is locked. Needs `npx supabase db reset` once (schema changed: `rooms.locked`, owner policies).

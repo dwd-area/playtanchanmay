@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+import { isValidKey, normalizeKey } from '@/features/rooms/key';
 import { loadGuestPrefs, signInGuest } from '@/features/auth/guest';
 import { TurnstileBox } from '@/features/auth/TurnstileBox';
 import { createRoom, joinRoom } from '@/features/rooms/api';
@@ -9,13 +10,15 @@ import { useT } from '@/i18n';
 
 export default function Landing() {
   const nav = useNavigate();
-  const invite = useParams().code?.toUpperCase().slice(0, 12) ?? '';
+  const invite = useParams().code?.toUpperCase().slice(0, 24) ?? '';
   const { t, tDyn } = useT();
   const [prefs] = useState(loadGuestPrefs);
   const [name, setName] = useState(prefs.name);
   const [avatar, setAvatar] = useState(prefs.avatar);
   const [colorIdx, setColorIdx] = useState(prefs.colorIdx);
   const [code, setCode] = useState(invite);
+  const [roomName, setRoomName] = useState('');
+  const [roomKey, setRoomKey] = useState('');
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -24,8 +27,12 @@ export default function Landing() {
     setBusy(true);
     setErr('');
     try {
+      if (mode === 'create' && roomKey.trim() && !isValidKey(roomKey)) throw new Error('KEY_INVALID');
       await signInGuest({ name, avatar, colorIdx }, token);
-      const room = mode === 'create' ? await createRoom(t('landing.roomNameDefault', { name: name.trim() })) : await joinRoom(code);
+      const room =
+        mode === 'create'
+          ? await createRoom(roomName.trim() || t('landing.roomNameDefault', { name: name.trim() }), normalizeKey(roomKey))
+          : await joinRoom(code);
       nav(`/room/${room.code}`);
     } catch (e: any) {
       const key = `errors.${e?.message}`;
@@ -50,11 +57,23 @@ export default function Landing() {
       <input className={input} placeholder={t('landing.namePlaceholder')} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
       <AvatarPicker avatar={avatar} colorIdx={colorIdx} onAvatar={setAvatar} onColor={setColorIdx} />
       <TurnstileBox onToken={setToken} />
-      <button className={btn} disabled={busy || !name.trim()} onClick={() => go('create')}>
-        {t('landing.createRoom')}
-      </button>
+      <section className="space-y-2 rounded-theme bg-surface-2 p-3">
+        <input className={input} placeholder={t('landing.roomNamePlaceholder')} value={roomName} maxLength={40} onChange={(e) => setRoomName(e.target.value)} />
+        <input
+          className={input}
+          placeholder={t('landing.roomKeyPlaceholder')}
+          value={roomKey}
+          maxLength={24}
+          autoCapitalize="none"
+          onChange={(e) => setRoomKey(e.target.value.toUpperCase())}
+        />
+        <p className="text-xs text-muted">{t('landing.roomKeyHelp')}</p>
+        <button className={`${btn} w-full`} disabled={busy || !name.trim()} onClick={() => go('create')}>
+          {t('landing.createRoom')}
+        </button>
+      </section>
       <div className="flex gap-2">
-        <input className={input} placeholder={t('landing.roomCodePlaceholder')} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <input className={input} placeholder={t('landing.roomCodePlaceholder')} value={code} maxLength={24} onChange={(e) => setCode(e.target.value.toUpperCase())} />
         <button className={btn} disabled={busy || !name.trim() || !code} onClick={() => go('join')}>
           {t('landing.join')}
         </button>

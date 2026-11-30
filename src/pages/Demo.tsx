@@ -186,6 +186,7 @@ function DemoRoomSettings() {
           inviteUrl={`${window.location.origin}/join/${room.code}`}
           onClose={() => setOpen(false)}
           onCopy={() => toast('Demo: link copied')}
+          onChangeKey={(k) => { setRoom({ ...room, code: k }); toast('Demo: key changed'); }}
           onSave={(p) => { setRoom({ ...room, ...p }); toast('Demo: saved'); }}
           onKick={(id) => { setMembers((m) => m.filter((x) => x.userId !== id)); toast('Demo: removed'); }}
           onLeave={() => { setOpen(false); toast('Demo: left'); }}

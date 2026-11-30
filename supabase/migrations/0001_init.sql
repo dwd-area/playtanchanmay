@@ -9,7 +9,8 @@ create table public.profiles (
 
 create table public.rooms (
   id uuid primary key default gen_random_uuid(),
-  code text unique not null,
+  -- The room key friends type to enter: A-Z, 0-9 and dashes, stored upper-case. Custom keys need 8+ characters (see create_room).
+  code text unique not null check (code ~ '^[A-Z0-9]+(-[A-Z0-9]+)*$' and char_length(code) between 6 and 24),
   name text not null check (char_length(name) between 1 and 40),
   owner_id uuid not null references auth.users,
   max_players int not null default 10 check (max_players between 2 and 10),
@@ -90,25 +91,68 @@ returns boolean language sql stable security definer set search_path = public as
   );
 $$;
 
-create or replace function public.create_room(room_name text)
+-- Failed room-key guesses, to slow down people trying keys at random. Only reachable through join_room().
+create table public.join_attempts (
+  user_id uuid not null,
+  at timestamptz not null default now()
+);
+create index on public.join_attempts (user_id, at desc);
+
+-- Normalizes and validates a custom key. Raises KEY_INVALID.
+create or replace function public.clean_room_key(k text)
+returns text language plpgsql immutable as $$
+declare c text := upper(btrim(coalesce(k, '')));
+begin
+  if c !~ '^[A-Z0-9]+(-[A-Z0-9]+)*$' or char_length(c) < 8 or char_length(c) > 24 then
+    raise exception 'KEY_INVALID';
+  end if;
+  return c;
+end $$;
+
+-- room_key null = random 6-character key; otherwise a custom key (8-24 letters, numbers, dashes).
+create or replace function public.create_room(room_name text, room_key text default null)
 returns public.rooms language plpgsql security definer set search_path = public as $$
 declare r public.rooms; c text;
 begin
-  loop
-    c := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
-    exit when not exists (select 1 from rooms where code = c);
-  end loop;
+  if room_key is null or btrim(room_key) = '' then
+    loop
+      c := upper(substr(md5(random()::text || clock_timestamp()::text), 1, 6));
+      exit when not exists (select 1 from rooms where code = c);
+    end loop;
+  else
+    c := public.clean_room_key(room_key);
+    if exists (select 1 from rooms where code = c) then raise exception 'KEY_TAKEN'; end if;
+  end if;
   insert into rooms (code, name, owner_id) values (c, room_name, auth.uid()) returning * into r;
   insert into room_members (room_id, user_id) values (r.id, auth.uid());
   return r;
 end $$;
 
-create or replace function public.join_room(room_code text)
+-- Owner changes the key. The old key and old invite links stop working.
+create or replace function public.set_room_key(rid uuid, new_key text)
 returns public.rooms language plpgsql security definer set search_path = public as $$
+declare r public.rooms; c text := public.clean_room_key(new_key);
+begin
+  if not exists (select 1 from rooms where id = rid and owner_id = auth.uid()) then raise exception 'FORBIDDEN'; end if;
+  if exists (select 1 from rooms where code = c and id <> rid) then raise exception 'KEY_TAKEN'; end if;
+  update rooms set code = c where id = rid returning * into r;
+  return r;
+end $$;
+
+-- Returns zero rows when the key does not exist (and counts the miss), so the miss can be recorded.
+create or replace function public.join_room(room_code text)
+returns setof public.rooms language plpgsql security definer set search_path = public as $$
 declare r public.rooms;
 begin
-  select * into r from rooms where code = upper(room_code);
-  if not found then raise exception 'ROOM_NOT_FOUND'; end if;
+  delete from join_attempts where at < now() - interval '1 day';
+  if (select count(*) from join_attempts where user_id = auth.uid() and at > now() - interval '10 minutes') >= 8 then
+    raise exception 'TOO_MANY_ATTEMPTS';
+  end if;
+  select * into r from rooms where code = upper(btrim(room_code));
+  if not found then
+    insert into join_attempts (user_id) values (auth.uid());
+    return;
+  end if;
   if r.locked and not exists (select 1 from room_members where room_id = r.id and user_id = auth.uid()) then
     raise exception 'ROOM_LOCKED';
   end if;
@@ -117,7 +161,7 @@ begin
     raise exception 'ROOM_FULL';
   end if;
   insert into room_members (room_id, user_id) values (r.id, auth.uid()) on conflict do nothing;
-  return r;
+  return next r;
 end $$;
 
 -- Called by Edge Functions with the service role. Returns 'ok', 'user' (personal limit), 'global' (shared cap) or 'denied'.
@@ -156,6 +200,7 @@ alter table public.image_reactions enable row level security;
 alter table public.image_comments enable row level security;
 alter table public.game_results enable row level security;
 alter table public.ai_usage enable row level security;
+alter table public.join_attempts enable row level security; -- no policies: only join_room() touches it
 
 create policy "profiles read own or roommates" on public.profiles for select to authenticated
   using (id = auth.uid() or exists (

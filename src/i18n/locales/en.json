@@ -18,14 +18,21 @@
     "pickAvatar": "Pick your buddy",
     "pickColor": "Pick your color",
     "roomNameDefault": "{name}'s room",
-    "invited": "You're invited to room {code}. Enter your name and press Join."
+    "invited": "You're invited to room {code}. Enter your name and press Join.",
+    "roomNamePlaceholder": "Room name (optional)",
+    "roomKeyPlaceholder": "Room key, e.g. friday-night (optional)",
+    "roomKeyHelp": "Key: 8–24 letters or numbers, dashes allowed between them. Friends enter it to join. Leave empty for a random one."
   },
   "errors": {
     "generic": "Something went wrong. Refresh and try again.",
     "ROOM_NOT_FOUND": "Room not found. Check the code.",
     "ROOM_FULL": "This room is full.",
     "nameRequired": "Please enter a display name.",
-    "ROOM_LOCKED": "This room is locked."
+    "ROOM_LOCKED": "This room is locked.",
+    "KEY_INVALID": "The key needs 8–24 letters or numbers (dashes allowed between them).",
+    "KEY_TAKEN": "That key is already used. Try another.",
+    "TOO_MANY_ATTEMPTS": "Too many wrong keys. Wait a few minutes and try again.",
+    "FORBIDDEN": "Only the room owner can do that."
   },
   "lobby": {
     "title": "My rooms",
@@ -43,8 +50,6 @@
   "room": {
     "online": "Online ({count})",
     "you": "(you)",
-    "copyCode": "Copy code",
-    "codeCopied": "Room code copied",
     "startGame": "Start {game}",
     "waitingPlayers": "Waiting for {count} players…",
     "backToRoom": "Back to room",
@@ -307,6 +312,10 @@
     "confirmDelete": "Yes, delete",
     "cancel": "Cancel",
     "kicked": "You were removed from the room.",
-    "closed": "The room was deleted."
+    "closed": "The room was deleted.",
+    "key": "Room key",
+    "changeKey": "Change key",
+    "keyChanged": "Room key changed",
+    "keyWarning": "Changing the key stops the old key and old invite links from working."
   }
 }

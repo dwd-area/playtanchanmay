@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
-import { deleteRoom, inviteUrl, kickMember, leaveRoom, listMembers, updateRoom, type MemberRow, type RoomRow } from './api';
+import { deleteRoom, inviteUrl, kickMember, leaveRoom, listMembers, setRoomKey, updateRoom, type MemberRow, type RoomRow } from './api';
 import { RoomSettingsView } from './RoomSettingsView';
 import type { Chan } from '@/games/useGame';
 
@@ -43,6 +43,15 @@ export function RoomSettings({ room, meId, chan, onRoomChange, onClose }: Props)
         toast(t('roomSettings.linkCopied'));
       }}
       onShare={typeof navigator.share === 'function' ? () => void navigator.share({ title: room.name, url }).catch(() => {}) : undefined}
+      onChangeKey={(key) =>
+        setRoomKey(room.id, key)
+          .then((r) => {
+            onRoomChange(r);
+            chan.send('room:settings', null);
+            toast(t('roomSettings.keyChanged'));
+          })
+          .catch(fail)
+      }
       onSave={(patch) =>
         updateRoom(room.id, patch)
           .then((r) => {

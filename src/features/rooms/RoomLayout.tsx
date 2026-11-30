@@ -107,6 +107,12 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
     for (const [id, name] of prev) if (!now.has(id)) toast(t('room.left', { name }));
   }, [peers]);
 
+  // The owner can change the room key: keep this page's address in step (no reload, nobody disconnects).
+  useEffect(() => {
+    if (room.code === initialRoom.code) return;
+    window.history.replaceState(window.history.state, '', window.location.pathname.replace(/\/room\/[^/]+/, `/room/${room.code}`));
+  }, [room.code]);
+
   // Settings changes, removal and deletion arrive as content-free pings; each client re-checks the database.
   useEffect(
     () =>
