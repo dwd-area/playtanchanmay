@@ -23,21 +23,31 @@ const REPLIES = {
   vi: ['Xin phép gợi ý Tic-Tac-Toe: ít rủi ro, nhiều kịch tính.', 'Cây bảo bạn nên uống nước. Bạn cũng vậy.', 'Câu hỏi hay. Tôi sẽ giả vờ suy nghĩ một chút.'],
 };
 
+const DM_PEERS = [{ id: 'a', name: 'An' }, { id: 'b', name: 'Binh' }];
+
 function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: string }) => void }) {
   const { t, tDyn, lang } = useT();
   const toast = useToast();
-  const [msgs, setMsgs] = useState<DemoMsg[]>([{ id: 1, who: 'An', body: 'hi!', kind: 'user' }]);
+  const [threads, setThreads] = useState<Record<string, DemoMsg[]>>({ room: [{ id: 1, who: 'An', body: 'hi!', kind: 'user' }], a: [], b: [] });
+  const [active, setActive] = useState('room');
+  const [unread, setUnread] = useState<Record<string, boolean>>({});
   const [text, setText] = useState('');
   const [askMode, setAskMode] = useState(false);
   const [bilingual, setBilingual] = useState(false);
   const [thinking, setThinking] = useState(false);
   const asks = useRef(0);
   const next = useRef(2);
+  const activeRef = useRef(active);
+  activeRef.current = active;
   const input = useRef<HTMLInputElement>(null);
+  const inRoom = active === 'room';
+
+  const push = (thread: string, m: Omit<DemoMsg, 'id'>) =>
+    setThreads((th) => ({ ...th, [thread]: [...th[thread], { ...m, id: next.current++ }] }));
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.altKey && e.key.toLowerCase() === 'b') {
+      if (e.altKey && e.key.toLowerCase() === 'b' && activeRef.current === 'room') {
         e.preventDefault();
         setAskMode((v) => !v);
         input.current?.focus();
@@ -45,16 +55,35 @@ function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: stri
     };
     window.addEventListener('keydown', onKey);
     toast(t('butler.hint'));
-    return () => window.removeEventListener('keydown', onKey);
+    // Fake incoming private message from An after a few seconds, to show the unread dot.
+    const id = window.setTimeout(() => {
+      push('a', { who: 'An', body: lang === 'vi' ? 'Này, tí chơi game không?' : 'Hey, game later?', kind: 'user' });
+      if (activeRef.current !== 'a') {
+        setUnread((u) => ({ ...u, a: true }));
+        toast(t('chat.newDm', { name: 'An' }));
+      }
+    }, 8000);
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      window.clearTimeout(id);
+    };
   }, []);
+
+  function open(id: string) {
+    setActive(id);
+    setUnread((u) => ({ ...u, [id]: false }));
+  }
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
     const body = text.trim();
     if (!body) return;
     setText('');
-    setMsgs((m) => [...m, { id: next.current++, who: 'You', body, kind: askMode ? 'ask' : 'user' }]);
-    if (!askMode) return;
+    const thread = active;
+    const ask = askMode && thread === 'room';
+    push(thread, { who: 'You', body, kind: ask ? 'ask' : 'user' });
+    if (thread !== 'room') return;
+    if (!ask) return;
     asks.current++;
     setThinking(true);
     onButler({ thinking: true });
@@ -65,35 +94,53 @@ function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: stri
       const pick = REPLIES[lang][asks.current % 3];
       const other = REPLIES[lang === 'en' ? 'vi' : 'en'][asks.current % 3];
       const reply = bilingual ? `${pick}\n${other}` : pick;
-      setMsgs((m) => [...m, { id: next.current++, who: 'Butler', body: reply, kind: 'butler' }]);
+      push('room', { who: 'Butler', body: reply, kind: 'butler' });
       onButler({ say: reply });
     }, 2500);
   }
 
+  const tab = (sel: boolean) =>
+    `shrink-0 rounded-theme border-theme px-2 py-1 text-sm ${sel ? 'border-primary bg-primary-soft' : 'border-primary-soft bg-surface'}`;
+  const peerName = DM_PEERS.find((p) => p.id === active)?.name ?? '';
+
   return (
-    <div className="flex h-80 flex-col rounded-theme bg-surface p-3">
-      <div className="flex-1 space-y-1 overflow-y-auto">
-        {msgs.map((m) => (
-          <div key={m.id} className="whitespace-pre-line">
-            <b className="text-primary">{m.kind === 'butler' ? `🎩 ${t('chat.butler')}` : m.who}{m.kind === 'ask' ? ' 🎩' : ''}</b>: {m.body}
-          </div>
+    <div className="rounded-theme bg-surface p-3">
+      <div className="mb-2 flex gap-1 overflow-x-auto" role="tablist">
+        <button role="tab" aria-selected={inRoom} className={tab(inRoom)} onClick={() => open('room')}>{t('chat.tabRoom')}</button>
+        {DM_PEERS.map((p) => (
+          <button key={p.id} role="tab" aria-selected={active === p.id} className={tab(active === p.id)} onClick={() => open(p.id)}>
+            {p.name}
+            {unread[p.id] && <span aria-label={t('chat.unread')} className="ml-1 text-accent">●</span>}
+          </button>
         ))}
-        {thinking && <p className="italic text-muted">🎩 {t('chat.butlerThinking')}</p>}
       </div>
-      {askMode && (
-        <label className="mt-1 flex items-center gap-2 text-xs text-muted">
-          <input type="checkbox" checked={bilingual} onChange={(e) => setBilingual(e.target.checked)} />
-          {t('butler.bilingual')}
-        </label>
-      )}
-      <form onSubmit={submit} className="mt-2 flex gap-2">
-        <input ref={input} className="flex-1 rounded-theme bg-surface-2 p-2" value={text} maxLength={500}
-          placeholder={askMode ? t('chat.askPlaceholder') : t('chat.placeholder')} onChange={(e) => setText(e.target.value)} />
-        <button type="button" aria-pressed={askMode} title={t('chat.askButler')}
-          className={`rounded-theme border-theme px-2 ${askMode ? 'border-primary bg-primary-soft' : 'border-primary-soft'}`}
-          onClick={() => setAskMode(!askMode)}>🎩</button>
-        <button className="rounded-theme bg-primary px-3 text-white" disabled={thinking}>{t('chat.send')}</button>
-      </form>
+      {!inRoom && <p className="mb-1 text-xs text-muted">{t('chat.dmNote', { name: peerName })}</p>}
+      <div className="flex h-72 flex-col">
+        <div className="flex-1 space-y-1 overflow-y-auto">
+          {threads[active].map((m) => (
+            <div key={m.id} className="whitespace-pre-line">
+              <b className="text-primary">{m.kind === 'butler' ? `🎩 ${t('chat.butler')}` : m.who}{m.kind === 'ask' ? ' 🎩' : ''}</b>: {m.body}
+            </div>
+          ))}
+          {inRoom && thinking && <p className="italic text-muted">🎩 {t('chat.butlerThinking')}</p>}
+        </div>
+        {askMode && inRoom && (
+          <label className="mt-1 flex items-center gap-2 text-xs text-muted">
+            <input type="checkbox" checked={bilingual} onChange={(e) => setBilingual(e.target.checked)} />
+            {t('butler.bilingual')}
+          </label>
+        )}
+        <form onSubmit={submit} className="mt-2 flex gap-2">
+          <input ref={input} className="flex-1 rounded-theme bg-surface-2 p-2" value={text} maxLength={500}
+            placeholder={askMode && inRoom ? t('chat.askPlaceholder') : t('chat.placeholder')} onChange={(e) => setText(e.target.value)} />
+          {inRoom && (
+            <button type="button" aria-pressed={askMode} title={t('chat.askButler')}
+              className={`rounded-theme border-theme px-2 ${askMode ? 'border-primary bg-primary-soft' : 'border-primary-soft'}`}
+              onClick={() => setAskMode(!askMode)}>🎩</button>
+          )}
+          <button className="rounded-theme bg-primary px-3 text-white" disabled={thinking && inRoom}>{t('chat.send')}</button>
+        </form>
+      </div>
     </div>
   );
 }

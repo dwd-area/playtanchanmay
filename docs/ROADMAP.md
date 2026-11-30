@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Step 4 (vibes + clock) built. Step 5 (direct messages) is next.
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Next: plan.md phases (invites, games, gallery, deployment).
 
 ## 1. Working locally today
 
@@ -69,7 +69,7 @@ Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Ste
 - Theme and light/dark mode
 - Language
 - Music volume, selected vibe and clock on/off
-- DM "last read" markers
+- DM "last read" markers (one JSON entry per room)
 - Butler "hint seen" flag
 - Last-used display name, avatar and color (prefills the Landing page)
 

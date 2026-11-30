@@ -202,6 +202,10 @@ src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
 src/pages/              Landing, Lobby, Room, Library, AiCorner
 ```
 
+## 4.00 Direct messages
+
+The chat box has a **Room** tab plus one tab per member currently online. A dot marks unread private messages. Private threads are visible only to the two people (database policy), the Butler never reads them, and they are not end-to-end encrypted: the project owner can read them in Supabase Studio. Members must be in the same room to message each other. Needs `npx supabase db reset` once if you set up the database before the Butler/DM schema change.
+
 ## 4.0 Vibes and clock
 
 The room header has a music picker, volume slider and clock toggle (saved in this browser only). The sounds (rain, café, soft pad) are generated in the browser, so no audio files or licences are involved yet. To use real tracks, add files to `public/assets/music/` and add `src` to an entry in `src/features/vibes/vibes.ts`.

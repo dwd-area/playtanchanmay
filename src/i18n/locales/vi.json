@@ -63,7 +63,11 @@
     "askButler": "Hỏi Quản gia",
     "askPlaceholder": "Hỏi Quản gia bất cứ điều gì…",
     "butlerThinking": "Quản gia đang suy nghĩ…",
-    "normalChat": "Về khung chat"
+    "normalChat": "Về khung chat",
+    "tabRoom": "Phòng",
+    "unread": "Tin nhắn chưa đọc",
+    "newDm": "Tin nhắn riêng mới từ {name}",
+    "dmNote": "Riêng tư giữa bạn và {name}. Không mã hóa đầu cuối."
   },
   "hangout": {
     "studyTitle": "📚 Góc học",

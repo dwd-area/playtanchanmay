@@ -63,7 +63,11 @@
     "askButler": "Ask the Butler",
     "askPlaceholder": "Ask the Butler anything…",
     "butlerThinking": "The Butler is thinking…",
-    "normalChat": "Back to chat"
+    "normalChat": "Back to chat",
+    "tabRoom": "Room",
+    "unread": "Unread messages",
+    "newDm": "New private message from {name}",
+    "dmNote": "Private between you and {name}. Not end-to-end encrypted."
   },
   "hangout": {
     "studyTitle": "📚 Study nook",

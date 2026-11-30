@@ -154,7 +154,7 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
             </li>
           ))}
         </ul>
-        <ChatPanel roomId={room.id} userId={me.id} chan={chan} onButler={onButler} />
+        <ChatPanel roomId={room.id} userId={me.id} chan={chan} peers={peers} onButler={onButler} />
       </aside>
     </div>
   );
