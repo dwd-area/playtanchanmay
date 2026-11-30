@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four, Draw & Guess and Jigsaw done. Next: invites, gallery, AI features, deployment.
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four, Draw & Guess and Jigsaw done. Invites and room settings done. Next: gallery, AI features, deployment.
 
 ## 1. Working locally today
 
@@ -111,7 +111,6 @@ Not synced to the database on purpose: the identity lives in the same local stor
 - Tabs per person, unread dots
 
 **Later (from plan.md)**
-- Room invitations and room settings
 - Games: Connect Four, Drawing and Guessing, Jigsaw; hidden-information games (Werewolf) need server-side state
 - Gallery page with upload, reactions and comments; activity feed
 - AI: trivia generator, hints, AI opponents, per-game personas

@@ -17,13 +17,15 @@
     "roomCodePlaceholder": "Mã phòng",
     "pickAvatar": "Chọn bạn đồng hành",
     "pickColor": "Chọn màu của bạn",
-    "roomNameDefault": "Phòng của {name}"
+    "roomNameDefault": "Phòng của {name}",
+    "invited": "Bạn được mời vào phòng {code}. Nhập tên rồi bấm Tham gia."
   },
   "errors": {
     "generic": "Có lỗi xảy ra. Hãy tải lại trang và thử lại.",
     "ROOM_NOT_FOUND": "Không tìm thấy phòng. Kiểm tra lại mã.",
     "ROOM_FULL": "Phòng đã đầy.",
-    "nameRequired": "Vui lòng nhập tên hiển thị."
+    "nameRequired": "Vui lòng nhập tên hiển thị.",
+    "ROOM_LOCKED": "Phòng này đã bị khóa."
   },
   "lobby": {
     "title": "Phòng của tôi",
@@ -283,5 +285,28 @@
       "cafe": "Quán cà phê yên tĩnh",
       "pad": "Giai điệu êm"
     }
+  },
+  "roomSettings": {
+    "title": "Cài đặt phòng",
+    "invite": "Liên kết mời",
+    "copyLink": "Sao chép liên kết",
+    "share": "Chia sẻ",
+    "linkCopied": "Đã sao chép liên kết mời",
+    "code": "Mã phòng: {code}",
+    "members": "Thành viên ({count}/{max})",
+    "owner": "chủ phòng",
+    "kick": "Xóa khỏi phòng",
+    "name": "Tên phòng",
+    "maxPlayers": "Số người tối đa",
+    "lock": "Khóa phòng (không ai mới vào được)",
+    "save": "Lưu",
+    "saved": "Đã lưu",
+    "leave": "Rời phòng",
+    "delete": "Xóa phòng",
+    "deleteWarning": "Thao tác này xóa phòng và tin nhắn của phòng với mọi người. Không thể hoàn tác.",
+    "confirmDelete": "Đồng ý xóa",
+    "cancel": "Hủy",
+    "kicked": "Bạn đã bị xóa khỏi phòng.",
+    "closed": "Phòng đã bị xóa."
   }
 }

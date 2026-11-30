@@ -17,13 +17,15 @@
     "roomCodePlaceholder": "Room code",
     "pickAvatar": "Pick your buddy",
     "pickColor": "Pick your color",
-    "roomNameDefault": "{name}'s room"
+    "roomNameDefault": "{name}'s room",
+    "invited": "You're invited to room {code}. Enter your name and press Join."
   },
   "errors": {
     "generic": "Something went wrong. Refresh and try again.",
     "ROOM_NOT_FOUND": "Room not found. Check the code.",
     "ROOM_FULL": "This room is full.",
-    "nameRequired": "Please enter a display name."
+    "nameRequired": "Please enter a display name.",
+    "ROOM_LOCKED": "This room is locked."
   },
   "lobby": {
     "title": "My rooms",
@@ -283,5 +285,28 @@
       "cafe": "Quiet café",
       "pad": "Soft pad"
     }
+  },
+  "roomSettings": {
+    "title": "Room settings",
+    "invite": "Invite link",
+    "copyLink": "Copy link",
+    "share": "Share",
+    "linkCopied": "Invite link copied",
+    "code": "Room code: {code}",
+    "members": "Members ({count}/{max})",
+    "owner": "owner",
+    "kick": "Remove",
+    "name": "Room name",
+    "maxPlayers": "Max players",
+    "lock": "Lock room (nobody new can join)",
+    "save": "Save",
+    "saved": "Saved",
+    "leave": "Leave room",
+    "delete": "Delete room",
+    "deleteWarning": "This deletes the room and its chat for everyone. It cannot be undone.",
+    "confirmDelete": "Yes, delete",
+    "cancel": "Cancel",
+    "kicked": "You were removed from the room.",
+    "closed": "The room was deleted."
   }
 }

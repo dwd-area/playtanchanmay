@@ -1,7 +1,8 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { Outlet, useParams } from 'react-router-dom';
+import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
-import { joinRoom } from '@/features/rooms/api';
+import { amIMember, joinRoom, type RoomRow } from '@/features/rooms/api';
+import { RoomSettings } from '@/features/rooms/RoomSettings';
 import { useSession } from '@/features/auth/useSession';
 import { useRoomChannel, type Me, type Peer } from '@/features/rooms/useRoomChannel';
 import { getGame } from '@/games/registry';
@@ -18,7 +19,7 @@ export interface GameSession {
 }
 
 interface RoomCtx {
-  room: { id: string; name: string; code: string };
+  room: RoomRow;
   me: Me;
   peers: Peer[];
   chan: Chan;
@@ -39,7 +40,7 @@ export default function RoomLayout() {
   const { code } = useParams();
   const { user } = useSession();
   const { t, tDyn } = useT();
-  const [room, setRoom] = useState<RoomCtx['room'] | null>(null);
+  const [room, setRoom] = useState<RoomRow | null>(null);
   const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState('');
 
@@ -66,7 +67,10 @@ export default function RoomLayout() {
   return <RoomShell room={room} me={me} />;
 }
 
-function RoomShell({ room, me }: { room: RoomCtx['room']; me: Me }) {
+function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
+  const nav = useNavigate();
+  const [room, setRoomState] = useState(initialRoom);
+  const [showSettings, setShowSettings] = useState(false);
   const { t, tDyn } = useT();
   const toast = useToast();
   const { peers, status, send, on, updateMe } = useRoomChannel(room.id, me);
@@ -103,6 +107,38 @@ function RoomShell({ room, me }: { room: RoomCtx['room']; me: Me }) {
     for (const [id, name] of prev) if (!now.has(id)) toast(t('room.left', { name }));
   }, [peers]);
 
+  // Settings changes, removal and deletion arrive as content-free pings; each client re-checks the database.
+  useEffect(
+    () =>
+      on('room:settings', () => {
+        void supabase.from('rooms').select('*').eq('id', room.id).maybeSingle().then(({ data }) => data && setRoomState(data as RoomRow));
+      }),
+    [on, room.id]
+  );
+  useEffect(
+    () =>
+      on('room:kick', (m: { userId: string }) => {
+        if (m?.userId !== me.id) return;
+        void amIMember(room.id, me.id).then((still) => {
+          if (still) return;
+          toast(t('roomSettings.kicked'));
+          nav('/lobby');
+        });
+      }),
+    [on, room.id, me.id]
+  );
+  useEffect(
+    () =>
+      on('room:closed', () => {
+        void supabase.from('rooms').select('id').eq('id', room.id).maybeSingle().then(({ data }) => {
+          if (data) return;
+          toast(t('roomSettings.closed'));
+          nav('/lobby');
+        });
+      }),
+    [on, room.id]
+  );
+
   const pick = (id: string | null) => {
     const g = id ? getGame(id) : null;
     const next = id && g ? { id, seats: peers.slice(0, g.maxPlayers).map((p) => p.userId) } : null;
@@ -123,18 +159,18 @@ function RoomShell({ room, me }: { room: RoomCtx['room']; me: Me }) {
           <div className="flex flex-wrap items-center gap-2">
             <button
               className="rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm"
-              onClick={() => {
-                void navigator.clipboard?.writeText(room.code).catch(() => {});
-                toast(t('room.codeCopied'));
-              }}
+              onClick={() => setShowSettings(true)}
             >
-              {t('room.copyCode')} · {room.code}
+              ⚙ {t('roomSettings.title')} · {room.code}
             </button>
             <VibesBar />
             <SettingsBar />
           </div>
         </header>
         <Outlet />
+        {showSettings && (
+          <RoomSettings room={room} meId={me.id} chan={chan} onRoomChange={setRoomState} onClose={() => setShowSettings(false)} />
+        )}
       </div>
     </Ctx.Provider>
   );

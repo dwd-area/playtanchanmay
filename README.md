@@ -222,11 +222,16 @@ npm test                     # unit tests only (game rules)
 
 Open the app with `?i18n=keys` (dev only) to see keys instead of text. Add a language: new JSON file, then one import and one line in each map in `src/i18n/index.tsx`.
 
+## 4.1b Invites and room settings
+
+The ⚙ button in the room header opens a pop-up: invite link (copy or share), members, and for the room owner: rename, max players, lock the room (nobody new can join), remove members, delete the room. Non-owners can leave. Removing someone only removes their membership; they can rejoin with the link unless the room is locked. Needs `npx supabase db reset` once (schema changed: `rooms.locked`, owner policies).
+
 ## 4.2 Routes
 
 | Path | What |
 |---|---|
 | `/` | Landing (name, avatar, create or join) |
+| `/join/:code` | Invite link: Landing with the room code filled in |
 | `/room/:code` | Hangout: scene, game list, chat, Butler |
 | `/room/:code/games/:gameId` | Full-screen page for one game, e.g. `/room/AB12CD/games/connect4` |
 | `/demo`, `/demo/games/:gameId` | UI-only preview, no backend |

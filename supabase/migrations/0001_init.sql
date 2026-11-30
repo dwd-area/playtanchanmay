@@ -13,6 +13,7 @@ create table public.rooms (
   name text not null check (char_length(name) between 1 and 40),
   owner_id uuid not null references auth.users,
   max_players int not null default 10 check (max_players between 2 and 10),
+  locked boolean not null default false,  -- true = nobody new can join
   created_at timestamptz not null default now()
 );
 
@@ -108,6 +109,9 @@ declare r public.rooms;
 begin
   select * into r from rooms where code = upper(room_code);
   if not found then raise exception 'ROOM_NOT_FOUND'; end if;
+  if r.locked and not exists (select 1 from room_members where room_id = r.id and user_id = auth.uid()) then
+    raise exception 'ROOM_LOCKED';
+  end if;
   if not exists (select 1 from room_members where room_id = r.id and user_id = auth.uid())
      and (select count(*) from room_members where room_id = r.id) >= r.max_players then
     raise exception 'ROOM_FULL';
@@ -161,10 +165,19 @@ create policy "profiles insert own" on public.profiles for insert to authenticat
 create policy "profiles update own" on public.profiles for update to authenticated using (id = auth.uid());
 
 create policy "rooms read members" on public.rooms for select to authenticated using (public.is_room_member(id));
-create policy "rooms update owner" on public.rooms for update to authenticated using (owner_id = auth.uid());
+create policy "rooms update owner" on public.rooms for update to authenticated
+  using (owner_id = auth.uid())
+  with check (owner_id = auth.uid()
+    and max_players >= (select count(*) from public.room_members m where m.room_id = rooms.id));
+create policy "rooms delete owner" on public.rooms for delete to authenticated using (owner_id = auth.uid());
 
 create policy "members read" on public.room_members for select to authenticated using (public.is_room_member(room_id));
-create policy "members leave" on public.room_members for delete to authenticated using (user_id = auth.uid());
+-- Members can leave; the room owner can also remove others (but the owner row itself stays until the room is deleted).
+create policy "members leave or kicked" on public.room_members for delete to authenticated
+  using (
+    (user_id = auth.uid() and not exists (select 1 from public.rooms r where r.id = room_id and r.owner_id = auth.uid()))
+    or (user_id <> auth.uid() and exists (select 1 from public.rooms r where r.id = room_id and r.owner_id = auth.uid()))
+  );
 
 create policy "messages read" on public.messages for select to authenticated
   using (public.is_room_member(room_id)

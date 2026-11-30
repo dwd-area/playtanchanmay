@@ -28,6 +28,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/join/:code" element={<Landing />} />
               <Route path="/demo" element={<Demo />} />
               <Route path="/demo/games/:gameId" element={<DemoGame />} />
               <Route path="/lobby" element={<Protected><Lobby /></Protected>} />

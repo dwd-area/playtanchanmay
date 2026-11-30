@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { loadGuestPrefs, signInGuest } from '@/features/auth/guest';
 import { TurnstileBox } from '@/features/auth/TurnstileBox';
 import { createRoom, joinRoom } from '@/features/rooms/api';
@@ -9,12 +9,13 @@ import { useT } from '@/i18n';
 
 export default function Landing() {
   const nav = useNavigate();
+  const invite = useParams().code?.toUpperCase().slice(0, 12) ?? '';
   const { t, tDyn } = useT();
   const [prefs] = useState(loadGuestPrefs);
   const [name, setName] = useState(prefs.name);
   const [avatar, setAvatar] = useState(prefs.avatar);
   const [colorIdx, setColorIdx] = useState(prefs.colorIdx);
-  const [code, setCode] = useState('');
+  const [code, setCode] = useState(invite);
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
@@ -45,6 +46,7 @@ export default function Landing() {
       </div>
       <h1 className="font-display text-3xl text-primary">PlayTogether</h1>
       <p className="text-muted">{t('app.tagline')}</p>
+      {invite && <p className="rounded-theme bg-surface-2 p-2 text-sm">{t('landing.invited', { code: invite })}</p>}
       <input className={input} placeholder={t('landing.namePlaceholder')} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
       <AvatarPicker avatar={avatar} colorIdx={colorIdx} onAvatar={setAvatar} onColor={setColorIdx} />
       <TurnstileBox onToken={setToken} />

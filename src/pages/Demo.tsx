@@ -2,6 +2,8 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
 import { useNavigate } from 'react-router-dom';
+import { RoomSettingsView } from '@/features/rooms/RoomSettingsView';
+import type { MemberRow, RoomRow } from '@/features/rooms/api';
 import { GamePicker } from '@/games/GamePicker';
 import { GAMES } from '@/games/registry';
 import { VibesBar } from '@/features/vibes/VibesBar';
@@ -157,6 +159,43 @@ function DemoGameLinks() {
   );
 }
 
+// Fake room settings: same pop-up as the real room, with local fake data and no backend.
+function DemoRoomSettings() {
+  const toast = useToast();
+  const [open, setOpen] = useState(false);
+  const [owner, setOwner] = useState(true);
+  const [room, setRoom] = useState<RoomRow>({ id: 'r', code: 'AB12CD', name: "Duc's room", owner_id: 'me', max_players: 6, locked: false });
+  const [members, setMembers] = useState<MemberRow[]>([
+    { userId: 'me', name: 'You', joinedAt: '' },
+    { userId: 'a', name: 'An', joinedAt: '' },
+    { userId: 'b', name: 'Binh', joinedAt: '' },
+  ]);
+  const meId = owner ? 'me' : 'a';
+  const fakeRoom = { ...room, owner_id: 'me' };
+  return (
+    <section className="flex flex-wrap items-center gap-3 rounded-theme bg-surface p-3">
+      <button className="rounded-theme border-theme border-primary-soft px-3 py-2" onClick={() => setOpen(true)}>⚙ Room settings · {room.code}</button>
+      <label className="flex items-center gap-1 text-xs text-muted">
+        <input type="checkbox" checked={owner} onChange={(e) => setOwner(e.target.checked)} /> Preview as owner
+      </label>
+      {open && (
+        <RoomSettingsView
+          room={fakeRoom}
+          meId={meId}
+          members={members}
+          inviteUrl={`${window.location.origin}/join/${room.code}`}
+          onClose={() => setOpen(false)}
+          onCopy={() => toast('Demo: link copied')}
+          onSave={(p) => { setRoom({ ...room, ...p }); toast('Demo: saved'); }}
+          onKick={(id) => { setMembers((m) => m.filter((x) => x.userId !== id)); toast('Demo: removed'); }}
+          onLeave={() => { setOpen(false); toast('Demo: left'); }}
+          onDelete={() => { setOpen(false); toast('Demo: deleted'); }}
+        />
+      )}
+    </section>
+  );
+}
+
 export default function Demo() {
   const [peers, setPeers] = useState(FAKE);
   const [compact, setCompact] = useState(false);
@@ -185,6 +224,7 @@ export default function Demo() {
       </header>
       <Scene peers={peers} meId="me" compact={compact} onMove={move} butler={butler} />
       <DemoGameLinks />
+      <DemoRoomSettings />
       <DemoChat onButler={onButler} />
     </div>
   );
