@@ -245,6 +245,20 @@
       "scores": "Scores",
       "final": "Final scores",
       "timeLeft": "{s}s"
+    },
+    "jigsaw": {
+      "name": "Jigsaw",
+      "desc": "Build the picture together.",
+      "hint": "Drag pieces onto the dashed frame. They snap into place when close. Everyone can move pieces.",
+      "easy": "Easy · {n} pieces",
+      "medium": "Medium · {n} pieces",
+      "hard": "Hard · {n} pieces",
+      "start": "Start",
+      "preview": "Preview",
+      "progress": "{done}/{total} pieces",
+      "time": "Time {t}",
+      "done": "Puzzle complete in {t}!",
+      "placedBy": "{n} pieces"
     }
   },
   "butler": {

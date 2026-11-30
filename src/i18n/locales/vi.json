@@ -245,6 +245,20 @@
       "scores": "Điểm",
       "final": "Điểm cuối",
       "timeLeft": "{s} giây"
+    },
+    "jigsaw": {
+      "name": "Xếp hình",
+      "desc": "Cùng nhau ghép bức tranh.",
+      "hint": "Kéo các mảnh vào khung nét đứt. Mảnh sẽ tự khớp khi đến gần. Ai cũng có thể di chuyển mảnh.",
+      "easy": "Dễ · {n} mảnh",
+      "medium": "Vừa · {n} mảnh",
+      "hard": "Khó · {n} mảnh",
+      "start": "Bắt đầu",
+      "preview": "Xem mẫu",
+      "progress": "{done}/{total} mảnh",
+      "time": "Thời gian {t}",
+      "done": "Hoàn thành sau {t}!",
+      "placedBy": "{n} mảnh"
     }
   },
   "butler": {

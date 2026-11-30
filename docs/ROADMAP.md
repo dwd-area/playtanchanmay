@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four and Draw & Guess done. Next: Jigsaw, invites, gallery, AI features, deployment.
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four, Draw & Guess and Jigsaw done. Next: invites, gallery, AI features, deployment.
 
 ## 1. Working locally today
 
@@ -132,6 +132,13 @@ Games open at `/room/:code/games/:gameId`, separate from the hangout (no scene a
 - Words come from `games.draw.words` in each locale file, in the drawer's UI language. Guesses ignore case and accents.
 - Scoring: guesser 10 to 100 points (faster is more), drawer 15 per correct guess. Each player draws twice (`ROUNDS` in `logic.ts`).
 - Ideas later: AI-suggested words per topic, an AI judge for near-miss guesses, undo, a saved gallery of finished drawings.
+
+## 5d. Jigsaw notes
+
+- Cooperative, 12 / 24 / 40 pieces. Positions are fractions of the board, so it scales to any screen. Rectangular pieces for now (no tabs).
+- A drop goes through game state (snaps when close, then locks). Live dragging is shown to others with small `jig:drag` messages every ~70 ms.
+- The picture is a generated placeholder (`art.ts`). Next idea: use a photo from the gallery, or an AI-generated picture, as the puzzle image.
+- Anyone can move any piece; two people grabbing the same piece at once is handled by a short "someone is holding it" check on each screen.
 
 ## 6. Open risks and notes
 
