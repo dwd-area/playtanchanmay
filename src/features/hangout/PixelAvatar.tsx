@@ -12,6 +12,12 @@ interface Props {
   zone: ZoneId;
   isMe: boolean;
   compact: boolean;
+  /** Use this look instead of looking up `avatar` (the Butler). */
+  custom?: { emoji: string; src?: string };
+  /** Speech bubble text (the Butler's latest reply). */
+  say?: string | null;
+  /** Shows a thinking bubble. */
+  thinking?: boolean;
 }
 
 const rand = (min: number, max: number) => min + Math.random() * (max - min);
@@ -27,7 +33,7 @@ function pickAction(zone: ZoneId): string | null {
   return null;
 }
 
-export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compact }: Props) {
+export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compact, custom, say, thinking }: Props) {
   const reduced = useReducedMotion();
   const [x, setX] = useState(spawnX);
   const [facing, setFacing] = useState<1 | -1>(1);
@@ -74,7 +80,7 @@ export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compac
     };
   }, [zone, reduced]);
 
-  const { emoji, src } = findAvatar(avatar);
+  const { emoji, src } = custom ?? findAvatar(avatar);
   const walking = moveMs > 0;
 
   return (
@@ -82,9 +88,17 @@ export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compac
       className="absolute flex -translate-x-1/2 flex-col items-center"
       style={{ left: `${x}%`, bottom: '10%', transition: walking ? `left ${moveMs}ms ease-in-out` : 'none' }}
     >
+      {!compact && say && (
+        <span
+          role="status"
+          className="absolute bottom-full left-1/2 z-10 mb-1 w-max max-w-[9rem] -translate-x-1/2 rounded-theme border-theme border-primary-soft bg-surface px-2 py-1 text-xs text-text shadow-theme"
+        >
+          {say.length > 160 ? `${say.slice(0, 157)}…` : say}
+        </span>
+      )}
       {!compact && (
         <span className="mb-0.5 h-5 text-lg leading-5" aria-hidden>
-          {bubble}
+          {thinking ? '💭' : bubble}
         </span>
       )}
       <span className={walking ? 'pt-bob' : undefined}>

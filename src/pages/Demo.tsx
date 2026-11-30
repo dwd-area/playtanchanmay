@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
 import { SettingsBar } from '@/components/common/SettingsBar';
-import { Scene } from '@/features/hangout/Scene';
+import { Scene, type ButlerState } from '@/features/hangout/Scene';
 import type { Peer } from '@/features/rooms/useRoomChannel';
 import type { ZoneId } from '@/features/hangout/zones';
 
@@ -22,7 +22,7 @@ const REPLIES = {
   vi: ['Xin phép gợi ý Tic-Tac-Toe: ít rủi ro, nhiều kịch tính.', 'Cây bảo bạn nên uống nước. Bạn cũng vậy.', 'Câu hỏi hay. Tôi sẽ giả vờ suy nghĩ một chút.'],
 };
 
-function DemoChat() {
+function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: string }) => void }) {
   const { t, tDyn, lang } = useT();
   const toast = useToast();
   const [msgs, setMsgs] = useState<DemoMsg[]>([{ id: 1, who: 'An', body: 'hi!', kind: 'user' }]);
@@ -56,12 +56,16 @@ function DemoChat() {
     if (!askMode) return;
     asks.current++;
     setThinking(true);
+    onButler({ thinking: true });
     window.setTimeout(() => {
       setThinking(false);
+      onButler({ thinking: false });
       if (asks.current % 4 === 0) return toast(tDyn('butler.errors.cooldown')); // every 4th ask shows the limit message
       const pick = REPLIES[lang][asks.current % 3];
       const other = REPLIES[lang === 'en' ? 'vi' : 'en'][asks.current % 3];
-      setMsgs((m) => [...m, { id: next.current++, who: 'Butler', body: bilingual ? `${pick}\n${other}` : pick, kind: 'butler' }]);
+      const reply = bilingual ? `${pick}\n${other}` : pick;
+      setMsgs((m) => [...m, { id: next.current++, who: 'Butler', body: reply, kind: 'butler' }]);
+      onButler({ say: reply });
     }, 1200);
   }
 
@@ -96,6 +100,16 @@ function DemoChat() {
 export default function Demo() {
   const [peers, setPeers] = useState(FAKE);
   const [compact, setCompact] = useState(false);
+  const [butler, setButler] = useState<ButlerState>({ say: null, thinking: false });
+  const sayTimer = useRef<number>();
+  const onButler = (e: { thinking?: boolean; say?: string }) => {
+    if (e.thinking !== undefined) setButler((b) => ({ ...b, thinking: e.thinking! }));
+    if (e.say !== undefined) {
+      setButler((b) => ({ ...b, say: e.say! }));
+      window.clearTimeout(sayTimer.current);
+      sayTimer.current = window.setTimeout(() => setButler((b) => ({ ...b, say: null })), 10000);
+    }
+  };
   const move = (zone: ZoneId) => setPeers((ps) => ps.map((p) => (p.userId === 'me' ? { ...p, zone } : p)));
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-4">
@@ -108,8 +122,8 @@ export default function Demo() {
           <SettingsBar />
         </div>
       </header>
-      <Scene peers={peers} meId="me" compact={compact} onMove={move} />
-      <DemoChat />
+      <Scene peers={peers} meId="me" compact={compact} onMove={move} butler={butler} />
+      <DemoChat onButler={onButler} />
     </div>
   );
 }

@@ -15,7 +15,23 @@ function mergeById(a: ChatMessage[], b: ChatMessage[]): ChatMessage[] {
   return [...byId.values()].sort((x, y) => x.id - y.id);
 }
 
-export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: string; chan: Chan }) {
+export interface ButlerEvent {
+  thinking?: boolean;
+  say?: string;
+}
+
+export function ChatPanel({
+  roomId,
+  userId,
+  chan,
+  onButler,
+}: {
+  roomId: string;
+  userId: string;
+  chan: Chan;
+  /** Lets the room scene show the Butler thinking or speaking. */
+  onButler?: (e: ButlerEvent) => void;
+}) {
   const { t, tDyn, lang } = useT();
   const toast = useToast();
   const [askMode, setAskMode] = useState(false);
@@ -30,6 +46,8 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
   const inputRef = useRef<HTMLInputElement>(null);
   const stickToBottom = useRef(true);
   const heightBeforePrepend = useRef<number | null>(null);
+  const onButlerRef = useRef(onButler);
+  onButlerRef.current = onButler;
   const loaded = useRef(false);
   const newestId = useRef(0);
   newestId.current = msgs.length ? msgs[msgs.length - 1].id : newestId.current;
@@ -57,7 +75,12 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
   const pull = useCallback(() => {
     if (!loaded.current) return;
     fetchAfter(roomId, newestId.current)
-      .then((rows) => rows.length && setMsgs((prev) => mergeById(prev, rows)))
+      .then((rows) => {
+        if (!rows.length) return;
+        setMsgs((prev) => mergeById(prev, rows));
+        const reply = [...rows].reverse().find((r) => r.kind === 'butler');
+        if (reply) onButlerRef.current?.({ say: reply.body });
+      })
       .catch(console.error);
   }, [roomId]);
 
@@ -136,6 +159,7 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
       chan.send('chat:new', null);
       if (askMode) {
         setThinking(true);
+        onButlerRef.current?.({ thinking: true });
         try {
           await askButler(row.id, lang, bilingual);
           pull();
@@ -144,6 +168,7 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
           toast(tDyn(`butler.errors.${err?.code ?? 'generic'}`));
         } finally {
           setThinking(false);
+          onButlerRef.current?.({ thinking: false });
         }
       }
     } catch {

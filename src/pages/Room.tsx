@@ -4,8 +4,8 @@ import { supabase } from '@/lib/supabase';
 import { joinRoom } from '@/features/rooms/api';
 import { useSession } from '@/features/auth/useSession';
 import { useRoomChannel, type Me } from '@/features/rooms/useRoomChannel';
-import { ChatPanel } from '@/features/chat/ChatPanel';
-import { Scene } from '@/features/hangout/Scene';
+import { ChatPanel, type ButlerEvent } from '@/features/chat/ChatPanel';
+import { Scene, type ButlerState } from '@/features/hangout/Scene';
 import { randomX, type ZoneId } from '@/features/hangout/zones';
 import { GameContainer } from '@/games/GameContainer';
 import { GAMES, getGame } from '@/games/registry';
@@ -50,6 +50,17 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
   const chan = useMemo(() => ({ send, on }), [send, on]);
   const [gameId, setGameId] = useState<string | null>(null);
   const hostId = peers[0]?.userId;
+  const [butler, setButler] = useState<ButlerState>({ say: null, thinking: false });
+  const sayTimer = useRef<number>();
+  const onButler = (e: ButlerEvent) => {
+    if (e.thinking !== undefined) setButler((b) => ({ ...b, thinking: e.thinking! }));
+    if (e.say !== undefined) {
+      setButler((b) => ({ ...b, say: e.say! }));
+      window.clearTimeout(sayTimer.current);
+      sayTimer.current = window.setTimeout(() => setButler((b) => ({ ...b, say: null })), 10000);
+    }
+  };
+  useEffect(() => () => window.clearTimeout(sayTimer.current), []);
 
   useEffect(() => on('room:game', (id: string | null) => setGameId(id)), [on]);
 
@@ -104,6 +115,7 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
           peers={peers}
           meId={me.id}
           compact={ready}
+          butler={butler}
           onMove={(zone: ZoneId) => updateMe({ zone, x: randomX() })}
         />
 
@@ -140,7 +152,7 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
             </li>
           ))}
         </ul>
-        <ChatPanel roomId={room.id} userId={me.id} chan={chan} />
+        <ChatPanel roomId={room.id} userId={me.id} chan={chan} onButler={onButler} />
       </aside>
     </div>
   );

@@ -1,12 +1,17 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
 import type { Peer } from '@/features/rooms/useRoomChannel';
-import { colorOf } from './avatars';
+import { BUTLER, BUTLER_COLOR_IDX, colorOf } from './avatars';
 import { OBJECTS, type SceneObject } from './objects';
 import { PixelAvatar } from './PixelAvatar';
 import { DEFAULT_ZONE, ZONES, type ZoneId } from './zones';
 import './hangout.css';
+
+export interface ButlerState {
+  say: string | null;
+  thinking: boolean;
+}
 
 interface SceneProps {
   peers: Peer[];
@@ -14,9 +19,18 @@ interface SceneProps {
   /** Thin strip while a game is running: same avatars, no furniture. */
   compact: boolean;
   onMove: (zone: ZoneId) => void;
+  /** The Butler mascot. Drawn locally on every screen: not a user, nothing is synced for him. */
+  butler?: ButlerState;
 }
 
-export function Scene({ peers, meId, compact, onMove }: SceneProps) {
+export function Scene({ peers, meId, compact, onMove, butler }: SceneProps) {
+  const [butlerZone, setButlerZone] = useState<ZoneId>('study');
+  useEffect(() => {
+    if (!butler) return;
+    // He drifts between the nooks now and then, mostly staying in the study.
+    const id = window.setInterval(() => setButlerZone(Math.random() < 0.65 ? 'study' : 'play'), rand(25000, 45000));
+    return () => window.clearInterval(id);
+  }, [!!butler]);
   return (
     <div className={`grid gap-3 ${compact ? 'grid-cols-2' : 'md:grid-cols-2'}`}>
       {ZONES.map((zone) => (
@@ -27,11 +41,14 @@ export function Scene({ peers, meId, compact, onMove }: SceneProps) {
           meId={meId}
           compact={compact}
           onMove={onMove}
+          butler={butler && butlerZone === zone ? butler : undefined}
         />
       ))}
     </div>
   );
 }
+
+const rand = (min: number, max: number) => min + Math.random() * (max - min);
 
 interface ZoneCardProps {
   zone: ZoneId;
@@ -39,9 +56,10 @@ interface ZoneCardProps {
   meId: string;
   compact: boolean;
   onMove: (zone: ZoneId) => void;
+  butler?: ButlerState;
 }
 
-function ZoneCard({ zone, peers, meId, compact, onMove }: ZoneCardProps) {
+function ZoneCard({ zone, peers, meId, compact, onMove, butler }: ZoneCardProps) {
   const { t, tList, tDyn } = useT();
   const toast = useToast();
   const [lampsOn, setLampsOn] = useState<Record<string, boolean>>({});
@@ -160,6 +178,22 @@ function ZoneCard({ zone, peers, meId, compact, onMove }: ZoneCardProps) {
             compact={compact}
           />
         ))}
+
+        {butler && (
+          <PixelAvatar
+            key="butler"
+            name={t('chat.butler')}
+            avatar="butler"
+            colorIdx={BUTLER_COLOR_IDX}
+            spawnX={50}
+            zone={zone}
+            isMe={false}
+            compact={compact}
+            custom={BUTLER}
+            say={butler.say}
+            thinking={butler.thinking}
+          />
+        )}
       </div>
 
       {!compact && (

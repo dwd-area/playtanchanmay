@@ -18,3 +18,7 @@ export const COLORS = ['#A78BFA', '#F0ABFC', '#93C5FD', '#86EFAC', '#FDE68A', '#
 export const findAvatar = (id?: string | null): { id: string; emoji: string; src?: string } =>
   AVATARS.find((a) => a.id === id) ?? AVATARS[0];
 export const colorOf = (idx?: number | null): string => COLORS[(idx ?? 0) % COLORS.length];
+
+// The Butler's look. Change `emoji` freely, or set `src: '/assets/avatars/butler.png'` for pixel art.
+export const BUTLER: { emoji: string; src?: string } = { emoji: '🎩' };
+export const BUTLER_COLOR_IDX = 4;
