@@ -49,7 +49,8 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
   const toast = useToast();
   const { peers, status, send, on, updateMe } = useRoomChannel(room.id, me);
   const chan = useMemo(() => ({ send, on }), [send, on]);
-  const [gameId, setGameId] = useState<string | null>(null);
+  // A running game: which game and who sits where. Seats are fixed when the game starts, so joins and leaves do not reset the board.
+  const [session, setSession] = useState<{ id: string; seats: string[] } | null>(null);
   const hostId = peers[0]?.userId;
   const [butler, setButler] = useState<ButlerState>({ say: null, thinking: false });
   const sayTimer = useRef<number>();
@@ -63,11 +64,11 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
   };
   useEffect(() => () => window.clearTimeout(sayTimer.current), []);
 
-  useEffect(() => on('room:game', (id: string | null) => setGameId(id)), [on]);
+  useEffect(() => on('room:game', (s: { id: string; seats: string[] } | null) => setSession(s)), [on]);
 
   // The host re-announces the current game so late joiners and reconnects catch up.
   useEffect(() => {
-    if (hostId === me.id) send('room:game', gameId);
+    if (hostId === me.id) send('room:game', session);
   }, [hostId, peers.length]);
 
   // Join/leave toasts from presence changes. No database writes. The first non-empty sync is the baseline.
@@ -83,13 +84,17 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
   }, [peers]);
 
   const pick = (id: string | null) => {
-    setGameId(id);
-    send('room:game', id);
+    const g = id ? getGame(id) : null;
+    const next = id && g ? { id, seats: peers.slice(0, g.maxPlayers).map((p) => p.userId) } : null;
+    setSession(next);
+    send('room:game', next);
   };
 
-  const game = gameId ? getGame(gameId) : null;
-  const players = peers.map((p) => p.userId).slice(0, game?.maxPlayers ?? 10);
-  const ready = !!game && players.length >= game.minPlayers;
+  const game = session ? getGame(session.id) : null;
+  const players = session?.seats ?? [];
+  const absent = players.filter((id) => !peers.some((p) => p.userId === id));
+  const running = !!game && players.length >= game.minPlayers;
+  const nameOf = (id: string) => peers.find((p) => p.userId === id)?.name ?? '?';
 
   return (
     <div className="grid min-h-screen gap-4 p-4 lg:grid-cols-[1fr_320px]">
@@ -116,7 +121,7 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
         <Scene
           peers={peers}
           meId={me.id}
-          compact={ready}
+          compact={running}
           butler={butler}
           onMove={(zone: ZoneId) => updateMe({ zone, x: randomX() })}
         />
@@ -125,18 +130,23 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
           GAMES.map((g) => (
             <button
               key={g.id}
-              className="mr-2 mt-4 rounded-theme bg-primary px-4 py-2 text-white"
+              className="mr-2 mt-4 rounded-theme bg-primary px-4 py-2 text-white disabled:opacity-50"
+              disabled={peers.length < g.minPlayers}
+              title={peers.length < g.minPlayers ? t('room.waitingPlayers', { count: g.minPlayers }) : undefined}
               onClick={() => pick(g.id)}
             >
               {t('room.startGame', { game: tDyn(`games.${g.id}.name`) })}
             </button>
           ))}
 
-        {game && !ready && <p className="mt-4 text-muted">{t('room.waitingPlayers', { count: game.minPlayers })}</p>}
+        {!game && peers.length < 2 && <p className="mt-4 text-muted">{t('room.waitingPlayers', { count: 2 })}</p>}
 
-        {game && ready && (
+        {game && running && (
           <>
-            <GameContainer key={players.join(',')} game={game} me={me.id} chan={chan} peers={peers} players={players} />
+            {absent.length > 0 && (
+              <p className="mt-3 text-sm text-muted">{t('room.waitingFor', { name: absent.map(nameOf).join(', ') })}</p>
+            )}
+            <GameContainer key={`${game.id}:${players.join(',')}`} game={game} me={me.id} chan={chan} peers={peers} players={players} />
             <button className="mt-3 text-sm underline" onClick={() => pick(null)}>
               {t('room.backToRoom')}
             </button>

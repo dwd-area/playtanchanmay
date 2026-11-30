@@ -52,7 +52,8 @@
       "connecting": "connecting",
       "online": "online",
       "offline": "offline"
-    }
+    },
+    "waitingFor": "Waiting for {name} to come back…"
   },
   "chat": {
     "placeholder": "Say something…",
@@ -164,11 +165,19 @@
       "win": "You win",
       "lose": "You lose",
       "draw": "Draw",
-      "playAgain": "Play again"
+      "playAgain": "Play again",
+      "yourTurn": "Your turn",
+      "opponentTurn": "Opponent's turn",
+      "spectating": "You're watching",
+      "gameOver": "Game over"
     },
     "tictactoe": {
       "name": "Tic-Tac-Toe",
       "desc": "The classic 3×3 duel."
+    },
+    "connect4": {
+      "name": "Connect Four",
+      "desc": "Drop discs, line up four."
     }
   },
   "butler": {

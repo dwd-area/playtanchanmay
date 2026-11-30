@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Next: plan.md phases (invites, games, gallery, deployment).
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix and Connect Four done. Next: Drawing & Guessing, Jigsaw, invites, gallery, AI features, deployment.
 
 ## 1. Working locally today
 
@@ -121,7 +121,7 @@ Not synced to the database on purpose: the identity lives in the same local stor
 ## 6. Open risks and notes
 
 - Gemini free-tier numbers are unverified and change often.
-- `GameContainer` resets the board when the player list changes; stable seats are needed for larger games.
+- Seats are now fixed at game start (fixed). A seated player who never returns blocks the game until the host goes back to the room.
 - Host-authoritative games can be cheated by the host. Fine for friends, not for competitive play.
 - Free Supabase projects pause after about a week of inactivity. Keepalive workflow is for the cloud project only.
 - Nothing is deleted automatically; photos are the main storage risk on the free tier (about 1 GB).

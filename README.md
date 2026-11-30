@@ -216,14 +216,18 @@ Strings live in `src/i18n/locales/<lang>.json`; `en.json` is the source of truth
 
 ```bash
 npm run i18n:check           # missing keys, placeholder mismatches, untranslated strings, unused keys
-npm run check                # i18n check + type check
+npm run check                # i18n check + type check + unit tests
+npm test                     # unit tests only (game rules)
 ```
 
 Open the app with `?i18n=keys` (dev only) to see keys instead of text. Add a language: new JSON file, then one import and one line in each map in `src/i18n/index.tsx`.
 
 ## 5. Add a new game
 
-1. Create `src/games/<name>/` with `logic.ts` (pure `init` and `reduce`), `View.tsx`, `index.ts`.
+(Seats are fixed when a game starts, so people joining or leaving do not reset the board. A missing player shows a "waiting for ... to come back" note. Latecomers watch.)
+
+
+1. Create `src/games/<name>/` with `logic.ts` (pure `init` and `reduce`), `View.tsx`, `index.ts`. Add a `logic.test.ts` (see `connect4`).
 2. Export a `GameModule` and add it to `src/games/registry.ts`.
 3. Add `games.<id>.name` and `games.<id>.desc` to every locale file (the i18n check enforces this).
 4. Set `defaultTheme` to `'modern'`, `'retro'` or `'inherit'`.

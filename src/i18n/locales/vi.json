@@ -52,7 +52,8 @@
       "connecting": "đang kết nối",
       "online": "trực tuyến",
       "offline": "ngoại tuyến"
-    }
+    },
+    "waitingFor": "Đang chờ {name} quay lại…"
   },
   "chat": {
     "placeholder": "Nhắn gì đó…",
@@ -164,11 +165,19 @@
       "win": "Bạn thắng",
       "lose": "Bạn thua",
       "draw": "Hòa",
-      "playAgain": "Chơi lại"
+      "playAgain": "Chơi lại",
+      "yourTurn": "Đến lượt bạn",
+      "opponentTurn": "Lượt của đối thủ",
+      "spectating": "Bạn đang xem",
+      "gameOver": "Kết thúc"
     },
     "tictactoe": {
       "name": "Cờ ca-rô 3×3",
       "desc": "Màn đối đầu kinh điển trên bàn 3×3."
+    },
+    "connect4": {
+      "name": "Bốn quân thẳng hàng",
+      "desc": "Thả quân, xếp thẳng bốn quân."
     }
   },
   "butler": {

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
+import { GAMES } from '@/games/registry';
 import { VibesBar } from '@/features/vibes/VibesBar';
 import { SettingsBar } from '@/components/common/SettingsBar';
 import { Scene, type ButlerState } from '@/features/hangout/Scene';
@@ -145,6 +146,52 @@ function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: stri
   );
 }
 
+// Hot-seat preview of every game: you play both seats on one screen, no network.
+function DemoGames() {
+  const { t, tDyn } = useT();
+  const [gameId, setGameId] = useState(GAMES[0].id);
+  const game = GAMES.find((g) => g.id === gameId)!;
+  const seats = ['p1', 'p2'];
+  const [state, setState] = useState<any>(() => game.init(seats));
+  const pick = (id: string) => {
+    setGameId(id);
+    setState(GAMES.find((g) => g.id === id)!.init(seats));
+  };
+  const viewer = state?.players?.[state.turn] ?? seats[0];
+  const View = game.View;
+  return (
+    <section className="rounded-theme bg-surface p-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        {GAMES.map((g) => (
+          <button
+            key={g.id}
+            className={`rounded-theme border-theme px-3 py-1 text-sm ${g.id === gameId ? 'border-primary bg-primary-soft' : 'border-primary-soft'}`}
+            onClick={() => pick(g.id)}
+          >
+            {tDyn(`games.${g.id}.name`)}
+          </button>
+        ))}
+        <span className="text-xs text-muted">Hot-seat preview: you play both players.</span>
+      </div>
+      <View
+        key={gameId}
+        state={state}
+        me={viewer}
+        players={seats}
+        dispatch={(a: any) =>
+          setState((s: any) => {
+            try {
+              return game.reduce(s, a, s.players?.[s.turn] ?? viewer);
+            } catch {
+              return s;
+            }
+          })
+        }
+      />
+    </section>
+  );
+}
+
 export default function Demo() {
   const [peers, setPeers] = useState(FAKE);
   const [compact, setCompact] = useState(false);
@@ -172,6 +219,7 @@ export default function Demo() {
         </div>
       </header>
       <Scene peers={peers} meId="me" compact={compact} onMove={move} butler={butler} />
+      <DemoGames />
       <DemoChat onButler={onButler} />
     </div>
   );
