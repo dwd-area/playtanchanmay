@@ -309,7 +309,7 @@
     "saved": "Saved",
     "leave": "Leave room",
     "delete": "Delete room",
-    "deleteWarning": "This deletes the room and its chat for everyone. It cannot be undone.",
+    "deleteWarning": "This deletes the room, its photos and its chat for everyone. It cannot be undone.",
     "confirmDelete": "Yes, delete",
     "cancel": "Cancel",
     "kicked": "You were removed from the room.",

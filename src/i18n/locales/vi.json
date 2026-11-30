@@ -309,7 +309,7 @@
     "saved": "Đã lưu",
     "leave": "Rời phòng",
     "delete": "Xóa phòng",
-    "deleteWarning": "Thao tác này xóa phòng và tin nhắn của phòng với mọi người. Không thể hoàn tác.",
+    "deleteWarning": "Thao tác này xóa phòng, ảnh và tin nhắn của phòng với mọi người. Không thể hoàn tác.",
     "confirmDelete": "Đồng ý xóa",
     "cancel": "Hủy",
     "kicked": "Bạn đã bị xóa khỏi phòng.",
