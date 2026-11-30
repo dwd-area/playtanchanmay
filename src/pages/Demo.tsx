@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
-import { Link } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
+import { GamePicker } from '@/games/GamePicker';
 import { GAMES } from '@/games/registry';
 import { VibesBar } from '@/features/vibes/VibesBar';
 import { SettingsBar } from '@/components/common/SettingsBar';
@@ -148,18 +149,10 @@ function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: stri
 }
 
 function DemoGameLinks() {
-  const { t, tDyn } = useT();
+  const nav = useNavigate();
   return (
     <section className="rounded-theme bg-surface p-3">
-      <h2 className="mb-2 font-display text-sm text-primary">{t('room.games')}</h2>
-      <div className="flex flex-wrap gap-2">
-        {GAMES.map((g) => (
-          <Link key={g.id} to={`/demo/games/${g.id}`} className="rounded-theme border-theme border-primary-soft bg-surface-2 px-3 py-2">
-            <b className="block text-primary">{tDyn(`games.${g.id}.name`)}</b>
-            <span className="text-xs text-muted">{tDyn(`games.${g.id}.desc`)}</span>
-          </Link>
-        ))}
-      </div>
+      <GamePicker games={GAMES} available={2} onSelect={(g) => nav(`/demo/games/${g.id}`)} />
     </section>
   );
 }

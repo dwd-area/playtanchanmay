@@ -1,6 +1,7 @@
 {
   "app": {
-    "tagline": "Your little corner of the internet to play together."
+    "tagline": "Your little corner of the internet to play together.",
+    "close": "Close"
   },
   "settings": {
     "language": "Language",
@@ -62,7 +63,8 @@
     "noGame": "No game is running.",
     "otherGameRunning": "{game} is running right now. Starting this one replaces it.",
     "unknownGame": "Unknown game.",
-    "players": "Players"
+    "players": "Players",
+    "chooseGame": "Choose a game"
   },
   "chat": {
     "placeholder": "Say something…",

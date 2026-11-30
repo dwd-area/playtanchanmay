@@ -1,6 +1,7 @@
 {
   "app": {
-    "tagline": "Góc nhỏ trên mạng để cùng nhau chơi."
+    "tagline": "Góc nhỏ trên mạng để cùng nhau chơi.",
+    "close": "Đóng"
   },
   "settings": {
     "language": "Ngôn ngữ",
@@ -62,7 +63,8 @@
     "noGame": "Chưa có trò chơi nào.",
     "otherGameRunning": "{game} đang chạy. Bắt đầu trò này sẽ thay thế nó.",
     "unknownGame": "Không có trò chơi này.",
-    "players": "Người chơi"
+    "players": "Người chơi",
+    "chooseGame": "Chọn trò chơi"
   },
   "chat": {
     "placeholder": "Nhắn gì đó…",
