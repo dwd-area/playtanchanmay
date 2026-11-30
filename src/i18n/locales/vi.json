@@ -176,5 +176,18 @@
       "global": "Hôm nay Quản gia đã nghỉ ngơi.",
       "generic": "Hiện Quản gia chưa sẵn sàng."
     }
+  },
+  "vibes": {
+    "title": "Không khí",
+    "off": "Tắt nhạc",
+    "play": "Phát",
+    "pause": "Tạm dừng",
+    "volume": "Âm lượng",
+    "clock": "Hiện hoặc ẩn đồng hồ",
+    "names": {
+      "rain": "Mưa bên cửa sổ",
+      "cafe": "Quán cà phê yên tĩnh",
+      "pad": "Giai điệu êm"
+    }
   }
 }

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
+import { VibesBar } from '@/features/vibes/VibesBar';
 import { SettingsBar } from '@/components/common/SettingsBar';
 import { Scene, type ButlerState } from '@/features/hangout/Scene';
 import type { Peer } from '@/features/rooms/useRoomChannel';
@@ -119,6 +120,7 @@ export default function Demo() {
           <button className="rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm" onClick={() => setCompact(!compact)}>
             {compact ? 'Full scene' : 'Game strip'}
           </button>
+          <VibesBar />
           <SettingsBar />
         </div>
       </header>

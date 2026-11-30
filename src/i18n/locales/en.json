@@ -176,5 +176,18 @@
       "global": "The Butler is resting for today.",
       "generic": "The Butler is unavailable right now."
     }
+  },
+  "vibes": {
+    "title": "Vibe",
+    "off": "No music",
+    "play": "Play",
+    "pause": "Pause",
+    "volume": "Volume",
+    "clock": "Show or hide clock",
+    "names": {
+      "rain": "Rainy window",
+      "cafe": "Quiet café",
+      "pad": "Soft pad"
+    }
   }
 }

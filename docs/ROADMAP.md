@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Step 4 (vibes) is next.
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Step 4 (vibes + clock) built. Step 5 (direct messages) is next.
 
 ## 1. Working locally today
 
@@ -68,7 +68,7 @@ Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Ste
 - Supabase login session (the anonymous identity)
 - Theme and light/dark mode
 - Language
-- Music volume and selected vibe
+- Music volume, selected vibe and clock on/off
 - DM "last read" markers
 - Butler "hint seen" flag
 - Last-used display name, avatar and color (prefills the Landing page)

@@ -9,6 +9,7 @@ import { Scene, type ButlerState } from '@/features/hangout/Scene';
 import { randomX, type ZoneId } from '@/features/hangout/zones';
 import { GameContainer } from '@/games/GameContainer';
 import { GAMES, getGame } from '@/games/registry';
+import { VibesBar } from '@/features/vibes/VibesBar';
 import { SettingsBar } from '@/components/common/SettingsBar';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
@@ -107,6 +108,7 @@ function RoomInner({ room, me }: { room: { id: string; name: string; code: strin
             >
               {t('room.copyCode')} · {room.code}
             </button>
+            <VibesBar />
             <SettingsBar />
           </div>
         </header>

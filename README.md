@@ -202,6 +202,10 @@ src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
 src/pages/              Landing, Lobby, Room, Library, AiCorner
 ```
 
+## 4.0 Vibes and clock
+
+The room header has a music picker, volume slider and clock toggle (saved in this browser only). The sounds (rain, café, soft pad) are generated in the browser, so no audio files or licences are involved yet. To use real tracks, add files to `public/assets/music/` and add `src` to an entry in `src/features/vibes/vibes.ts`.
+
 ## 4.1 Languages
 
 Strings live in `src/i18n/locales/<lang>.json`; `en.json` is the source of truth.
