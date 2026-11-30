@@ -9,6 +9,7 @@ import Lobby from '@/pages/Lobby';
 import Room from '@/pages/Room';
 import Library from '@/pages/Library';
 import AiCorner from '@/pages/AiCorner';
+import Demo from '@/pages/Demo';
 
 function Protected({ children }: { children: ReactNode }) {
   const { user, loading } = useSession();
@@ -24,6 +25,7 @@ export default function App() {
           <BrowserRouter>
             <Routes>
               <Route path="/" element={<Landing />} />
+              <Route path="/demo" element={<Demo />} />
               <Route path="/lobby" element={<Protected><Lobby /></Protected>} />
               <Route path="/room/:code" element={<Protected><Room /></Protected>} />
               <Route path="/library" element={<Protected><Library /></Protected>} />
