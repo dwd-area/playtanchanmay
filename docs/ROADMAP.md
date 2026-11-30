@@ -118,6 +118,13 @@ Not synced to the database on purpose: the identity lives in the same local stor
 - Deployment: cloud Supabase, Cloudflare Pages, real Turnstile keys, restrict CORS, keepalive workflow (disabled until then)
 - Optional: account upgrade with synced preferences, cross-room friends and DMs, message pruning
 
+## 5b. Decision: games have their own page
+
+Games open at `/room/:code/games/:gameId`, separate from the hangout (no scene above the board). One `RoomLayout` keeps the realtime channel, presence and music alive across both pages. Planned extension points for bigger games (card games, AI facilitator):
+- `GameModule.View` owns the main column, so a card game can render hands, piles and animations freely.
+- `GameModule.aiPersona` names a server-side persona; a facilitator panel can sit in the game page's aside (rules, hints, announcements) and reuse the Butler's function and quota.
+- Hidden-information games (hands that others must not see) need server-side state; `GamePage` will then read per-player state from an Edge Function instead of `useGame`.
+
 ## 6. Open risks and notes
 
 - Gemini free-tier numbers are unverified and change often.

@@ -199,7 +199,7 @@ scripts/                i18n-check.mjs
 docs/ROADMAP.md         decisions, data map, roadmap
 src/games/              GameModule interface, registry, useGame, per-game folders
 src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
-src/pages/              Landing, Lobby, Room, Library, AiCorner
+src/pages/              Landing, Lobby, Room (hangout), GamePage, Library, AiCorner, Demo (no backend)
 ```
 
 ## 4.00 Direct messages
@@ -222,9 +222,20 @@ npm test                     # unit tests only (game rules)
 
 Open the app with `?i18n=keys` (dev only) to see keys instead of text. Add a language: new JSON file, then one import and one line in each map in `src/i18n/index.tsx`.
 
+## 4.2 Routes
+
+| Path | What |
+|---|---|
+| `/` | Landing (name, avatar, create or join) |
+| `/room/:code` | Hangout: scene, game list, chat, Butler |
+| `/room/:code/games/:gameId` | Full-screen page for one game, e.g. `/room/AB12CD/games/connect4` |
+| `/demo`, `/demo/games/:gameId` | UI-only preview, no backend |
+
+All pages of a room share one realtime connection (`RoomLayout`), so presence, chat and music continue when you move between the hangout and a game.
+
 ## 5. Add a new game
 
-(Seats are fixed when a game starts, so people joining or leaving do not reset the board. A missing player shows a "waiting for ... to come back" note. Latecomers watch.)
+(A new game gets its own page automatically from the registry. Seats are fixed when a game starts, so people joining or leaving do not reset the board. A missing player shows a "waiting for ... to come back" note. Latecomers watch.)
 
 
 1. Create `src/games/<name>/` with `logic.ts` (pure `init` and `reduce`), `View.tsx`, `index.ts`. Add a `logic.test.ts` (see `connect4`).

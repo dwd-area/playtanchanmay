@@ -1,0 +1,141 @@
+import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import { Outlet, useParams } from 'react-router-dom';
+import { supabase } from '@/lib/supabase';
+import { joinRoom } from '@/features/rooms/api';
+import { useSession } from '@/features/auth/useSession';
+import { useRoomChannel, type Me, type Peer } from '@/features/rooms/useRoomChannel';
+import { getGame } from '@/games/registry';
+import type { Chan } from '@/games/useGame';
+import { VibesBar } from '@/features/vibes/VibesBar';
+import { SettingsBar } from '@/components/common/SettingsBar';
+import { useToast } from '@/components/common/Toast';
+import { useT } from '@/i18n';
+
+export interface GameSession {
+  id: string;
+  /** Who sits where. Fixed when the game starts, so joins and leaves do not reset the board. */
+  seats: string[];
+}
+
+interface RoomCtx {
+  room: { id: string; name: string; code: string };
+  me: Me;
+  peers: Peer[];
+  chan: Chan;
+  updateMe: ReturnType<typeof useRoomChannel>['updateMe'];
+  session: GameSession | null;
+  /** Start a game (everyone online is seated, up to its max) or end the running one with null. */
+  pick: (gameId: string | null) => void;
+}
+
+const Ctx = createContext<RoomCtx>(null as never);
+export const useRoom = () => useContext(Ctx);
+
+/**
+ * Wraps every page of a room (hangout and games). The realtime channel, presence, toasts and music live here,
+ * so moving between the hangout and a game page does not disconnect anyone or stop the music.
+ */
+export default function RoomLayout() {
+  const { code } = useParams();
+  const { user } = useSession();
+  const { t, tDyn } = useT();
+  const [room, setRoom] = useState<RoomCtx['room'] | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
+  const [error, setError] = useState('');
+
+  useEffect(() => {
+    if (!user) return;
+    setRoom(null);
+    joinRoom(code!).then(setRoom).catch((e) => setError(e.message));
+    supabase
+      .from('profiles')
+      .select('display_name, avatar, color_idx')
+      .eq('id', user.id)
+      .single()
+      .then(({ data }) =>
+        setMe({ id: user.id, name: data?.display_name ?? 'Guest', avatar: data?.avatar ?? 'cat', colorIdx: data?.color_idx ?? 0 })
+      );
+  }, [code, user?.id]);
+
+  if (error) {
+    const key = `errors.${error}`;
+    const msg = tDyn(key);
+    return <p className="p-6">{msg === key ? t('errors.generic') : msg}</p>;
+  }
+  if (!room || !me) return <p className="p-6 text-muted">{t('room.loading')}</p>;
+  return <RoomShell room={room} me={me} />;
+}
+
+function RoomShell({ room, me }: { room: RoomCtx['room']; me: Me }) {
+  const { t, tDyn } = useT();
+  const toast = useToast();
+  const { peers, status, send, on, updateMe } = useRoomChannel(room.id, me);
+  const chan = useMemo(() => ({ send, on }), [send, on]);
+  const [session, setSession] = useState<GameSession | null>(null);
+  const hostId = peers[0]?.userId;
+
+  // Everyone follows the session the host announces.
+  const lastGame = useRef<string | null>(null);
+  useEffect(
+    () =>
+      on('room:game', (s: GameSession | null) => {
+        setSession(s);
+        if (s && s.id !== lastGame.current) toast(t('room.gameStarted', { game: tDyn(`games.${s.id}.name`) }));
+        lastGame.current = s?.id ?? null;
+      }),
+    [on]
+  );
+
+  // The host re-announces the current game so late joiners and reconnects catch up.
+  useEffect(() => {
+    if (hostId === me.id) send('room:game', session);
+  }, [hostId, peers.length]);
+
+  // Join/leave toasts from presence changes. No database writes. The first non-empty sync is the baseline.
+  const known = useRef<Map<string, string> | null>(null);
+  useEffect(() => {
+    if (peers.length === 0) return;
+    const now = new Map(peers.map((p) => [p.userId, p.name]));
+    const prev = known.current;
+    known.current = now;
+    if (!prev) return;
+    for (const [id, name] of now) if (!prev.has(id)) toast(t('room.joined', { name }));
+    for (const [id, name] of prev) if (!now.has(id)) toast(t('room.left', { name }));
+  }, [peers]);
+
+  const pick = (id: string | null) => {
+    const g = id ? getGame(id) : null;
+    const next = id && g ? { id, seats: peers.slice(0, g.maxPlayers).map((p) => p.userId) } : null;
+    lastGame.current = next?.id ?? null;
+    setSession(next);
+    send('room:game', next);
+  };
+
+  const value = useMemo<RoomCtx>(() => ({ room, me, peers, chan, updateMe, session, pick }), [room, me, peers, chan, updateMe, session]);
+
+  return (
+    <Ctx.Provider value={value}>
+      <div className="min-h-screen p-4">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="font-display text-primary">
+            {room.name} <small className="text-muted">({t(`room.status.${status}` as 'room.status.online')})</small>
+          </h1>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              className="rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(room.code).catch(() => {});
+                toast(t('room.codeCopied'));
+              }}
+            >
+              {t('room.copyCode')} · {room.code}
+            </button>
+            <VibesBar />
+            <SettingsBar />
+          </div>
+        </header>
+        <Outlet />
+      </div>
+    </Ctx.Provider>
+  );
+}

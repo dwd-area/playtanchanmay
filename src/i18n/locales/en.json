@@ -53,7 +53,16 @@
       "online": "online",
       "offline": "offline"
     },
-    "waitingFor": "Waiting for {name} to come back…"
+    "waitingFor": "Waiting for {name} to come back…",
+    "games": "Games",
+    "gameInProgress": "{game} is in progress",
+    "openGame": "Open game",
+    "gameStarted": "{game} started",
+    "endGame": "End game",
+    "noGame": "No game is running.",
+    "otherGameRunning": "{game} is running right now. Starting this one replaces it.",
+    "unknownGame": "Unknown game.",
+    "players": "Players"
   },
   "chat": {
     "placeholder": "Say something…",

@@ -7,6 +7,9 @@ import { useSession } from '@/features/auth/useSession';
 import Landing from '@/pages/Landing';
 import Lobby from '@/pages/Lobby';
 import Room from '@/pages/Room';
+import RoomLayout from '@/features/rooms/RoomLayout';
+import GamePage from '@/pages/GamePage';
+import DemoGame from '@/pages/DemoGame';
 import Library from '@/pages/Library';
 import AiCorner from '@/pages/AiCorner';
 import Demo from '@/pages/Demo';
@@ -26,8 +29,12 @@ export default function App() {
             <Routes>
               <Route path="/" element={<Landing />} />
               <Route path="/demo" element={<Demo />} />
+              <Route path="/demo/games/:gameId" element={<DemoGame />} />
               <Route path="/lobby" element={<Protected><Lobby /></Protected>} />
-              <Route path="/room/:code" element={<Protected><Room /></Protected>} />
+              <Route path="/room/:code" element={<Protected><RoomLayout /></Protected>}>
+                <Route index element={<Room />} />
+                <Route path="games/:gameId" element={<GamePage />} />
+              </Route>
               <Route path="/library" element={<Protected><Library /></Protected>} />
               <Route path="/ai" element={<Protected><AiCorner /></Protected>} />
             </Routes>

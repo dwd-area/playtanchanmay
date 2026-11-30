@@ -53,7 +53,16 @@
       "online": "trực tuyến",
       "offline": "ngoại tuyến"
     },
-    "waitingFor": "Đang chờ {name} quay lại…"
+    "waitingFor": "Đang chờ {name} quay lại…",
+    "games": "Trò chơi",
+    "gameInProgress": "{game} đang diễn ra",
+    "openGame": "Mở trò chơi",
+    "gameStarted": "{game} đã bắt đầu",
+    "endGame": "Kết thúc trò chơi",
+    "noGame": "Chưa có trò chơi nào.",
+    "otherGameRunning": "{game} đang chạy. Bắt đầu trò này sẽ thay thế nó.",
+    "unknownGame": "Không có trò chơi này.",
+    "players": "Người chơi"
   },
   "chat": {
     "placeholder": "Nhắn gì đó…",
