@@ -79,8 +79,12 @@ GEMINI_MODEL=<free-tier model name from AI Studio>
 ```
 
 ```bash
-npx supabase functions serve ai-generate --env-file supabase/functions/.env
+npx supabase functions serve --env-file supabase/functions/.env   # serves ai-generate and butler
 ```
+
+Optional: `GEMINI_BUTLER_MODEL=<model>` in the same file to give the Butler its own model (defaults to `GEMINI_MODEL`).
+
+**Butler:** in a room, press the 🎩 button (or `Alt+B`) next to the chat box and send a question. The reply is shared with the room and saved in chat history. Limits: 40 questions per person per day, 450 AI calls per day for the whole project, 10 s between questions. Personas (prompts, limits) live in `supabase/functions/_shared/personas.ts`.
 
 ### 2.6 Manual test checklist
 
@@ -137,6 +141,7 @@ If `supabase start` fails with "port is already allocated", an old project is st
    ```bash
    npx supabase secrets set GEMINI_API_KEY=... GEMINI_MODEL=...
    npx supabase functions deploy ai-generate
+   npx supabase functions deploy butler
    ```
 5. In `supabase/functions/ai-generate/index.ts`, replace `Access-Control-Allow-Origin: '*'` with your site's domain.
 
@@ -185,7 +190,7 @@ Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository secrets.
 
 ```text
 supabase/migrations/    schema, RLS, RPC functions, storage policies
-supabase/functions/     ai-generate (Gemini proxy with per-user daily quota)
+supabase/functions/     ai-generate (game AI), butler (house manager), _shared (personas, CORS)
 src/lib/                Supabase client
 src/features/           auth, rooms (realtime channel), chat, hangout (scene, avatars), gallery, ai
 src/i18n/               locales/en.json (source of truth), vi.json, useT() hook

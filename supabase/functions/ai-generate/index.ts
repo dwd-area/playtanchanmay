@@ -1,9 +1,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
-const cors = {
-  'Access-Control-Allow-Origin': '*', // restrict to your domain in production
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-};
+import { cors } from '../_shared/cors.ts';
+import { GLOBAL_PER_DAY } from '../_shared/personas.ts';
 
 const PROMPTS: Record<string, (i: any) => string> = {
   trivia: (i) =>
@@ -38,7 +36,7 @@ Deno.serve(async (req) => {
       p_user: user.id,
       p_persona: kind,
       per_user_max: 30,
-      global_max: 450,
+      global_max: GLOBAL_PER_DAY,
     });
     if (quota === 'user') return json({ error: 'daily AI limit reached' }, 429);
     if (quota === 'global') return json({ error: 'AI is resting for today' }, 429);

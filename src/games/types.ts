@@ -15,6 +15,8 @@ export interface GameModule<S = any, A = any> {
   minPlayers: number;
   maxPlayers: number;
   estMinutes: number;
+  /** Optional server-side AI persona id (see supabase/functions/_shared/personas.ts). Never a prompt. */
+  aiPersona?: string;
   defaultTheme: ThemeName | 'inherit';
   init(players: string[]): S;
   /** Pure and deterministic. Throw on an illegal move. */

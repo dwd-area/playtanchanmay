@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { Chan } from '@/games/useGame';
 import { useT } from '@/i18n';
+import { useToast } from '@/components/common/Toast';
+import { safeGet, safeSet } from '@/lib/storage';
+import { askButler } from '@/features/butler/api';
 import { fetchAfter, fetchBefore, fetchLatest, sendMessage, type ChatMessage } from './api';
 
 const PAGE = 30;
@@ -13,13 +16,18 @@ function mergeById(a: ChatMessage[], b: ChatMessage[]): ChatMessage[] {
 }
 
 export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: string; chan: Chan }) {
-  const { t } = useT();
+  const { t, tDyn, lang } = useT();
+  const toast = useToast();
+  const [askMode, setAskMode] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const [bilingual, setBilingual] = useState(() => safeGet('pt-butler-bi') === '1');
   const [msgs, setMsgs] = useState<ChatMessage[]>([]);
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [text, setText] = useState('');
 
   const scroller = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
   const stickToBottom = useRef(true);
   const heightBeforePrepend = useRef<number | null>(null);
   const loaded = useRef(false);
@@ -54,6 +62,23 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
   }, [roomId]);
 
   useEffect(() => chan.on('chat:new', pull), [chan, pull]);
+
+  // Alt+B toggles Butler mode. A one-time hint explains it.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.altKey && e.key.toLowerCase() === 'b') {
+        e.preventDefault();
+        setAskMode((v) => !v);
+        inputRef.current?.focus();
+      }
+    };
+    window.addEventListener('keydown', onKey);
+    if (safeGet('pt-butler-hint') !== '1') {
+      safeSet('pt-butler-hint', '1');
+      toast(t('butler.hint'));
+    }
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
 
   // Catch up after the tab was in the background.
   useEffect(() => {
@@ -105,10 +130,22 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
     if (!body) return;
     setText('');
     try {
-      const row = await sendMessage(roomId, userId, body);
+      const row = await sendMessage(roomId, userId, body, askMode ? 'ask' : 'user');
       stickToBottom.current = true;
       setMsgs((prev) => mergeById(prev, [row]));
       chan.send('chat:new', null);
+      if (askMode) {
+        setThinking(true);
+        try {
+          await askButler(row.id, lang, bilingual);
+          pull();
+          chan.send('chat:new', null); // the reply is already saved; everyone else fetches it
+        } catch (err: any) {
+          toast(tDyn(`butler.errors.${err?.code ?? 'generic'}`));
+        } finally {
+          setThinking(false);
+        }
+      }
     } catch {
       setText(body);
     }
@@ -132,16 +169,40 @@ export function ChatPanel({ roomId, userId, chan }: { roomId: string; userId: st
             : {m.body}
           </div>
         ))}
+        {thinking && <p className="italic text-muted">🎩 {t('chat.butlerThinking')}</p>}
       </div>
+      {askMode && (
+        <label className="mt-1 flex items-center gap-2 text-xs text-muted">
+          <input
+            type="checkbox"
+            checked={bilingual}
+            onChange={(e) => {
+              setBilingual(e.target.checked);
+              safeSet('pt-butler-bi', e.target.checked ? '1' : '0');
+            }}
+          />
+          {t('butler.bilingual')}
+        </label>
+      )}
       <form onSubmit={submit} className="mt-2 flex gap-2">
         <input
           className="flex-1 rounded-theme bg-surface-2 p-2"
           value={text}
           maxLength={500}
-          placeholder={t('chat.placeholder')}
+          ref={inputRef}
+          placeholder={askMode ? t('chat.askPlaceholder') : t('chat.placeholder')}
           onChange={(e) => setText(e.target.value)}
         />
-        <button className="rounded-theme bg-primary px-3 text-white">{t('chat.send')}</button>
+        <button
+          type="button"
+          className={`rounded-theme border-theme px-2 ${askMode ? 'border-primary bg-primary-soft' : 'border-primary-soft'}`}
+          aria-pressed={askMode}
+          title={askMode ? t('chat.normalChat') : t('chat.askButler')}
+          onClick={() => setAskMode(!askMode)}
+        >
+          🎩
+        </button>
+        <button className="rounded-theme bg-primary px-3 text-white" disabled={thinking}>{t('chat.send')}</button>
       </form>
     </div>
   );

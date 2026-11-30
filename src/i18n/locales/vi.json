@@ -59,7 +59,11 @@
     "send": "Gửi",
     "loadOlder": "Tải tin nhắn cũ hơn",
     "empty": "Chưa có tin nhắn. Chào mọi người nhé!",
-    "butler": "Quản gia"
+    "butler": "Quản gia",
+    "askButler": "Hỏi Quản gia",
+    "askPlaceholder": "Hỏi Quản gia bất cứ điều gì…",
+    "butlerThinking": "Quản gia đang suy nghĩ…",
+    "normalChat": "Về khung chat"
   },
   "hangout": {
     "studyTitle": "📚 Góc học",
@@ -161,6 +165,16 @@
     "tictactoe": {
       "name": "Cờ ca-rô 3×3",
       "desc": "Màn đối đầu kinh điển trên bàn 3×3."
+    }
+  },
+  "butler": {
+    "hint": "Mẹo: nhấn Alt+B để hỏi Quản gia.",
+    "bilingual": "Trả lời bằng cả hai ngôn ngữ",
+    "errors": {
+      "cooldown": "Quản gia cần vài giây giữa các câu hỏi.",
+      "user": "Bạn đã dùng hết lượt hỏi Quản gia hôm nay.",
+      "global": "Hôm nay Quản gia đã nghỉ ngơi.",
+      "generic": "Hiện Quản gia chưa sẵn sàng."
     }
   }
 }
