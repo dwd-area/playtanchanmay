@@ -66,7 +66,7 @@ function DemoChat({ onButler }: { onButler: (e: { thinking?: boolean; say?: stri
       const reply = bilingual ? `${pick}\n${other}` : pick;
       setMsgs((m) => [...m, { id: next.current++, who: 'Butler', body: reply, kind: 'butler' }]);
       onButler({ say: reply });
-    }, 1200);
+    }, 2500);
   }
 
   return (
