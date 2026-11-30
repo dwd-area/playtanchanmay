@@ -9,6 +9,8 @@ import Lobby from '@/pages/Lobby';
 import Room from '@/pages/Room';
 import RoomLayout from '@/features/rooms/RoomLayout';
 import GamePage from '@/pages/GamePage';
+import GalleryPage from '@/pages/GalleryPage';
+import DemoGallery from '@/pages/DemoGallery';
 import DemoGame from '@/pages/DemoGame';
 import Library from '@/pages/Library';
 import AiCorner from '@/pages/AiCorner';
@@ -31,10 +33,12 @@ export default function App() {
               <Route path="/join/:code" element={<Landing />} />
               <Route path="/demo" element={<Demo />} />
               <Route path="/demo/games/:gameId" element={<DemoGame />} />
+              <Route path="/demo/gallery" element={<DemoGallery />} />
               <Route path="/lobby" element={<Protected><Lobby /></Protected>} />
               <Route path="/room/:code" element={<Protected><RoomLayout /></Protected>}>
                 <Route index element={<Room />} />
                 <Route path="games/:gameId" element={<GamePage />} />
+                <Route path="gallery" element={<GalleryPage />} />
               </Route>
               <Route path="/library" element={<Protected><Library /></Protected>} />
               <Route path="/ai" element={<Protected><AiCorner /></Protected>} />

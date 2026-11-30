@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four, Draw & Guess and Jigsaw done. Invites, room settings and custom room keys done. Next: gallery, AI features, deployment.
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four, Draw & Guess and Jigsaw done. Invites, room settings, custom room keys and the gallery done. Next: AI features, backend verification, deployment.
 
 ## 1. Working locally today
 
@@ -138,6 +138,15 @@ Games open at `/room/:code/games/:gameId`, separate from the hangout (no scene a
 - A drop goes through game state (snaps when close, then locks). Live dragging is shown to others with small `jig:drag` messages every ~70 ms.
 - The picture is a generated placeholder (`art.ts`). Next idea: use a photo from the gallery, or an AI-generated picture, as the puzzle image.
 - Anyone can move any piece; two people grabbing the same piece at once is handled by a short "someone is holding it" check on each screen.
+
+## 5e. Gallery notes
+
+- Page `/room/:code/gallery`. Photos are shrunk in the browser (full 1600 px, thumbnail 480 px, JPEG), which also removes camera metadata such as GPS. Animated GIFs become still images.
+- Stored in the private `room-images` bucket as `<room>/<user>/<id>.jpg` and `<id>_t.jpg`; viewed through signed links. At most 300 photos per room (database rule), 15 MB per original, 10 files per upload.
+- The uploader and the room owner can delete a photo; deleting a room also removes its files.
+- Reactions: ❤️ 😂 🔥 👍 😮, one of each per person. Comments up to 300 characters. Activity feed = recent photos and comments.
+- Not stored: who reacted when (reactions have no timestamp), so reactions are not in the feed.
+- Ideas later: use a gallery photo as the Jigsaw picture, AI captions, download all.
 
 ## 6. Open risks and notes
 

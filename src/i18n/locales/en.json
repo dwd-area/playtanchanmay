@@ -71,7 +71,8 @@
     "otherGameRunning": "{game} is running right now. Starting this one replaces it.",
     "unknownGame": "Unknown game.",
     "players": "Players",
-    "chooseGame": "Choose a game"
+    "chooseGame": "Choose a game",
+    "gallery": "Gallery"
   },
   "chat": {
     "placeholder": "Say something…",
@@ -317,5 +318,26 @@
     "changeKey": "Change key",
     "keyChanged": "Room key changed",
     "keyWarning": "Changing the key stops the old key and old invite links from working."
+  },
+  "gallery": {
+    "title": "Gallery",
+    "upload": "Add photos",
+    "uploading": "Uploading {n}…",
+    "captionPlaceholder": "Caption for new photos (optional)",
+    "empty": "No photos yet. Add the first one!",
+    "loadMore": "Load more",
+    "activity": "Activity",
+    "noActivity": "Nothing yet.",
+    "feedPhoto": "{name} added a photo",
+    "feedComment": "{name} commented: {text}",
+    "photoBy": "Photo by {name}",
+    "comments": "Comments",
+    "commentPlaceholder": "Write a comment…",
+    "delete": "Delete",
+    "deletePhoto": "Delete photo",
+    "deleteConfirm": "Delete this photo?",
+    "notImage": "{name} is not an image.",
+    "tooBig": "{name} is too large (max 15 MB).",
+    "limit": "This room has reached the limit of {n} photos."
   }
 }

@@ -70,6 +70,10 @@ export async function kickMember(roomId: string, userId: string) {
 }
 
 export async function deleteRoom(roomId: string) {
+  // Storage files do not disappear with the database rows, so remove them first.
+  const { data: imgs } = await supabase.from('images').select('path').eq('room_id', roomId);
+  const paths = (imgs ?? []).flatMap((i) => [i.path as string, (i.path as string).replace(/\.jpg$/, '_t.jpg')]);
+  for (let i = 0; i < paths.length; i += 100) await supabase.storage.from('room-images').remove(paths.slice(i, i + 100));
   const { error } = await supabase.from('rooms').delete().eq('id', roomId);
   if (error) throw error;
 }

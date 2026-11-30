@@ -238,8 +238,11 @@ create policy "messages insert" on public.messages for insert to authenticated
 
 create policy "images read" on public.images for select to authenticated using (public.is_room_member(room_id));
 create policy "images insert" on public.images for insert to authenticated
-  with check (user_id = auth.uid() and public.is_room_member(room_id));
-create policy "images delete own" on public.images for delete to authenticated using (user_id = auth.uid());
+  with check (user_id = auth.uid() and public.is_room_member(room_id)
+    -- at most 300 photos per room, to protect the free storage allowance
+    and (select count(*) from public.images i where i.room_id = images.room_id) < 300);
+create policy "images delete own or owner" on public.images for delete to authenticated
+  using (user_id = auth.uid() or exists (select 1 from public.rooms r where r.id = room_id and r.owner_id = auth.uid()));
 
 create policy "reactions read" on public.image_reactions for select to authenticated
   using (exists (select 1 from images i where i.id = image_id and public.is_room_member(i.room_id)));
@@ -275,7 +278,9 @@ create policy "room images upload" on storage.objects for insert to authenticate
   with check (bucket_id = 'room-images'
     and public.is_room_member(((storage.foldername(name))[1])::uuid)
     and (storage.foldername(name))[2] = auth.uid()::text);
-create policy "room images delete own" on storage.objects for delete to authenticated
-  using (bucket_id = 'room-images' and (storage.foldername(name))[2] = auth.uid()::text);
+create policy "room images delete own or owner" on storage.objects for delete to authenticated
+  using (bucket_id = 'room-images' and (
+    (storage.foldername(name))[2] = auth.uid()::text
+    or exists (select 1 from public.rooms r where r.id = ((storage.foldername(name))[1])::uuid and r.owner_id = auth.uid())));
 
 -- messages are not published to postgres_changes: clients get a tiny broadcast ping and fetch newer ids.

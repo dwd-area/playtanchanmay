@@ -237,8 +237,9 @@ The ⚙ button in the room header opens a pop-up: invite link (copy or share), m
 | `/` | Landing (name, avatar, create or join) |
 | `/join/:code` | Invite link: Landing with the room code filled in |
 | `/room/:code` | Hangout: scene, game list, chat, Butler |
+| `/room/:code/gallery` | Photo gallery (upload, reactions, comments) |
 | `/room/:code/games/:gameId` | Full-screen page for one game, e.g. `/room/AB12CD/games/connect4` |
-| `/demo`, `/demo/games/:gameId` | UI-only preview, no backend |
+| `/demo`, `/demo/games/:gameId`, `/demo/gallery` | UI-only preview, no backend |
 
 All pages of a room share one realtime connection (`RoomLayout`), so presence, chat and music continue when you move between the hangout and a game.
 

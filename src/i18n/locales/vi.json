@@ -71,7 +71,8 @@
     "otherGameRunning": "{game} đang chạy. Bắt đầu trò này sẽ thay thế nó.",
     "unknownGame": "Không có trò chơi này.",
     "players": "Người chơi",
-    "chooseGame": "Chọn trò chơi"
+    "chooseGame": "Chọn trò chơi",
+    "gallery": "Thư viện ảnh"
   },
   "chat": {
     "placeholder": "Nhắn gì đó…",
@@ -317,5 +318,26 @@
     "changeKey": "Đổi khóa",
     "keyChanged": "Đã đổi khóa phòng",
     "keyWarning": "Đổi khóa sẽ làm khóa cũ và các liên kết mời cũ ngừng hoạt động."
+  },
+  "gallery": {
+    "title": "Thư viện ảnh",
+    "upload": "Thêm ảnh",
+    "uploading": "Đang tải lên {n}…",
+    "captionPlaceholder": "Chú thích cho ảnh mới (không bắt buộc)",
+    "empty": "Chưa có ảnh nào. Hãy thêm ảnh đầu tiên!",
+    "loadMore": "Tải thêm",
+    "activity": "Hoạt động",
+    "noActivity": "Chưa có gì.",
+    "feedPhoto": "{name} đã thêm một ảnh",
+    "feedComment": "{name} đã bình luận: {text}",
+    "photoBy": "Ảnh của {name}",
+    "comments": "Bình luận",
+    "commentPlaceholder": "Viết bình luận…",
+    "delete": "Xóa",
+    "deletePhoto": "Xóa ảnh",
+    "deleteConfirm": "Xóa ảnh này?",
+    "notImage": "{name} không phải là ảnh.",
+    "tooBig": "{name} quá lớn (tối đa 15 MB).",
+    "limit": "Phòng đã đạt giới hạn {n} ảnh."
   }
 }

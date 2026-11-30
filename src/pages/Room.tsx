@@ -43,6 +43,9 @@ export default function Room() {
               nav(gamePath(g.id));
             }}
           />
+          <Link className="rounded-theme bg-primary px-4 py-2 font-display text-white shadow-theme" to={`/room/${room.code}/gallery`}>
+            📷 {t('room.gallery')}
+          </Link>
           {running && session && (
             <span className="flex flex-wrap items-center gap-2 text-sm">
               {t('room.gameInProgress', { game: tDyn(`games.${running.id}.name`) })}
