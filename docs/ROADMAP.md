@@ -1,6 +1,6 @@
 # PlayTogether: integration plan and roadmap
 
-Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix and Connect Four done. Next: Drawing & Guessing, Jigsaw, invites, gallery, AI features, deployment.
+Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four and Draw & Guess done. Next: Jigsaw, invites, gallery, AI features, deployment.
 
 ## 1. Working locally today
 
@@ -124,6 +124,14 @@ Games open at `/room/:code/games/:gameId`, separate from the hangout (no scene a
 - `GameModule.View` owns the main column, so a card game can render hands, piles and animations freely.
 - `GameModule.aiPersona` names a server-side persona; a facilitator panel can sit in the game page's aside (rules, hints, announcements) and reuse the Butler's function and quota.
 - Hidden-information games (hands that others must not see) need server-side state; `GamePage` will then read per-player state from an Edge Function instead of `useGame`.
+
+## 5c. Draw & Guess notes
+
+- Strokes go over the room channel in batches of normalized points every ~80 ms (`draw:seg`), never through game state. The drawer keeps the stroke list and answers `draw:sync` for late joiners and reconnects.
+- The secret word is part of the shared game state, so a determined friend could read it with dev tools. Fine for friends; a fair version needs server-side state.
+- Words come from `games.draw.words` in each locale file, in the drawer's UI language. Guesses ignore case and accents.
+- Scoring: guesser 10 to 100 points (faster is more), drawer 15 per correct guess. Each player draws twice (`ROUNDS` in `logic.ts`).
+- Ideas later: AI-suggested words per topic, an AI judge for near-miss guesses, undo, a saved gallery of finished drawings.
 
 ## 6. Open risks and notes
 

@@ -17,10 +17,11 @@ export function GameContainer({ game, me, players, peers, chan, themeOverride }:
   const effective = themeOverride ?? (game.defaultTheme === 'inherit' ? theme : game.defaultTheme);
   const { state, dispatch } = useGame(game, chan, peers, me, players);
   const View = game.View;
+  const names = Object.fromEntries(peers.map((p) => [p.userId, p.name]));
 
   return (
     <div data-theme={effective} data-mode={mode} className="relative mt-4 rounded-theme bg-surface p-4 text-text">
-      <View state={state} me={me} players={players} dispatch={dispatch} />
+      <View state={state} me={me} players={players} dispatch={dispatch} chan={chan} names={names} />
     </div>
   );
 }

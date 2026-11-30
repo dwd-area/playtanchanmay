@@ -11,10 +11,14 @@ export default function DemoGame() {
   const game = gameId ? getGame(gameId) : null;
   const seats = ['p1', 'p2'];
   const [state, setState] = useState<any>(() => game?.init(seats));
+  const [seat, setSeat] = useState(seats[0]);
+  const names = { p1: 'Player 1', p2: 'Player 2' };
 
   if (!game) return <p className="p-6 text-muted">{t('room.unknownGame')}</p>;
   const View = game.View;
-  const viewer = state?.players?.[state.turn] ?? seats[0];
+  // Turn-based games follow the turn; others (like Draw & Guess) let you switch who you are.
+  const hasTurn = state?.turn !== undefined;
+  const viewer = hasTurn ? state.players[state.turn] : seat;
 
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-4">
@@ -23,16 +27,29 @@ export default function DemoGame() {
         <h2 className="font-display text-primary">{tDyn(`games.${game.id}.name`)}</h2>
         <SettingsBar />
       </div>
-      <p className="text-xs text-muted">Hot-seat preview: you play both players.</p>
+      <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+        Hot-seat preview: you play both players.
+        {!hasTurn &&
+          seats.map((id) => (
+            <button
+              key={id}
+              className={`rounded-theme border-theme px-2 py-1 ${seat === id ? 'border-primary bg-primary-soft' : 'border-primary-soft'}`}
+              onClick={() => setSeat(id)}
+            >
+              {names[id as 'p1' | 'p2']}
+            </button>
+          ))}
+      </p>
       <div className="rounded-theme bg-surface p-4">
         <View
           state={state}
           me={viewer}
           players={seats}
+          names={names}
           dispatch={(a: any) =>
             setState((s: any) => {
               try {
-                return game.reduce(s, a, s.players?.[s.turn] ?? viewer);
+                return game.reduce(s, a, viewer);
               } catch {
                 return s;
               }
