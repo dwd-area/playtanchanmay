@@ -42,6 +42,8 @@ Create `supabase/.env` with Cloudflare's always-pass **test** secret:
 TURNSTILE_SECRET=1x0000000000000000000000000000000AA
 ```
 
+> After pulling schema changes (the single `0001_init.sql` is edited in place), run `npx supabase db reset` once.
+
 ### 2.2 Start the backend
 
 ```bash
@@ -185,17 +187,33 @@ Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository secrets.
 supabase/migrations/    schema, RLS, RPC functions, storage policies
 supabase/functions/     ai-generate (Gemini proxy with per-user daily quota)
 src/lib/                Supabase client
-src/features/           auth, rooms (realtime channel), chat, gallery, ai
+src/features/           auth, rooms (realtime channel), chat, hangout (scene, avatars), gallery, ai
+src/i18n/               locales/en.json (source of truth), vi.json, useT() hook
+src/components/common/  Toast, SettingsBar
+scripts/                i18n-check.mjs
+docs/ROADMAP.md         decisions, data map, roadmap
 src/games/              GameModule interface, registry, useGame, per-game folders
 src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
 src/pages/              Landing, Lobby, Room, Library, AiCorner
 ```
 
+## 4.1 Languages
+
+Strings live in `src/i18n/locales/<lang>.json`; `en.json` is the source of truth.
+
+```bash
+npm run i18n:check           # missing keys, placeholder mismatches, untranslated strings, unused keys
+npm run check                # i18n check + type check
+```
+
+Open the app with `?i18n=keys` (dev only) to see keys instead of text. Add a language: new JSON file, then one import and one line in each map in `src/i18n/index.tsx`.
+
 ## 5. Add a new game
 
 1. Create `src/games/<name>/` with `logic.ts` (pure `init` and `reduce`), `View.tsx`, `index.ts`.
 2. Export a `GameModule` and add it to `src/games/registry.ts`.
-3. Set `defaultTheme` to `'modern'`, `'retro'` or `'inherit'`.
+3. Add `games.<id>.name` and `games.<id>.desc` to every locale file (the i18n check enforces this).
+4. Set `defaultTheme` to `'modern'`, `'retro'` or `'inherit'`.
 
 Games with hidden information (Werewolf) must keep state in an Edge Function and send each player only their own slice. Do not use the client-hosted `useGame` for them.
 

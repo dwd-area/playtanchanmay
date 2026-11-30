@@ -1,8 +1,27 @@
 import { supabase } from '@/lib/supabase';
+import { safeGet, safeSet } from '@/lib/storage';
 
-export async function signInGuest(displayName: string, captchaToken?: string) {
-  const name = displayName.trim().slice(0, 24);
-  if (!name) throw new Error('Display name required');
+export interface GuestProfile {
+  name: string;
+  avatar: string;
+  colorIdx: number;
+}
+
+const KEYS = { name: 'pt-name', avatar: 'pt-avatar', color: 'pt-color' };
+
+/** Last-used identity details, remembered in this browser only. */
+export function loadGuestPrefs(): GuestProfile {
+  const color = Number(safeGet(KEYS.color));
+  return {
+    name: safeGet(KEYS.name) ?? '',
+    avatar: safeGet(KEYS.avatar) ?? 'cat',
+    colorIdx: Number.isInteger(color) && color >= 0 && color < 6 ? color : 0,
+  };
+}
+
+export async function signInGuest(profile: GuestProfile, captchaToken?: string) {
+  const name = profile.name.trim().slice(0, 24);
+  if (!name) throw new Error('nameRequired');
 
   const { data: { session } } = await supabase.auth.getSession();
   let user = session?.user ?? null;
@@ -13,7 +32,13 @@ export async function signInGuest(displayName: string, captchaToken?: string) {
     user = data.user!;
   }
 
-  const { error } = await supabase.from('profiles').upsert({ id: user.id, display_name: name });
+  const { error } = await supabase
+    .from('profiles')
+    .upsert({ id: user.id, display_name: name, avatar: profile.avatar, color_idx: profile.colorIdx });
   if (error) throw error;
+
+  safeSet(KEYS.name, name);
+  safeSet(KEYS.avatar, profile.avatar);
+  safeSet(KEYS.color, String(profile.colorIdx));
   return user;
 }

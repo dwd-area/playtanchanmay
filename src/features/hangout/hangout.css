@@ -1,0 +1,24 @@
+@keyframes pt-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-3px); }
+}
+@keyframes pt-pop {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.18); }
+}
+.pt-bob { animation: pt-bob 0.5s ease-in-out infinite; }
+.pt-pop { animation: pt-pop 0.3s ease; }
+
+@media (prefers-reduced-motion: reduce) {
+  .pt-bob, .pt-pop { animation: none; }
+}
+
+/* Retro CRT lines over the scene. Only visible in the retro theme. */
+.scanlines { position: relative; }
+[data-theme='retro'] .scanlines::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, transparent 0, transparent 2px, rgba(0, 0, 0, 0.07) 3px);
+}

@@ -1,0 +1,166 @@
+{
+  "app": {
+    "tagline": "Góc nhỏ trên mạng để cùng nhau chơi."
+  },
+  "settings": {
+    "language": "Ngôn ngữ",
+    "themeModern": "Giao diện: Hiện đại",
+    "themeRetro": "Giao diện: Retro",
+    "modeLight": "Chế độ sáng",
+    "modeDark": "Chế độ tối"
+  },
+  "landing": {
+    "namePlaceholder": "Tên hiển thị",
+    "createRoom": "Tạo phòng",
+    "join": "Vào",
+    "roomCodePlaceholder": "Mã phòng",
+    "pickAvatar": "Chọn bạn đồng hành",
+    "pickColor": "Chọn màu của bạn",
+    "roomNameDefault": "Phòng của {name}"
+  },
+  "errors": {
+    "generic": "Có lỗi xảy ra. Hãy tải lại trang và thử lại.",
+    "ROOM_NOT_FOUND": "Không tìm thấy phòng. Kiểm tra lại mã.",
+    "ROOM_FULL": "Phòng đã đầy.",
+    "nameRequired": "Vui lòng nhập tên hiển thị."
+  },
+  "lobby": {
+    "title": "Phòng của tôi",
+    "empty": "Chưa có phòng nào."
+  },
+  "library": {
+    "title": "Thư viện trò chơi",
+    "players": "{min}-{max} người chơi",
+    "minutes": "~{n} phút"
+  },
+  "ai": {
+    "title": "Góc AI",
+    "randomChallenge": "Thử thách ngẫu nhiên"
+  },
+  "room": {
+    "online": "Đang online ({count})",
+    "you": "(bạn)",
+    "copyCode": "Sao chép mã",
+    "codeCopied": "Đã sao chép mã phòng",
+    "startGame": "Bắt đầu {game}",
+    "waitingPlayers": "Đang chờ đủ {count} người chơi…",
+    "backToRoom": "Quay lại phòng",
+    "loading": "Đang tải…",
+    "joined": "{name} đã vào phòng",
+    "left": "{name} đã rời phòng",
+    "status": {
+      "connecting": "đang kết nối",
+      "online": "trực tuyến",
+      "offline": "ngoại tuyến"
+    }
+  },
+  "chat": {
+    "placeholder": "Nhắn gì đó…",
+    "send": "Gửi",
+    "loadOlder": "Tải tin nhắn cũ hơn",
+    "empty": "Chưa có tin nhắn. Chào mọi người nhé!",
+    "butler": "Quản gia"
+  },
+  "hangout": {
+    "studyTitle": "📚 Góc học",
+    "playTitle": "🎮 Góc chơi",
+    "sitHere": "Ngồi đây",
+    "youAreHere": "Bạn đang ở đây",
+    "nobody": "Chưa có ai"
+  },
+  "avatars": {
+    "cat": "Mèo",
+    "dog": "Chó",
+    "fox": "Cáo",
+    "panda": "Gấu trúc",
+    "frog": "Ếch",
+    "rabbit": "Thỏ"
+  },
+  "objects": {
+    "names": {
+      "chalk": "Bảng phấn",
+      "books": "Giá sách",
+      "laptop": "Laptop",
+      "lamp": "Đèn bàn",
+      "plant": "Chậu cây",
+      "notebook": "Sổ tay",
+      "pencil": "Ống bút",
+      "rug": "Tấm thảm",
+      "controller": "Tay cầm chơi game",
+      "mug": "Cốc nước",
+      "window": "Cửa sổ",
+      "floorLamp": "Đèn cây"
+    },
+    "chalk": [
+      "học đi! ✏️ (nói vậy thôi)",
+      "bạn làm được mà! (chắc vậy)",
+      "tập trung cao độ 🎯 (trong 5s)",
+      "không nghỉ! (nghỉ tí cũng được)",
+      "não = full, không load nổi"
+    ],
+    "books": [
+      "📖 Harry Potter và hòn đá phù thủy. (bản không có Hắc Ám)",
+      "📘 Thuật toán: cách hiểu lòng phụ nữ (fail)",
+      "📙 Toán học: truyện kể trước khi ngủ",
+      "📗 Nấu ăn: đồ ăn cho chó có đủ dinh dưỡng?",
+      "📔 Thời trang: hồng cánh sen có thật sự đẹp?",
+      "📒 Self-help: 97 câu nói động lực của Jackstar. Không ngừng bỏ cuộc."
+    ],
+    "laptop": [
+      "💻 đang code...",
+      "🐛 đang debug",
+      "📦 npm install",
+      "⚠️ lỗi 404: cuộc đời không tìm thấy",
+      "🔥 chạy được rồi?!"
+    ],
+    "lamp": {
+      "on": "💡 bật đèn lên, ánh sáng chiếu trong tim.",
+      "off": "🌑 học trong bóng tối cho nó deep."
+    },
+    "plant": [
+      "🌿 vẫn sống, không hiểu kiểu gì.",
+      "🌱 lần cuối tưới: chắc là...?",
+      "🪴 đang cố gắng quang hợp.",
+      "🌿 chiến hữu nhiều đêm dài."
+    ],
+    "rug": "🟪 ngồi gần tí cho ấm bạn êi.",
+    "notebook": [
+      "\"TODO: viết todo list\"",
+      "\"Ghi chú họp. Họp xong. Hết.\"",
+      "đã có chiến tranh người que ở đây"
+    ],
+    "pencil": "✏️ 2 cái, 1 cái là bút lông, 1 cái là đũa.",
+    "controller": [
+      "🎮 Người chơi 1 đã vào trận.",
+      "🕹️ nút W đã mòn.",
+      "🎮 pin yếu. đời mà."
+    ],
+    "mug": {
+      "hot": "☕ nóng bỏng tay luôn. {temp}°",
+      "warm": "☕ ấm ấm thôi. {temp}°",
+      "cold": "🥤 lạnh như crush. {temp}°"
+    },
+    "window": [
+      "🌧️ trời mưa, vibe học bài xịn xò.",
+      "☀️ trời nắng đẹp... nhưng bạn vẫn ở trong nhà.",
+      "🌙 ủa tối rồi à?",
+      "🌩️ giông bão = nhạc nền miễn phí."
+    ],
+    "floorLamp": {
+      "on": "💡 ánh sáng không tốt cho gamer!",
+      "off": "🌑 mode on! vibing! gaming!"
+    }
+  },
+  "games": {
+    "common": {
+      "win": "Bạn thắng",
+      "lose": "Bạn thua",
+      "draw": "Hòa",
+      "playAgain": "Chơi lại"
+    },
+    "tictactoe": {
+      "name": "Cờ ca-rô 3×3",
+      "desc": "Màn đối đầu kinh điển trên bàn 3×3."
+    }
+  }
+}

@@ -1,18 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { joinRoom } from '@/features/rooms/api';
 import { useSession } from '@/features/auth/useSession';
-import { useRoomChannel } from '@/features/rooms/useRoomChannel';
+import { useRoomChannel, type Me } from '@/features/rooms/useRoomChannel';
 import { ChatPanel } from '@/features/chat/ChatPanel';
+import { Scene } from '@/features/hangout/Scene';
+import { randomX, type ZoneId } from '@/features/hangout/zones';
 import { GameContainer } from '@/games/GameContainer';
 import { GAMES, getGame } from '@/games/registry';
+import { SettingsBar } from '@/components/common/SettingsBar';
+import { useToast } from '@/components/common/Toast';
+import { useT } from '@/i18n';
 
 export default function Room() {
   const { code } = useParams();
   const { user } = useSession();
-  const [room, setRoom] = useState<{ id: string; name: string } | null>(null);
-  const [name, setName] = useState('');
+  const { t, tDyn } = useT();
+  const [room, setRoom] = useState<{ id: string; name: string; code: string } | null>(null);
+  const [me, setMe] = useState<Me | null>(null);
   const [error, setError] = useState('');
 
   useEffect(() => {
@@ -20,19 +26,27 @@ export default function Room() {
     joinRoom(code!).then(setRoom).catch((e) => setError(e.message));
     supabase
       .from('profiles')
-      .select('display_name')
+      .select('display_name, avatar, color_idx')
       .eq('id', user.id)
       .single()
-      .then(({ data }) => setName(data?.display_name ?? 'Guest'));
+      .then(({ data }) =>
+        setMe({ id: user.id, name: data?.display_name ?? 'Guest', avatar: data?.avatar ?? 'cat', colorIdx: data?.color_idx ?? 0 })
+      );
   }, [code, user?.id]);
 
-  if (error) return <p className="p-6">{error}</p>;
-  if (!room || !user || !name) return null;
-  return <RoomInner room={room} userId={user.id} name={name} />;
+  if (error) {
+    const key = `errors.${error}`;
+    const msg = tDyn(key);
+    return <p className="p-6">{msg === key ? t('errors.generic') : msg}</p>;
+  }
+  if (!room || !me) return <p className="p-6 text-muted">{t('room.loading')}</p>;
+  return <RoomInner room={room} me={me} />;
 }
 
-function RoomInner({ room, userId, name }: { room: { id: string; name: string }; userId: string; name: string }) {
-  const { peers, status, send, on } = useRoomChannel(room.id, { id: userId, name });
+function RoomInner({ room, me }: { room: { id: string; name: string; code: string }; me: Me }) {
+  const { t, tDyn } = useT();
+  const toast = useToast();
+  const { peers, status, send, on, updateMe } = useRoomChannel(room.id, me);
   const chan = useMemo(() => ({ send, on }), [send, on]);
   const [gameId, setGameId] = useState<string | null>(null);
   const hostId = peers[0]?.userId;
@@ -41,8 +55,20 @@ function RoomInner({ room, userId, name }: { room: { id: string; name: string };
 
   // The host re-announces the current game so late joiners and reconnects catch up.
   useEffect(() => {
-    if (hostId === userId) send('room:game', gameId);
+    if (hostId === me.id) send('room:game', gameId);
   }, [hostId, peers.length]);
+
+  // Join/leave toasts from presence changes. No database writes. The first non-empty sync is the baseline.
+  const known = useRef<Map<string, string> | null>(null);
+  useEffect(() => {
+    if (peers.length === 0) return;
+    const now = new Map(peers.map((p) => [p.userId, p.name]));
+    const prev = known.current;
+    known.current = now;
+    if (!prev) return;
+    for (const [id, name] of now) if (!prev.has(id)) toast(t('room.joined', { name }));
+    for (const [id, name] of prev) if (!now.has(id)) toast(t('room.left', { name }));
+  }, [peers]);
 
   const pick = (id: string | null) => {
     setGameId(id);
@@ -55,10 +81,31 @@ function RoomInner({ room, userId, name }: { room: { id: string; name: string };
 
   return (
     <div className="grid min-h-screen gap-4 p-4 lg:grid-cols-[1fr_320px]">
-      <main>
-        <h1 className="font-display text-primary">
-          {room.name} <small className="text-muted">({status})</small>
-        </h1>
+      <main className="min-w-0">
+        <header className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <h1 className="font-display text-primary">
+            {room.name} <small className="text-muted">({t(`room.status.${status}` as 'room.status.online')})</small>
+          </h1>
+          <div className="flex items-center gap-2">
+            <button
+              className="rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm"
+              onClick={() => {
+                void navigator.clipboard?.writeText(room.code).catch(() => {});
+                toast(t('room.codeCopied'));
+              }}
+            >
+              {t('room.copyCode')} · {room.code}
+            </button>
+            <SettingsBar />
+          </div>
+        </header>
+
+        <Scene
+          peers={peers}
+          meId={me.id}
+          compact={ready}
+          onMove={(zone: ZoneId) => updateMe({ zone, x: randomX() })}
+        />
 
         {!game &&
           GAMES.map((g) => (
@@ -67,35 +114,33 @@ function RoomInner({ room, userId, name }: { room: { id: string; name: string };
               className="mr-2 mt-4 rounded-theme bg-primary px-4 py-2 text-white"
               onClick={() => pick(g.id)}
             >
-              Start {g.name}
+              {t('room.startGame', { game: tDyn(`games.${g.id}.name`) })}
             </button>
           ))}
 
-        {game && !ready && <p className="mt-4 text-muted">Waiting for {game.minPlayers} players…</p>}
+        {game && !ready && <p className="mt-4 text-muted">{t('room.waitingPlayers', { count: game.minPlayers })}</p>}
 
         {game && ready && (
           <>
-            <GameContainer key={players.join(',')} game={game} me={userId} chan={chan} peers={peers} players={players} />
+            <GameContainer key={players.join(',')} game={game} me={me.id} chan={chan} peers={peers} players={players} />
             <button className="mt-3 text-sm underline" onClick={() => pick(null)}>
-              Back to room
+              {t('room.backToRoom')}
             </button>
           </>
         )}
       </main>
 
       <aside className="space-y-3 rounded-theme bg-surface p-3">
-        <div>
-          <h2 className="font-display text-sm text-primary">Online ({peers.length})</h2>
-          <ul>
-            {peers.map((p) => (
-              <li key={p.userId}>
-                ● {p.name}
-                {p.userId === userId ? ' (you)' : ''}
-              </li>
-            ))}
-          </ul>
-        </div>
-        <ChatPanel roomId={room.id} userId={userId} chan={chan} />
+        <h2 className="font-display text-sm text-primary">{t('room.online', { count: peers.length })}</h2>
+        <ul>
+          {peers.map((p) => (
+            <li key={p.userId}>
+              ● {p.name}
+              {p.userId === me.id ? ` ${t('room.you')}` : ''}
+            </li>
+          ))}
+        </ul>
+        <ChatPanel roomId={room.id} userId={me.id} chan={chan} />
       </aside>
     </div>
   );

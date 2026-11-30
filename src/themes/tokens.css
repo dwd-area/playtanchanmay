@@ -12,6 +12,9 @@
   --radius: 1rem;
   --border-w: 1px;
   --shadow: 0 8px 24px rgb(139 92 246 / 0.12);
+  --wall: #efeaff;
+  --floor: #ddd3fa;
+  --glow: rgb(255 226 120 / 0.45);
   --font-ui: 'Plus Jakarta Sans', system-ui, sans-serif;
   --font-display: 'Plus Jakarta Sans', system-ui, sans-serif;
 }
@@ -23,6 +26,8 @@
   --text: #ece9ff;
   --muted: #a9a3d1;
   --shadow: 0 8px 24px rgb(0 0 0 / 0.35);
+  --wall: #201b3d;
+  --floor: #2b2552;
 }
 
 [data-theme='retro'] {
@@ -39,6 +44,9 @@
   --radius: 0px;
   --border-w: 4px;
   --shadow: 4px 4px 0 #8b5cf6;
+  --wall: #1d1a38;
+  --floor: #2a2150;
+  --glow: rgb(255 230 109 / 0.35);
   --font-ui: 'VT323', 'Share Tech Mono', monospace;
   --font-display: 'Press Start 2P', monospace;
 }

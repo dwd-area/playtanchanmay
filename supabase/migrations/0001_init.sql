@@ -3,6 +3,7 @@ create table public.profiles (
   id uuid primary key references auth.users on delete cascade,
   display_name text not null check (char_length(display_name) between 1 and 24),
   avatar text,
+  color_idx smallint not null default 0 check (color_idx between 0 and 5),
   created_at timestamptz not null default now()
 );
 
@@ -25,11 +26,19 @@ create table public.room_members (
 create table public.messages (
   id bigint generated always as identity primary key,
   room_id uuid not null references public.rooms on delete cascade,
-  user_id uuid not null references public.profiles on delete cascade,
-  body text not null check (char_length(body) between 1 and 500),
-  created_at timestamptz not null default now()
+  user_id uuid references public.profiles on delete cascade,        -- null for butler/system lines
+  recipient_id uuid references public.profiles on delete cascade,   -- null = room-wide, set = direct message
+  kind text not null default 'user' check (kind in ('user','ask','butler','system')),
+  persona text,
+  body text not null check (
+    char_length(body) between 1 and 2000
+    and (kind not in ('user','ask') or char_length(body) <= 500)
+  ),
+  created_at timestamptz not null default now(),
+  check (kind in ('butler','system') or user_id is not null),
+  check (recipient_id is null or (kind = 'user' and recipient_id <> user_id))
 );
-create index on public.messages (room_id, created_at desc);
+create index on public.messages (room_id, id desc);
 
 create table public.images (
   id uuid primary key default gen_random_uuid(),
@@ -63,11 +72,13 @@ create table public.game_results (
   created_at timestamptz not null default now()
 );
 
+-- scope = 'u:<user uuid>' or 'global'; persona = e.g. 'butler', 'trivia'
 create table public.ai_usage (
-  user_id uuid not null,
+  scope text not null,
+  persona text not null,
   day date not null default current_date,
   count int not null default 0,
-  primary key (user_id, day)
+  primary key (scope, persona, day)
 );
 
 -- ========== HELPERS ==========
@@ -105,15 +116,31 @@ begin
   return r;
 end $$;
 
-create or replace function public.consume_ai_quota(max_per_day int)
-returns boolean language plpgsql security definer set search_path = public as $$
-declare used int;
+-- Called by Edge Functions with the service role. Returns 'ok', 'user' (personal limit), 'global' (shared cap) or 'denied'.
+create or replace function public.consume_ai_quota(p_user uuid, p_persona text, per_user_max int, global_max int)
+returns text language plpgsql security definer set search_path = public as $$
+declare g int; u int;
 begin
-  insert into ai_usage (user_id, day, count) values (auth.uid(), current_date, 1)
-  on conflict (user_id, day) do update set count = ai_usage.count + 1
-  returning count into used;
-  return used <= max_per_day;
+  if p_user is null then return 'denied'; end if;
+  insert into ai_usage (scope, persona, day, count) values ('global', 'all', current_date, 1)
+    on conflict (scope, persona, day) do update set count = ai_usage.count + 1
+    returning count into g;
+  if g > global_max then
+    update ai_usage set count = count - 1 where scope = 'global' and persona = 'all' and day = current_date;
+    return 'global';
+  end if;
+  insert into ai_usage (scope, persona, day, count) values ('u:' || p_user, p_persona, current_date, 1)
+    on conflict (scope, persona, day) do update set count = ai_usage.count + 1
+    returning count into u;
+  if u > per_user_max then
+    update ai_usage set count = count - 1 where scope = 'u:' || p_user and persona = p_persona and day = current_date;
+    update ai_usage set count = count - 1 where scope = 'global' and persona = 'all' and day = current_date;
+    return 'user';
+  end if;
+  return 'ok';
 end $$;
+revoke execute on function public.consume_ai_quota(uuid, text, int, int) from public, anon, authenticated;
+grant execute on function public.consume_ai_quota(uuid, text, int, int) to service_role;
 
 -- ========== RLS ==========
 alter table public.profiles enable row level security;
@@ -139,9 +166,17 @@ create policy "rooms update owner" on public.rooms for update to authenticated u
 create policy "members read" on public.room_members for select to authenticated using (public.is_room_member(room_id));
 create policy "members leave" on public.room_members for delete to authenticated using (user_id = auth.uid());
 
-create policy "messages read" on public.messages for select to authenticated using (public.is_room_member(room_id));
+create policy "messages read" on public.messages for select to authenticated
+  using (public.is_room_member(room_id)
+    and (recipient_id is null or recipient_id = auth.uid() or user_id = auth.uid()));
 create policy "messages insert" on public.messages for insert to authenticated
-  with check (user_id = auth.uid() and public.is_room_member(room_id));
+  with check (
+    user_id = auth.uid()
+    and kind in ('user','ask')
+    and public.is_room_member(room_id)
+    and (recipient_id is null or exists (
+      select 1 from public.room_members rm
+      where rm.room_id = messages.room_id and rm.user_id = messages.recipient_id)));
 
 create policy "images read" on public.images for select to authenticated using (public.is_room_member(room_id));
 create policy "images insert" on public.images for insert to authenticated
@@ -185,4 +220,4 @@ create policy "room images upload" on storage.objects for insert to authenticate
 create policy "room images delete own" on storage.objects for delete to authenticated
   using (bucket_id = 'room-images' and (storage.foldername(name))[2] = auth.uid()::text);
 
-alter publication supabase_realtime add table public.messages;
+-- messages are not published to postgres_changes: clients get a tiny broadcast ping and fetch newer ids.

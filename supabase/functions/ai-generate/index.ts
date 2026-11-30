@@ -32,8 +32,17 @@ Deno.serve(async (req) => {
     const build = PROMPTS[kind];
     if (!build) return json({ error: 'bad kind' }, 400);
 
-    const { data: allowed } = await supabase.rpc('consume_ai_quota', { max_per_day: 30 });
-    if (!allowed) return json({ error: 'daily AI limit reached' }, 429);
+    // Quota is checked with the service role: clients cannot call consume_ai_quota themselves.
+    const admin = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
+    const { data: quota } = await admin.rpc('consume_ai_quota', {
+      p_user: user.id,
+      p_persona: kind,
+      per_user_max: 30,
+      global_max: 450,
+    });
+    if (quota === 'user') return json({ error: 'daily AI limit reached' }, 429);
+    if (quota === 'global') return json({ error: 'AI is resting for today' }, 429);
+    if (quota !== 'ok') return json({ error: 'forbidden' }, 403);
 
     const model = Deno.env.get('GEMINI_MODEL')!;
     const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {

@@ -1,0 +1,150 @@
+{
+  "app": {
+    "tagline": "Your little corner of the internet to play together."
+  },
+  "settings": {
+    "language": "Language",
+    "themeModern": "Theme: Modern",
+    "themeRetro": "Theme: Retro",
+    "modeLight": "Light mode",
+    "modeDark": "Dark mode"
+  },
+  "landing": {
+    "namePlaceholder": "Display name",
+    "createRoom": "Create room",
+    "join": "Join",
+    "roomCodePlaceholder": "Room code",
+    "pickAvatar": "Pick your buddy",
+    "pickColor": "Pick your color",
+    "roomNameDefault": "{name}'s room"
+  },
+  "errors": {
+    "generic": "Something went wrong. Refresh and try again.",
+    "ROOM_NOT_FOUND": "Room not found. Check the code.",
+    "ROOM_FULL": "This room is full.",
+    "nameRequired": "Please enter a display name."
+  },
+  "lobby": {
+    "title": "My rooms",
+    "empty": "No rooms yet."
+  },
+  "library": {
+    "title": "Game library",
+    "players": "{min}-{max} players",
+    "minutes": "~{n} min"
+  },
+  "ai": {
+    "title": "AI Corner",
+    "randomChallenge": "Random challenge"
+  },
+  "room": {
+    "online": "Online ({count})",
+    "you": "(you)",
+    "copyCode": "Copy code",
+    "codeCopied": "Room code copied",
+    "startGame": "Start {game}",
+    "waitingPlayers": "Waiting for {count} players…",
+    "backToRoom": "Back to room",
+    "loading": "Loading…",
+    "joined": "{name} joined",
+    "left": "{name} left",
+    "status": {
+      "connecting": "connecting",
+      "online": "online",
+      "offline": "offline"
+    }
+  },
+  "chat": {
+    "placeholder": "Say something…",
+    "send": "Send",
+    "loadOlder": "Load older messages",
+    "empty": "No messages yet. Say hi!",
+    "butler": "Butler"
+  },
+  "hangout": {
+    "studyTitle": "📚 Study nook",
+    "playTitle": "🎮 Play nook",
+    "sitHere": "Sit here",
+    "youAreHere": "You're here",
+    "nobody": "Nobody here"
+  },
+  "avatars": {
+    "cat": "Cat",
+    "dog": "Dog",
+    "fox": "Fox",
+    "panda": "Panda",
+    "frog": "Frog",
+    "rabbit": "Rabbit"
+  },
+  "objects": {
+    "names": {
+      "chalk": "Chalkboard",
+      "books": "Bookshelf",
+      "laptop": "Laptop",
+      "lamp": "Desk lamp",
+      "plant": "Plant",
+      "notebook": "Notebook",
+      "pencil": "Pencil cup",
+      "rug": "Rug",
+      "controller": "Game controller",
+      "mug": "Mug",
+      "window": "Window",
+      "floorLamp": "Floor lamp"
+    },
+    "chalk": ["study hard! ✏️", "you got this!", "deep focus 🎯", "no breaks lol", "brain = full"],
+    "books": [
+      "📖 Harry Potter and the Philosopher's Stone. (No-black version)",
+      "📘 Algorithms. How to understand women...",
+      "📙 Math. Bedtime story.",
+      "📗 Cooking. Is dog food nutritious?",
+      "📔 The Fashion. Lotus Petal Pink really hits?",
+      "📒 Self-help. 97 motivational stories by Jackstar. Never give up!!!"
+    ],
+    "laptop": ["💻 coding...", "🐛 debugging...", "📦 npm install", "⚠️ 404 error", "🔥 it works?!"],
+    "lamp": {
+      "on": "💡 Lamp on. Enlightenment achieved.",
+      "off": "🌑 Studying in the dark now."
+    },
+    "plant": [
+      "🌿 Still alive somehow.",
+      "🌱 Last watered: ???",
+      "🪴 Photosynthesizing hard.",
+      "🌿 Witnessed many all-nighters."
+    ],
+    "rug": "🟪 It ties the room together.",
+    "notebook": ["\"TODO: todo list\"", "\"Meeting notes\" (actually a maze)", "Page full of doodles. Zero notes."],
+    "pencil": "✏️ 2 are pens. 1 is a marker. One mystery object.",
+    "controller": [
+      "🎮 Player 1 has entered the chat.",
+      "🕹️ B button slightly sticky.",
+      "🎮 Low battery. Story of your life."
+    ],
+    "mug": {
+      "hot": "☕ Scalding hot. {temp}°",
+      "warm": "☕ Warm. {temp}°",
+      "cold": "🥤 Stone cold. {temp}°"
+    },
+    "window": [
+      "🌧️ Raining. Perfect focus weather.",
+      "☀️ Sunny... you're inside anyway.",
+      "🌙 It's night already?",
+      "🌩️ Thunderstorm = free ambience."
+    ],
+    "floorLamp": {
+      "on": "💡 Vibes restored.",
+      "off": "🌑 Moody gamer mode activated."
+    }
+  },
+  "games": {
+    "common": {
+      "win": "You win",
+      "lose": "You lose",
+      "draw": "Draw",
+      "playAgain": "Play again"
+    },
+    "tictactoe": {
+      "name": "Tic-Tac-Toe",
+      "desc": "The classic 3×3 duel."
+    }
+  }
+}

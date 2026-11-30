@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { I18nProvider } from '@/i18n';
 import { ThemeProvider } from '@/themes/ThemeProvider';
+import { ToastProvider } from '@/components/common/Toast';
 import { useSession } from '@/features/auth/useSession';
 import Landing from '@/pages/Landing';
 import Lobby from '@/pages/Lobby';
@@ -16,16 +18,20 @@ function Protected({ children }: { children: ReactNode }) {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/lobby" element={<Protected><Lobby /></Protected>} />
-          <Route path="/room/:code" element={<Protected><Room /></Protected>} />
-          <Route path="/library" element={<Protected><Library /></Protected>} />
-          <Route path="/ai" element={<Protected><AiCorner /></Protected>} />
-        </Routes>
-      </BrowserRouter>
-    </ThemeProvider>
+    <I18nProvider>
+      <ThemeProvider>
+        <ToastProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/" element={<Landing />} />
+              <Route path="/lobby" element={<Protected><Lobby /></Protected>} />
+              <Route path="/room/:code" element={<Protected><Room /></Protected>} />
+              <Route path="/library" element={<Protected><Library /></Protected>} />
+              <Route path="/ai" element={<Protected><AiCorner /></Protected>} />
+            </Routes>
+          </BrowserRouter>
+        </ToastProvider>
+      </ThemeProvider>
+    </I18nProvider>
   );
 }

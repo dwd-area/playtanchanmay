@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react';
+import { safeGet, safeSet } from '@/lib/storage';
 
 export type ThemeName = 'modern' | 'retro';
 export type Mode = 'light' | 'dark';
@@ -13,15 +14,15 @@ const Ctx = createContext<{
 export const useTheme = () => useContext(Ctx);
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setTheme] = useState<ThemeName>(() => (localStorage.getItem('pt-theme') as ThemeName) || 'modern');
-  const [mode, setMode] = useState<Mode>(() => (localStorage.getItem('pt-mode') as Mode) || 'light');
+  const [theme, setTheme] = useState<ThemeName>(() => (safeGet('pt-theme') === 'retro' ? 'retro' : 'modern'));
+  const [mode, setMode] = useState<Mode>(() => (safeGet('pt-mode') === 'dark' ? 'dark' : 'light'));
 
   useEffect(() => {
     const el = document.documentElement;
     el.dataset.theme = theme;
     el.dataset.mode = mode;
-    localStorage.setItem('pt-theme', theme);
-    localStorage.setItem('pt-mode', mode);
+    safeSet('pt-theme', theme);
+    safeSet('pt-mode', mode);
   }, [theme, mode]);
 
   return <Ctx.Provider value={{ theme, mode, setTheme, setMode }}>{children}</Ctx.Provider>;

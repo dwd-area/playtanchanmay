@@ -1,0 +1,59 @@
+import { useT } from '@/i18n';
+import { AVATARS, COLORS, findAvatar } from './avatars';
+
+interface Props {
+  avatar: string;
+  colorIdx: number;
+  onAvatar: (id: string) => void;
+  onColor: (idx: number) => void;
+}
+
+export function AvatarPicker({ avatar, colorIdx, onAvatar, onColor }: Props) {
+  const { t, tDyn } = useT();
+  return (
+    <div className="space-y-3">
+      <div>
+        <p className="mb-1 text-sm text-muted">{t('landing.pickAvatar')}</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('landing.pickAvatar')}>
+          {AVATARS.map((a) => {
+            const selected = a.id === findAvatar(avatar).id;
+            const label = tDyn(`avatars.${a.id}`);
+            return (
+              <button
+                key={a.id}
+                type="button"
+                role="radio"
+                aria-checked={selected}
+                aria-label={label}
+                title={label}
+                onClick={() => onAvatar(a.id)}
+                className={`flex h-12 w-12 items-center justify-center rounded-theme border-theme bg-surface text-2xl ${
+                  selected ? 'border-primary shadow-theme' : 'border-primary-soft'
+                }`}
+              >
+                {'src' in a && a.src ? <img src={a.src as string} alt="" className="h-9 w-9" /> : a.emoji}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+      <div>
+        <p className="mb-1 text-sm text-muted">{t('landing.pickColor')}</p>
+        <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('landing.pickColor')}>
+          {COLORS.map((c, i) => (
+            <button
+              key={c}
+              type="button"
+              role="radio"
+              aria-checked={i === colorIdx}
+              aria-label={`${t('landing.pickColor')} ${i + 1}`}
+              onClick={() => onColor(i)}
+              className={`h-8 w-8 rounded-full border-2 ${i === colorIdx ? 'border-text' : 'border-transparent'}`}
+              style={{ background: c }}
+            />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

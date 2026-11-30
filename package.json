@@ -6,7 +6,9 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "i18n:check": "node scripts/i18n-check.mjs",
+    "check": "npm run i18n:check && tsc --noEmit"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.0.0",

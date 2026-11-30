@@ -1,14 +1,19 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { signInGuest } from '@/features/auth/guest';
+import { loadGuestPrefs, signInGuest } from '@/features/auth/guest';
 import { TurnstileBox } from '@/features/auth/TurnstileBox';
 import { createRoom, joinRoom } from '@/features/rooms/api';
-import { useTheme } from '@/themes/ThemeProvider';
+import { AvatarPicker } from '@/features/hangout/AvatarPicker';
+import { SettingsBar } from '@/components/common/SettingsBar';
+import { useT } from '@/i18n';
 
 export default function Landing() {
   const nav = useNavigate();
-  const { theme, setTheme } = useTheme();
-  const [name, setName] = useState('');
+  const { t, tDyn } = useT();
+  const [prefs] = useState(loadGuestPrefs);
+  const [name, setName] = useState(prefs.name);
+  const [avatar, setAvatar] = useState(prefs.avatar);
+  const [colorIdx, setColorIdx] = useState(prefs.colorIdx);
   const [code, setCode] = useState('');
   const [token, setToken] = useState('');
   const [busy, setBusy] = useState(false);
@@ -18,11 +23,13 @@ export default function Landing() {
     setBusy(true);
     setErr('');
     try {
-      await signInGuest(name, token);
-      const room = mode === 'create' ? await createRoom(`${name}'s room`) : await joinRoom(code);
+      await signInGuest({ name, avatar, colorIdx }, token);
+      const room = mode === 'create' ? await createRoom(t('landing.roomNameDefault', { name: name.trim() })) : await joinRoom(code);
       nav(`/room/${room.code}`);
     } catch (e: any) {
-      setErr(e.message ?? 'Something went wrong. Refresh and try again.');
+      const key = `errors.${e?.message}`;
+      const msg = tDyn(key);
+      setErr(msg === key ? t('errors.generic') : msg);
     } finally {
       setBusy(false);
     }
@@ -33,23 +40,24 @@ export default function Landing() {
 
   return (
     <div className="mx-auto flex min-h-screen max-w-md flex-col justify-center gap-4 p-6">
+      <div className="flex justify-end">
+        <SettingsBar />
+      </div>
       <h1 className="font-display text-3xl text-primary">PlayTogether</h1>
-      <p className="text-muted">Your little corner of the internet to play together.</p>
-      <input className={input} placeholder="Display name" value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
+      <p className="text-muted">{t('app.tagline')}</p>
+      <input className={input} placeholder={t('landing.namePlaceholder')} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
+      <AvatarPicker avatar={avatar} colorIdx={colorIdx} onAvatar={setAvatar} onColor={setColorIdx} />
       <TurnstileBox onToken={setToken} />
       <button className={btn} disabled={busy || !name.trim()} onClick={() => go('create')}>
-        Create room
+        {t('landing.createRoom')}
       </button>
       <div className="flex gap-2">
-        <input className={input} placeholder="Room code" value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
+        <input className={input} placeholder={t('landing.roomCodePlaceholder')} value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} />
         <button className={btn} disabled={busy || !name.trim() || !code} onClick={() => go('join')}>
-          Join
+          {t('landing.join')}
         </button>
       </div>
       {err && <p className="text-sm text-accent">{err}</p>}
-      <button className="text-sm text-muted underline" onClick={() => setTheme(theme === 'modern' ? 'retro' : 'modern')}>
-        Switch theme ({theme})
-      </button>
     </div>
   );
 }

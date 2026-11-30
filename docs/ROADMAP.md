@@ -1,0 +1,127 @@
+# PlayTogether: integration plan and roadmap
+
+Last updated: 2026-11-30. Status: steps 1-2 built, awaiting review. Step 3 (Butler) is next.
+
+## 1. Working locally today
+
+- Landing page, anonymous sign-in with Cloudflare Turnstile test keys, create and join room by code
+- Presence (online list), room chat, Tic-Tac-Toe (host-authoritative, synced over Realtime)
+- Modern and Retro theme tokens, local Supabase (single `0001_init.sql` migration), README
+
+## 2. Agreed decisions
+
+**Look and feel**
+- Both themes stay: Retro and Modern, implemented once with CSS variables only.
+- Hangout scene appears on the Room page when no game runs, and shrinks to a thin strip while a game is active (client-side layout only).
+- UI text is neutral. Room objects and Butler lines are jokey, in every language.
+- All assets are placeholders for now (emoji avatars, Press Start 2P and VT323 fonts, no music). Real assets go in `public/assets/`; check font and music licenses before deploying.
+
+**Language (built in from the start)**
+- `src/i18n/locales/en.json` is the source of truth. `vi.json` must have the same shape, so TypeScript flags missing keys.
+- `npm run i18n:check` reports missing keys, unused keys, mismatched `{placeholders}`, and strings still identical to English.
+- Dev-only `?i18n=keys` shows keys instead of text. Vite hot-reloads edits.
+- Game modules carry translated names and descriptions. A third language is one new file.
+
+**Butler (house manager)**
+- Lives only in the Room hangout scene. Greets joins, suggests games, answers questions.
+- Replies in the UI language by default, and adds the other language when asked or when a setting is on.
+- Replies are shared with the whole room and saved to chat history, so old replies load with the rest of the chat.
+- Context comes from the last few database rows on the server. The client sends only the question.
+- Butler never reads direct messages.
+
+**Per-game AI personas**
+- Personas are a server-side registry in the Edge Function (system prompt, model, temperature, output format, daily limits).
+- A game module declares `aiPersona: '<id>'`. Clients send a persona id, never a prompt.
+
+**Direct messages**
+- Between members of the same room only. Chat panel gets tabs: Room plus one thread per person, with unread dots.
+- Not end-to-end encrypted. The project owner can read them in Supabase Studio.
+- DMs are tied to the anonymous account, so clearing browser data starts a new identity.
+
+**Low data exchange**
+- Presence carries only zone, avatar, color and spawn x (about 100 bytes), sent on change. Avatars walk using local animation, nothing per frame.
+- Join and leave are toasts from presence events, with no database writes.
+- Chat loads the last 30 messages, then pages older ones on scroll-up with an id cursor. New-message pings carry no content and clients fetch only newer ids.
+
+**AI quota**
+- Use a Flash-Lite-class model for Butler. Gemini free-tier limits are per project, so everyone shares one pool.
+- Figures from a third-party tracker (Nov 15, 2026, not official): Flash-Lite 15 requests/min and 500/day; Flash 20/day. Verify in Google AI Studio, Rate limits, before relying on them.
+- Planned limits: Butler 40 per user per day (about 280 for 7 people), roughly 220 left for games and trivia, global cap about 450 per day, 10-second cooldown per user.
+- Our counter resets at midnight UTC, Gemini's at midnight Pacific, which is why the global cap exists.
+
+## 3. Where data lives
+
+**Database (Supabase)**
+
+| What | Table |
+|---|---|
+| Anonymous accounts | `auth.users` |
+| Name, avatar, color | `profiles` |
+| Rooms and membership | `rooms`, `room_members` |
+| Room chat, Butler lines, DMs | `messages` |
+| Photo metadata (files in Storage bucket `room-images`) | `images` |
+| Reactions and comments | `image_reactions`, `image_comments` |
+| Final game results | `game_results` |
+| AI usage counters | `ai_usage` |
+
+**Browser local storage (per person, per browser, always wrapped in try/catch with defaults)**
+- Supabase login session (the anonymous identity)
+- Theme and light/dark mode
+- Language
+- Music volume and selected vibe
+- DM "last read" markers
+- Butler "hint seen" flag
+- Last-used display name, avatar and color (prefills the Landing page)
+
+Not synced to the database on purpose: the identity lives in the same local storage, so a database copy would be orphaned on a new browser. Revisit only if an "upgrade my account" feature is added; then add a `preferences` JSON column to `profiles`.
+
+**Not stored anywhere persistent**
+- Game moves and board state (browsers only, over Realtime)
+- Presence, avatar zone and position, join and leave toasts
+- Secrets (Gemini key, Turnstile secret): Edge Function and Supabase settings only
+
+## 4. Schema changes (edit `0001_init.sql`, then `npx supabase db reset` once)
+
+- `profiles`: add `color_idx`.
+- `messages`: add `kind` (user, ask, butler, system), make `user_id` nullable, add `recipient_id` (empty means room-wide). Index on room and id.
+- Access rules: clients may insert only `user` and `ask` rows; Butler rows are written by the Edge Function (service role, after a membership check); a DM can be read only by its sender and recipient, and only sent to a member of the same room.
+- `consume_ai_quota(persona, per_user_max, global_max)` with per-persona rows and one global row in `ai_usage`.
+
+## 5. Roadmap
+
+**Step 1: foundations**
+- i18n system and toasts, every existing page moved onto it
+- Schema edits above
+- Chat fix: incremental fetch plus scroll-up paging (replaces the current reload-50-on-every-ping)
+
+**Step 2: hangout scene**
+- Scene with clickable objects, `PixelAvatar` with walk and action bubbles, two zones with a "sit here" toggle
+- Avatar and color picker on the Landing page
+- Works in both themes, collapses to a strip during games
+
+**Checkpoint: you review steps 1-2 before anything else is built.**
+
+**Step 3: Butler**
+- Butler component and hotkey, `butler` persona and registry in the Edge Function, shared replies saved to history, per-persona quota with global cap
+
+**Step 4: vibes**
+- Music player (placeholder tracks), volume slider, optional clock widget
+
+**Step 5: direct messages**
+- Tabs per person, unread dots
+
+**Later (from plan.md)**
+- Room invitations and room settings
+- Games: Connect Four, Drawing and Guessing, Jigsaw; hidden-information games (Werewolf) need server-side state
+- Gallery page with upload, reactions and comments; activity feed
+- AI: trivia generator, hints, AI opponents, per-game personas
+- Deployment: cloud Supabase, Cloudflare Pages, real Turnstile keys, restrict CORS, keepalive workflow (disabled until then)
+- Optional: account upgrade with synced preferences, cross-room friends and DMs, message pruning
+
+## 6. Open risks and notes
+
+- Gemini free-tier numbers are unverified and change often.
+- `GameContainer` resets the board when the player list changes; stable seats are needed for larger games.
+- Host-authoritative games can be cheated by the host. Fine for friends, not for competitive play.
+- Free Supabase projects pause after about a week of inactivity. Keepalive workflow is for the cloud project only.
+- Nothing is deleted automatically; photos are the main storage risk on the free tier (about 1 GB).

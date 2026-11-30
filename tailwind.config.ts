@@ -15,6 +15,8 @@ export default {
         accent: 'var(--accent)',
         'accent-2': 'var(--accent-2)',
         success: 'var(--success)',
+        wall: 'var(--wall)',
+        floor: 'var(--floor)',
       },
       borderRadius: { theme: 'var(--radius)' },
       borderWidth: { theme: 'var(--border-w)' },
