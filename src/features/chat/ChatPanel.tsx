@@ -213,14 +213,14 @@ function ChatThread({
         {!msgs.length && <p className="text-muted">{t('chat.empty')}</p>}
         {msgs.map((m) => (
           <div key={m.id} className={m.kind === 'system' ? 'italic text-muted' : undefined}>
+            <time className="text-xs text-muted" dateTime={m.created_at} title={new Date(m.created_at).toLocaleString()}>
+              ({clock(m.created_at)})
+            </time>{' '}
             <b className="text-primary">
               {m.kind === 'butler' ? `🎩 ${t('chat.butler')}` : (m.sender?.display_name ?? '?')}
               {m.kind === 'ask' ? ' 🎩' : ''}
             </b>
-            : {m.body}{' '}
-            <time className="text-xs text-muted" dateTime={m.created_at} title={new Date(m.created_at).toLocaleString()}>
-              {clock(m.created_at)}
-            </time>
+            : {m.body}
           </div>
         ))}
         {thinking && <p className="italic text-muted">🎩 {t('chat.butlerThinking')}</p>}
