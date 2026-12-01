@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameOptions } from '@/games/types';
+import { applyLobby, openLobby, pruneLobby, type GameSession, type LobbyOp } from '@/games/lobby';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { amIMember, joinRoom, type RoomRow } from '@/features/rooms/api';
@@ -13,13 +14,7 @@ import { SettingsBar } from '@/components/common/SettingsBar';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
 
-export interface GameSession {
-  id: string;
-  /** Who sits where. Fixed when the game starts, so joins and leaves do not reset the board. */
-  seats: string[];
-  /** Host's settings for this game (time limits, modes…). */
-  options?: GameOptions;
-}
+export type { GameSession };
 
 interface RoomCtx {
   room: RoomRow;
@@ -28,8 +23,10 @@ interface RoomCtx {
   chan: Chan;
   updateMe: ReturnType<typeof useRoomChannel>['updateMe'];
   session: GameSession | null;
-  /** Start a game (everyone online is seated, up to its max) or end the running one with null. */
+  /** Open a lobby for a game (you are the first to join) or end the running game with null. */
   pick: (gameId: string | null, options?: GameOptions) => void;
+  /** Join or leave the lobby, or start the game once enough people have joined. */
+  lobbyAct: (op: LobbyOp) => void;
 }
 
 const Ctx = createContext<RoomCtx>(null as never);
@@ -79,6 +76,8 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
   const { peers, status, send, on, updateMe } = useRoomChannel(room.id, me);
   const chan = useMemo(() => ({ send, on }), [send, on]);
   const [session, setSession] = useState<GameSession | null>(null);
+  const sessionRef = useRef<GameSession | null>(null);
+  sessionRef.current = session;
   const hostId = peers[0]?.userId;
 
   // Everyone follows the session the host announces.
@@ -150,13 +149,44 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
 
   const pick = (id: string | null, options?: GameOptions) => {
     const g = id ? getGame(id) : null;
-    const next = id && g ? { id, seats: peers.slice(0, g.maxPlayers).map((p) => p.userId), ...(options ? { options } : {}) } : null;
+    const next = id && g ? openLobby(g, me.id, options) : null;
     lastGame.current = next?.id ?? null;
+    sessionRef.current = next;
     setSession(next);
     send('room:game', next);
   };
 
-  const value = useMemo<RoomCtx>(() => ({ room, me, peers, chan, updateMe, session, pick }), [room, me, peers, chan, updateMe, session]);
+  // The host applies lobby changes (join/leave/start) one at a time and announces the result, so nobody overwrites anybody.
+  const apply = (op: LobbyOp, userId: string) => {
+    const cur = sessionRef.current;
+    const g = cur ? getGame(cur.id) : null;
+    if (!cur || !g) return;
+    const next = applyLobby(cur, op, userId, g);
+    if (next === cur) return;
+    sessionRef.current = next;
+    setSession(next);
+    send('room:game', next);
+  };
+  useEffect(() => on('room:lobby', (d: { op: LobbyOp }, from: string) => hostId === me.id && apply(d?.op, from)), [on, hostId, me.id]);
+  const lobbyAct = (op: LobbyOp) => (hostId === me.id ? apply(op, me.id) : send('room:lobby', { op }));
+
+  // Someone in the lobby left the room: take them out after a short grace period.
+  const presentIds = peers.map((p) => p.userId).join(',');
+  useEffect(() => {
+    if (hostId !== me.id || !session?.lobby) return;
+    const id = window.setTimeout(() => {
+      const cur = sessionRef.current;
+      if (!cur?.lobby) return;
+      const next = pruneLobby(cur, presentIds.split(','));
+      if (next === cur) return;
+      sessionRef.current = next;
+      setSession(next);
+      send('room:game', next);
+    }, 5000);
+    return () => window.clearTimeout(id);
+  }, [hostId, me.id, session, presentIds]);
+
+  const value = useMemo<RoomCtx>(() => ({ room, me, peers, chan, updateMe, session, pick, lobbyAct }), [room, me, peers, chan, updateMe, session]);
 
   return (
     <Ctx.Provider value={value}>

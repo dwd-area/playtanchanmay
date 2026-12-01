@@ -48,7 +48,7 @@ export default function Room() {
           </Link>
           {running && session && (
             <span className="flex flex-wrap items-center gap-2 text-sm">
-              {t('room.gameInProgress', { game: tDyn(`games.${running.id}.name`) })}
+              {session.lobby ? t('gameLobby.waitingFor', { game: tDyn(`games.${running.id}.name`), n: session.lobby.length }) : t('room.gameInProgress', { game: tDyn(`games.${running.id}.name`) })}
               <Link className="rounded-theme border-theme border-primary px-3 py-1" to={gamePath(running.id)}>
                 {t('room.openGame')}
               </Link>

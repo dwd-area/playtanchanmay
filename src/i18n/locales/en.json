@@ -51,7 +51,6 @@
     "online": "Online ({count})",
     "you": "(you)",
     "startGame": "Start {game}",
-    "waitingPlayers": "Waiting for {count} players…",
     "backToRoom": "Back to room",
     "loading": "Loading…",
     "joined": "{name} joined",
@@ -479,5 +478,17 @@
     "notice": "Speech to text is free. In Chrome and Edge the audio is sent to Google for recognition. Nothing is saved by us.",
     "denied": "Microphone access is blocked. Allow it in the browser address bar.",
     "error": "Speech recognition failed. Try again."
+  },
+  "gameLobby": {
+    "title": "{game}: waiting room",
+    "joined": "Joined: {n}/{max}",
+    "nobody": "Nobody yet.",
+    "notJoined": "In the room, not joined",
+    "needMore": "Waiting for {n} more player(s) to join.",
+    "join": "Join the game",
+    "leave": "Leave",
+    "full": "The game is full",
+    "open": "Open a {game} lobby",
+    "waitingFor": "{game}: waiting for players ({n} joined)"
   }
 }

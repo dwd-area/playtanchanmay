@@ -52,7 +52,7 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
           <div className="grid gap-3 sm:grid-cols-2">
             {games.map((g) => {
               const running = g.id === runningId;
-              const blocked = !running && !g.lobby && available < g.minPlayers;
+              const blocked = false;
               return (
                 <div key={g.id} className="flex flex-col rounded-theme border-theme border-primary-soft bg-surface-2 p-3">
                 <button
@@ -75,7 +75,7 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
                     {t('library.players', { min: g.minPlayers, max: g.maxPlayers })} · {t('library.minutes', { n: g.estMinutes })}
                   </span>
                   <span className="mt-2 inline-block text-xs text-primary">
-                    {running ? t('room.openGame') : blocked ? t('room.waitingPlayers', { count: g.minPlayers }) : t('room.startGame', { game: tDyn(`games.${g.id}.name`) })}
+                    {running ? t('room.openGame') : t('gameLobby.open', { game: tDyn(`games.${g.id}.name`) })}
                   </span>
                 </button>
                 <div className="mt-2"><RulesButton gameId={g.id} /></div>

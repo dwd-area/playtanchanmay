@@ -33,8 +33,6 @@ export interface GameModule<S = any, A = any> {
   /** Optional server-side AI persona id (see supabase/functions/_shared/personas.ts). Never a prompt. */
   aiPersona?: string;
   defaultTheme: ThemeName | 'inherit';
-  /** Players join inside the game itself, so the room doesn't need the minimum online to open it. */
-  lobby?: boolean;
   /** Settings shown before the game starts (time limits, modes, …). */
   options?: GameOptionDef[];
   init(players: string[], options?: GameOptions): S;

@@ -68,9 +68,9 @@ export type UAction =
 
 const oneOf = <T,>(v: unknown, allowed: T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d);
 
-/** Players join inside the game's lobby. `prejoin` seats everyone at once (used by the /demo hot-seat preview and tests). */
+/** `seats` are the people who joined in the room's waiting lobby. */
 export const init = (seats: string[], o: Record<string, string | number> = {}): UState => {
-  const players = o.prejoin ? seats : [];
+  const players = seats;
   return {
   players,
   alive: players,

@@ -228,6 +228,12 @@ src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
 src/pages/              Landing, Lobby, Room (hangout), GamePage, Library, AiCorner, Demo (no backend)
 ```
 
+## 4.0000a Game lobby
+
+Every game opens a waiting room first (`src/games/lobby.ts`, `GameLobby.tsx`). The person who picks the game joins automatically, others tap Join,
+anyone who joined can press Start once the minimum is reached; players are seated in join order. Join/leave/start go to the host, who applies them one at a time
+and announces the result (no overwrites). People who leave the room are removed from the lobby after ~5 s. No joining after the game has started.
+
 ## 4.000 Speech to text
 
 A 🎤 button next to Send in the chat box (and in Undercover hint turns) uses the browser's free Web Speech API. No server, no key, no quota.

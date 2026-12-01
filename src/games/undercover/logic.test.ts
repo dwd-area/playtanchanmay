@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { init as rawInit, MAX_PLAYERS, reduce, roleCounts, VOTE_MS, type UAction, type UState } from './logic';
 import { PAIRS } from './words';
 
-const init = (players: string[], o: Record<string, string | number> = {}) => rawInit(players, { prejoin: 1, ...o });
+const init = rawInit;
 const P = ['a', 'b', 'c', 'd', 'e', 'f'];
 const T0 = 1_000_000;
 const act = (s: UState, a: UAction, who: string) => reduce(s, a, who);
@@ -235,7 +235,7 @@ describe('settings', () => {
 
 describe('joining', () => {
   it('starts empty; players join, can leave, and need 4 to deal', () => {
-    let s = rawInit(['x', 'y']);
+    let s = rawInit([]);
     expect(s.players).toEqual([]);
     for (const p of ['a', 'b', 'c']) s = act(s, { type: 'join' }, p);
     expect(s.players).toEqual(['a', 'b', 'c']);

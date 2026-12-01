@@ -51,7 +51,6 @@
     "online": "Đang online ({count})",
     "you": "(bạn)",
     "startGame": "Bắt đầu {game}",
-    "waitingPlayers": "Đang chờ đủ {count} người chơi…",
     "backToRoom": "Quay lại phòng",
     "loading": "Đang tải…",
     "joined": "{name} đã vào phòng",
@@ -479,5 +478,17 @@
     "notice": "Chuyển giọng nói thành chữ là miễn phí. Trên Chrome và Edge, âm thanh được gửi tới Google để nhận dạng. Chúng tôi không lưu gì cả.",
     "denied": "Trình duyệt đang chặn micro. Hãy cho phép micro ở thanh địa chỉ.",
     "error": "Nhận dạng giọng nói bị lỗi. Hãy thử lại."
+  },
+  "gameLobby": {
+    "title": "{game}: phòng chờ",
+    "joined": "Đã tham gia: {n}/{max}",
+    "nobody": "Chưa có ai.",
+    "notJoined": "Trong phòng, chưa tham gia",
+    "needMore": "Đang chờ thêm {n} người tham gia.",
+    "join": "Tham gia",
+    "leave": "Rời",
+    "full": "Game đã đủ người",
+    "open": "Mở phòng chờ {game}",
+    "waitingFor": "{game}: đang chờ người chơi (đã có {n})"
   }
 }

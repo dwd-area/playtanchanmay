@@ -5,6 +5,7 @@ import { ChatPanel } from '@/features/chat/ChatPanel';
 import { GameContainer } from '@/games/GameContainer';
 import { defaultOptions, GameOptionsForm } from '@/games/GameOptionsForm';
 import type { GameOptions } from '@/games/types';
+import { GameLobby } from '@/games/GameLobby';
 import { RulesButton } from '@/games/RulesButton';
 import { getGame } from '@/games/registry';
 import { useT } from '@/i18n';
@@ -17,7 +18,7 @@ import { useT } from '@/i18n';
 export default function GamePage() {
   const { gameId } = useParams();
   const { t, tDyn } = useT();
-  const { room, me, peers, chan, session, pick } = useRoom();
+  const { room, me, peers, chan, session, pick, lobbyAct } = useRoom();
   const game = gameId ? getGame(gameId) : null;
   const [opts, setOpts] = useState<GameOptions | null>(null);
   const back = (
@@ -40,7 +41,6 @@ export default function GamePage() {
   const players = active?.seats ?? [];
   const nameOf = (id: string) => peers.find((p) => p.userId === id)?.name ?? '?';
   const absent = players.filter((id) => !peers.some((p) => p.userId === id));
-  const enough = game.lobby || peers.length >= game.minPlayers;
 
   return (
     <div className="space-y-3">
@@ -65,18 +65,15 @@ export default function GamePage() {
               <div className="mb-3 max-w-sm">
                 <GameOptionsForm game={game} value={opts ?? defaultOptions(game)} onChange={setOpts} />
               </div>
-              <button
-                className="rounded-theme bg-primary px-4 py-2 text-white disabled:opacity-50"
-                disabled={!enough}
-                onClick={() => pick(game.id, opts ?? defaultOptions(game))}
-              >
-                {t('room.startGame', { game: title })}
+              <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={() => pick(game.id, opts ?? defaultOptions(game))}>
+                {t('gameLobby.open', { game: title })}
               </button>
-              {!enough && <p className="mt-2 text-sm text-muted">{t('room.waitingPlayers', { count: game.minPlayers })}</p>}
             </div>
           )}
 
-          {active && (
+          {active?.lobby && <GameLobby game={game} session={active} peers={peers} meId={me.id} onAct={lobbyAct} />}
+
+          {active && !active.lobby && (
             <>
               {absent.length > 0 && <p className="mb-2 text-sm text-muted">{t('room.waitingFor', { name: absent.map(nameOf).join(', ') })}</p>}
               <GameContainer key={`${game.id}:${players.join(',')}:${JSON.stringify(active.options ?? {})}`} game={game} options={active.options} me={me.id} chan={chan} peers={peers} players={players} />
@@ -85,7 +82,7 @@ export default function GamePage() {
         </main>
 
         <aside className="space-y-3 rounded-theme bg-surface p-3">
-          {active && (
+          {active && !active.lobby && (
             <div>
               <h3 className="font-display text-sm text-primary">{t('room.players')}</h3>
               <ul>
