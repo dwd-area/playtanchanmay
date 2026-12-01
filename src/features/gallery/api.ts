@@ -22,10 +22,12 @@ export interface CommentRow {
   created_at: string;
 }
 export interface FeedItem {
-  kind: 'photo' | 'comment';
+  kind: 'photo' | 'comment' | 'tag';
   userId: string;
   text: string;
   at: string;
+  /** For tags: the tagged person. */
+  target?: string;
 }
 
 export const thumbPath = (path: string) => path.replace(/\.jpg$/, '_t.jpg');
@@ -48,6 +50,13 @@ export async function listImages(roomId: string, before?: string, limit = 24): P
   let q = supabase.from('images').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(limit);
   if (before) q = q.lt('created_at', before);
   const { data, error } = await q;
+  if (error) throw error;
+  return data as ImageRow[];
+}
+
+/** Every photo of the room (at most 300 rows, small). Filtering and paging happen on screen. */
+export async function listAllImages(roomId: string): Promise<ImageRow[]> {
+  const { data, error } = await supabase.from('images').select('*').eq('room_id', roomId).order('created_at', { ascending: false }).limit(MAX_PER_ROOM);
   if (error) throw error;
   return data as ImageRow[];
 }
@@ -133,9 +142,76 @@ export async function deleteComment(id: number) {
   if (error) throw error;
 }
 
-// ── Activity feed: latest photos and comments in this room ──
+// ── Albums ──
+export interface AlbumRow {
+  id: string;
+  room_id: string;
+  name: string;
+  created_by: string;
+  created_at: string;
+}
+export const MAX_ALBUMS = 20;
+
+export async function listAlbums(roomId: string): Promise<AlbumRow[]> {
+  const { data, error } = await supabase.from('albums').select('*').eq('room_id', roomId).order('created_at');
+  if (error) throw error;
+  return data as AlbumRow[];
+}
+export async function createAlbum(roomId: string, userId: string, name: string): Promise<AlbumRow> {
+  const { data, error } = await supabase.from('albums').insert({ room_id: roomId, created_by: userId, name: name.trim().slice(0, 40) }).select('*').single();
+  if (error) throw error;
+  return data as AlbumRow;
+}
+export async function deleteAlbum(id: string) {
+  const { error } = await supabase.from('albums').delete().eq('id', id);
+  if (error) throw error;
+}
+export async function listAlbumLinks(roomId: string): Promise<{ album_id: string; image_id: string }[]> {
+  const { data, error } = await supabase.from('album_images').select('album_id, image_id, albums!inner(room_id)').eq('albums.room_id', roomId);
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ album_id: r.album_id, image_id: r.image_id }));
+}
+export async function setAlbumLink(albumId: string, imageId: string, on: boolean) {
+  const q = on
+    ? supabase.from('album_images').insert({ album_id: albumId, image_id: imageId })
+    : supabase.from('album_images').delete().eq('album_id', albumId).eq('image_id', imageId);
+  const { error } = await q;
+  if (error) throw error;
+}
+
+// ── Tags ──
+export interface TagRow {
+  image_id: string;
+  user_id: string;
+  tagged_by: string;
+}
+export async function listTags(roomId: string): Promise<TagRow[]> {
+  const { data, error } = await supabase.from('image_tags').select('image_id, user_id, tagged_by, images!inner(room_id)').eq('images.room_id', roomId);
+  if (error) throw error;
+  return (data ?? []).map((r: any) => ({ image_id: r.image_id, user_id: r.user_id, tagged_by: r.tagged_by }));
+}
+export async function setTag(imageId: string, userId: string, taggedBy: string, on: boolean) {
+  const q = on
+    ? supabase.from('image_tags').insert({ image_id: imageId, user_id: userId, tagged_by: taggedBy })
+    : supabase.from('image_tags').delete().eq('image_id', imageId).eq('user_id', userId);
+  const { error } = await q;
+  if (error) throw error;
+}
+
+// ── Photo of the day ──
+export async function getDaily(roomId: string, day: string): Promise<string | null> {
+  const { data, error } = await supabase.from('room_daily_photos').select('image_id').eq('room_id', roomId).eq('day', day).maybeSingle();
+  if (error) throw error;
+  return (data?.image_id as string | undefined) ?? null;
+}
+export async function setDaily(roomId: string, day: string, imageId: string, userId: string) {
+  const { error } = await supabase.from('room_daily_photos').upsert({ room_id: roomId, day, image_id: imageId, set_by: userId });
+  if (error) throw error;
+}
+
+// ── Activity feed: latest photos, comments and tags in this room ──
 export async function listFeed(roomId: string, limit = 10): Promise<FeedItem[]> {
-  const [imgs, cms] = await Promise.all([
+  const [imgs, cms, tags] = await Promise.all([
     supabase.from('images').select('user_id, caption, created_at').eq('room_id', roomId).order('created_at', { ascending: false }).limit(limit),
     supabase
       .from('image_comments')
@@ -143,12 +219,20 @@ export async function listFeed(roomId: string, limit = 10): Promise<FeedItem[]> 
       .eq('images.room_id', roomId)
       .order('created_at', { ascending: false })
       .limit(limit),
+    supabase
+      .from('image_tags')
+      .select('user_id, tagged_by, created_at, images!inner(room_id)')
+      .eq('images.room_id', roomId)
+      .order('created_at', { ascending: false })
+      .limit(limit),
   ]);
   if (imgs.error) throw imgs.error;
   if (cms.error) throw cms.error;
+  if (tags.error) throw tags.error;
   const items: FeedItem[] = [
     ...(imgs.data ?? []).map((i) => ({ kind: 'photo' as const, userId: i.user_id, text: i.caption ?? '', at: i.created_at })),
     ...(cms.data ?? []).map((c) => ({ kind: 'comment' as const, userId: c.user_id, text: c.body, at: c.created_at })),
+    ...(tags.data ?? []).map((g) => ({ kind: 'tag' as const, userId: g.tagged_by, target: g.user_id, text: '', at: g.created_at })),
   ];
   return items.sort((a, b) => (a.at < b.at ? 1 : -1)).slice(0, limit);
 }

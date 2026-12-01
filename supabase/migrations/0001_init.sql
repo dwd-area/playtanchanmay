@@ -284,3 +284,78 @@ create policy "room images delete own or owner" on storage.objects for delete to
     or exists (select 1 from public.rooms r where r.id = ((storage.foldername(name))[1])::uuid and r.owner_id = auth.uid())));
 
 -- messages are not published to postgres_changes: clients get a tiny broadcast ping and fetch newer ids.
+
+-- ========== GALLERY EXTRAS: photo of the day, albums, tags ==========
+-- One chosen photo per room per day (the app picks one automatically when nobody has chosen).
+create table public.room_daily_photos (
+  room_id uuid not null references public.rooms on delete cascade,
+  day date not null,
+  image_id uuid not null references public.images on delete cascade,
+  set_by uuid not null references auth.users on delete cascade,
+  primary key (room_id, day)
+);
+
+create table public.albums (
+  id uuid primary key default gen_random_uuid(),
+  room_id uuid not null references public.rooms on delete cascade,
+  name text not null check (char_length(name) between 1 and 40),
+  created_by uuid not null references auth.users on delete cascade,
+  created_at timestamptz not null default now()
+);
+create table public.album_images (
+  album_id uuid not null references public.albums on delete cascade,
+  image_id uuid not null references public.images on delete cascade,
+  primary key (album_id, image_id)
+);
+
+create table public.image_tags (
+  image_id uuid not null references public.images on delete cascade,
+  user_id uuid not null references auth.users on delete cascade,   -- the tagged friend
+  tagged_by uuid not null references auth.users on delete cascade,
+  created_at timestamptz not null default now(),
+  primary key (image_id, user_id)
+);
+
+alter table public.room_daily_photos enable row level security;
+alter table public.albums enable row level security;
+alter table public.album_images enable row level security;
+alter table public.image_tags enable row level security;
+
+create policy "daily read" on public.room_daily_photos for select to authenticated using (public.is_room_member(room_id));
+create policy "daily insert" on public.room_daily_photos for insert to authenticated
+  with check (set_by = auth.uid() and public.is_room_member(room_id)
+    and exists (select 1 from public.images i where i.id = image_id and i.room_id = room_daily_photos.room_id));
+create policy "daily update" on public.room_daily_photos for update to authenticated
+  using (public.is_room_member(room_id))
+  with check (set_by = auth.uid() and public.is_room_member(room_id)
+    and exists (select 1 from public.images i where i.id = image_id and i.room_id = room_daily_photos.room_id));
+
+create policy "albums read" on public.albums for select to authenticated using (public.is_room_member(room_id));
+create policy "albums insert" on public.albums for insert to authenticated
+  with check (created_by = auth.uid() and public.is_room_member(room_id)
+    and (select count(*) from public.albums a where a.room_id = albums.room_id) < 20);  -- at most 20 albums per room
+create policy "albums delete creator or owner" on public.albums for delete to authenticated
+  using (created_by = auth.uid()
+    or exists (select 1 from public.rooms r where r.id = albums.room_id and r.owner_id = auth.uid()));
+
+create policy "album images read" on public.album_images for select to authenticated
+  using (exists (select 1 from public.albums a where a.id = album_id and public.is_room_member(a.room_id)));
+-- Any member can add or remove photos; the photo must belong to the same room as the album.
+create policy "album images insert" on public.album_images for insert to authenticated
+  with check (exists (select 1 from public.albums a join public.images i on i.room_id = a.room_id
+    where a.id = album_images.album_id and i.id = album_images.image_id and public.is_room_member(a.room_id)));
+create policy "album images delete" on public.album_images for delete to authenticated
+  using (exists (select 1 from public.albums a where a.id = album_id and public.is_room_member(a.room_id)));
+
+create policy "tags read" on public.image_tags for select to authenticated
+  using (exists (select 1 from public.images i where i.id = image_id and public.is_room_member(i.room_id)));
+-- Anyone in the room can tag a member of the same room.
+create policy "tags insert" on public.image_tags for insert to authenticated
+  with check (tagged_by = auth.uid() and exists (
+    select 1 from public.images i join public.room_members m on m.room_id = i.room_id and m.user_id = image_tags.user_id
+    where i.id = image_tags.image_id and public.is_room_member(i.room_id)));
+-- Remove a tag: whoever added it, the tagged person, or the room owner.
+create policy "tags delete" on public.image_tags for delete to authenticated
+  using (tagged_by = auth.uid() or user_id = auth.uid()
+    or exists (select 1 from public.images i join public.rooms r on r.id = i.room_id
+      where i.id = image_id and r.owner_id = auth.uid()));

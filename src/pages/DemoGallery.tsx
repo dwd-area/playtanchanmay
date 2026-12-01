@@ -1,13 +1,15 @@
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { SettingsBar } from '@/components/common/SettingsBar';
-import { GalleryView, type GalleryItem } from '@/features/gallery/GalleryView';
+import { GalleryView, type GalleryFilter, type GalleryItem } from '@/features/gallery/GalleryView';
 import { makeArt } from '@/games/jigsaw/art';
 import type { CommentRow, FeedItem } from '@/features/gallery/api';
+import { pickDaily } from '@/features/gallery/logic';
 import { useT } from '@/i18n';
 
-// UI-only gallery: fake photos, comments and reactions kept in memory. Uploading really shrinks and shows your own picture.
+// UI-only gallery: fake photos, albums, tags and comments kept in memory. Uploading really shrinks and shows your own picture.
 const NAMES = { me: 'You', a: 'An', b: 'Binh' };
+const MEMBERS = [{ id: 'me', name: 'You' }, { id: 'a', name: 'An' }, { id: 'b', name: 'Binh' }];
 
 export default function DemoGallery() {
   const { t } = useT();
@@ -19,13 +21,25 @@ export default function DemoGallery() {
       createdAt: new Date(Date.now() - i * 3_600_000).toISOString(),
       thumbUrl: makeArt(100 + i),
       reactions: (i % 3 === 0 ? { '❤️': { count: 2, mine: false } } : {}) as GalleryItem['reactions'],
+      albumIds: i < 3 ? ['al1'] : [],
+      tags: i % 4 === 0 ? ['me', 'a'] : [],
     }))
   );
+  const [albums, setAlbums] = useState([{ id: 'al1', name: 'Trip' }]);
+  const [filter, setFilter] = useState<GalleryFilter>({ kind: 'all' });
+  const [dailyId, setDailyId] = useState<string | null>(null);
   const [feed, setFeed] = useState<FeedItem[]>([{ kind: 'photo', userId: 'a', text: '', at: new Date().toISOString() }]);
   const [uploading, setUploading] = useState(0);
+  const [downloading, setDownloading] = useState<{ done: number; total: number } | null>(null);
   const comments = useRef<Record<string, CommentRow[]>>({ p0: [{ id: 1, image_id: 'p0', user_id: 'b', body: 'Nice one!', created_at: new Date().toISOString() }] });
   const next = useRef(10);
   const full = useMemo(() => new Map<string, string>(), []);
+
+  const shown = items.filter((i) =>
+    filter.kind === 'album' ? i.albumIds.includes(filter.id) : filter.kind === 'person' ? i.tags.includes(filter.id) : true
+  );
+  const dailyItem = items.find((i) => i.id === (dailyId ?? pickDaily(items.map((x) => x.id), 'demo'))) ?? null;
+  const patch = (id: string, f: (x: GalleryItem) => GalleryItem) => setItems((l) => l.map((x) => (x.id === id ? f(x) : x)));
 
   return (
     <div className="mx-auto max-w-5xl space-y-3 p-4">
@@ -35,7 +49,12 @@ export default function DemoGallery() {
         <SettingsBar />
       </div>
       <GalleryView
-        items={items}
+        items={shown}
+        filteredCount={shown.length}
+        filter={filter}
+        onFilter={setFilter}
+        albums={albums.map((a) => ({ ...a, count: items.filter((i) => i.albumIds.includes(a.id)).length, canDelete: true }))}
+        members={MEMBERS}
         names={NAMES}
         meId="me"
         isOwner
@@ -44,6 +63,8 @@ export default function DemoGallery() {
         loading={false}
         atLimit={false}
         uploading={uploading}
+        daily={dailyItem ? { item: dailyItem, chosen: dailyId === dailyItem.id } : null}
+        downloading={downloading}
         onMore={() => {}}
         onUpload={async (files, caption) => {
           setUploading(files.length);
@@ -51,21 +72,41 @@ export default function DemoGallery() {
             const url = URL.createObjectURL(f);
             const id = `u${next.current++}`;
             full.set(id, url);
-            setItems((l) => [{ id, userId: 'me', caption: caption.trim() || null, createdAt: new Date().toISOString(), thumbUrl: url, reactions: {} }, ...l]);
+            setItems((l) => [{ id, userId: 'me', caption: caption.trim() || null, createdAt: new Date().toISOString(), thumbUrl: url, reactions: {}, albumIds: [], tags: [] }, ...l]);
             setFeed((fd) => [{ kind: 'photo' as const, userId: 'me', text: '', at: new Date().toISOString() }, ...fd].slice(0, 10));
             setUploading((n) => n - 1);
           }
         }}
         onDelete={(id) => setItems((l) => l.filter((x) => x.id !== id))}
         onReact={(id, emoji) =>
-          setItems((l) =>
-            l.map((x) => {
-              if (x.id !== id) return x;
-              const e = x.reactions[emoji] ?? { count: 0, mine: false };
-              return { ...x, reactions: { ...x.reactions, [emoji]: { count: Math.max(0, e.count + (e.mine ? -1 : 1)), mine: !e.mine } } };
-            })
-          )
+          patch(id, (x) => {
+            const e = x.reactions[emoji] ?? { count: 0, mine: false };
+            return { ...x, reactions: { ...x.reactions, [emoji]: { count: Math.max(0, e.count + (e.mine ? -1 : 1)), mine: !e.mine } } };
+          })
         }
+        onSetDaily={setDailyId}
+        onCreateAlbum={(name) => setAlbums((l) => [...l, { id: `al${next.current++}`, name }])}
+        onDeleteAlbum={(id) => {
+          setAlbums((l) => l.filter((a) => a.id !== id));
+          setItems((l) => l.map((x) => ({ ...x, albumIds: x.albumIds.filter((a) => a !== id) })));
+          setFilter({ kind: 'all' });
+        }}
+        onToggleAlbum={(imageId, albumId) =>
+          patch(imageId, (x) => ({ ...x, albumIds: x.albumIds.includes(albumId) ? x.albumIds.filter((a) => a !== albumId) : [...x.albumIds, albumId] }))
+        }
+        onToggleTag={(imageId, userId) => {
+          patch(imageId, (x) => ({ ...x, tags: x.tags.includes(userId) ? x.tags.filter((u) => u !== userId) : [...x.tags, userId] }));
+          setFeed((fd) => [{ kind: 'tag' as const, userId: 'me', target: userId, text: '', at: new Date().toISOString() }, ...fd].slice(0, 10));
+        }}
+        onSelectAll={async () => shown.map((i) => i.id)}
+        onDownload={async (ids) => {
+          // Demo: pretend to prepare, nothing is saved.
+          for (let d = 1; d <= ids.length; d++) {
+            setDownloading({ done: d, total: ids.length });
+            await new Promise((r) => setTimeout(r, 250));
+          }
+          setDownloading(null);
+        }}
         signFull={async (id) => full.get(id) ?? items.find((x) => x.id === id)?.thumbUrl ?? ''}
         comments={{
           list: async (id) => comments.current[id] ?? [],

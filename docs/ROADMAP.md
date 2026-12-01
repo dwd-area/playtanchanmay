@@ -155,3 +155,7 @@ Games open at `/room/:code/games/:gameId`, separate from the hangout (no scene a
 - Host-authoritative games can be cheated by the host. Fine for friends, not for competitive play.
 - Free Supabase projects pause after about a week of inactivity. Keepalive workflow is for the cloud project only.
 - Nothing is deleted automatically; photos are the main storage risk on the free tier (about 1 GB).
+
+## Gallery extras (done)
+Photo of the day, albums, tag friends, multi-select / download-all (zip in the browser, parts of 100).
+Next: backend verification with docs/TEST_CHECKLIST.md, then AI features, then deployment.
