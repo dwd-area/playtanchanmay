@@ -104,3 +104,31 @@ describe('custom word', () => {
     expect(() => reduce(init(['a', 'b']), { type: 'begin', word: '   ', now: 0 }, 'a')).toThrow();
   });
 });
+
+describe('settings', () => {
+  it('applies time, rounds and word mode; bad values fall back to defaults', () => {
+    const s = init(['a', 'b'], { time: 30000, rounds: 1, words: 'custom' });
+    expect([s.roundMs, s.rounds, s.wordMode]).toEqual([30000, 1, 'custom']);
+    const d = init(['a', 'b'], { time: 5, rounds: 99, words: 'x' });
+    expect([d.roundMs, d.rounds, d.wordMode]).toEqual([ROUND_MS, ROUNDS, 'choose']);
+  });
+  it('uses the chosen time and rounds', () => {
+    let s = reduce(init(['a', 'b'], { time: 30000, rounds: 1 }), { type: 'begin', word: 'x', now: 0 }, 'a');
+    expect(s.endsAt).toBe(30000);
+    s = reduce(s, { type: 'timeup', now: 30000 }, 'b');
+    s = reduce(reduce(s, { type: 'next' }, 'a'), { type: 'skip' }, 'a'); // b would draw next; a skips them: 1 round is over
+    expect(s.phase).toBe('end');
+  });
+  it('enforces the word mode', () => {
+    const custom = init(['a', 'b'], { words: 'custom' });
+    expect(() => reduce(custom, { type: 'begin', word: 'x', now: 0 }, 'a')).toThrow();
+    expect(reduce(custom, { type: 'begin', word: 'x', now: 0, custom: true }, 'a').phase).toBe('draw');
+    const random = init(['a', 'b'], { words: 'random' });
+    expect(() => reduce(random, { type: 'begin', word: 'x', now: 0, custom: true }, 'a')).toThrow();
+  });
+  it('play again keeps the settings', () => {
+    const s = init(['a', 'b'], { time: 60000, rounds: 3, words: 'random' });
+    const r = reduce(s, { type: 'reset' }, 'a');
+    expect([r.roundMs, r.rounds, r.wordMode]).toEqual([60000, 3, 'random']);
+  });
+});

@@ -13,6 +13,16 @@ export interface GameViewProps<S, A> {
   names?: Record<string, string>;
 }
 
+/** A setting the host picks before a game starts. Values are plain strings/numbers so they travel in the room message. */
+export interface GameOptionDef {
+  id: string;
+  /** i18n key for the setting's name. */
+  labelKey: string;
+  default: string | number;
+  choices: { value: string | number; /** i18n key, or use `text`. */ labelKey?: string; text?: string }[];
+}
+export type GameOptions = Record<string, string | number>;
+
 export interface GameModule<S = any, A = any> {
   id: string;
   name: string;
@@ -23,7 +33,9 @@ export interface GameModule<S = any, A = any> {
   /** Optional server-side AI persona id (see supabase/functions/_shared/personas.ts). Never a prompt. */
   aiPersona?: string;
   defaultTheme: ThemeName | 'inherit';
-  init(players: string[]): S;
+  /** Settings shown before the game starts (time limits, modes, …). */
+  options?: GameOptionDef[];
+  init(players: string[], options?: GameOptions): S;
   /** Pure and deterministic. Throw on an illegal move. */
   reduce(state: S, action: A, playerId: string): S;
   View: ComponentType<GameViewProps<S, A>>;

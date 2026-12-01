@@ -1,5 +1,6 @@
-export const ROUND_MS = 75_000;
-export const ROUNDS = 2; // every player draws this many times
+export const ROUND_MS = 75_000; // default drawing time
+export const ROUNDS = 2; // default: every player draws this many times
+export type WordMode = 'choose' | 'random' | 'custom';
 const GRACE_MS = 1500; // tolerance for clock differences between players
 
 export type Phase = 'wait' | 'draw' | 'reveal' | 'end';
@@ -24,18 +25,24 @@ export interface DrawState {
   endsAt: number;
   guessed: string[];
   feed: FeedItem[];
+  /** Settings picked before the game started. */
+  roundMs: number;
+  rounds: number;
+  wordMode: WordMode;
 }
 
 // `now` comes from the dispatching client's clock so that `reduce` stays pure.
 export type DrawAction =
-  | { type: 'begin'; word: string; now: number }
+  | { type: 'begin'; word: string; now: number; custom?: boolean }
   | { type: 'guess'; text: string; now: number }
   | { type: 'timeup'; now: number }
   | { type: 'next' }
   | { type: 'skip' }
   | { type: 'reset' };
 
-export const init = (players: string[]): DrawState => ({
+const pickNum = (v: unknown, allowed: number[], d: number) => (allowed.includes(Number(v)) ? Number(v) : d);
+
+export const init = (players: string[], o: Record<string, string | number> = {}): DrawState => ({
   players,
   scores: Object.fromEntries(players.map((p) => [p, 0])),
   round: 1,
@@ -46,6 +53,9 @@ export const init = (players: string[]): DrawState => ({
   endsAt: 0,
   guessed: [],
   feed: [],
+  roundMs: pickNum(o.time, [30, 45, 60, 75, 90, 120].map((n) => n * 1000), ROUND_MS),
+  rounds: pickNum(o.rounds, [1, 2, 3, 5], ROUNDS),
+  wordMode: (['choose', 'random', 'custom'] as const).find((m) => m === o.words) ?? 'choose',
 });
 
 /** Lowercase, no accents (including Vietnamese đ), single spaces. "Con mèo" and "con meo" match. */
@@ -74,11 +84,11 @@ function advance(s: DrawState): DrawState {
     round += 1;
   }
   const base = { ...s, drawer, round, word: '', guessed: [], feed: [] };
-  return round > ROUNDS ? { ...base, phase: 'end' } : { ...base, phase: 'wait' };
+  return round > s.rounds ? { ...base, phase: 'end' } : { ...base, phase: 'wait' };
 }
 
 export function reduce(s: DrawState, a: DrawAction, pid: string): DrawState {
-  if (a.type === 'reset') return init(s.players);
+  if (a.type === 'reset') return { ...init(s.players), roundMs: s.roundMs, rounds: s.rounds, wordMode: s.wordMode };
   if (!s.players.includes(pid)) throw new Error('not a player');
   const drawerId = s.players[s.drawer];
 
@@ -87,7 +97,8 @@ export function reduce(s: DrawState, a: DrawAction, pid: string): DrawState {
       if (s.phase !== 'wait' || pid !== drawerId) throw new Error('cannot begin');
       const word = a.word.trim().slice(0, 30);
       if (!word) throw new Error('empty word');
-      return { ...s, phase: 'draw', word, turnId: s.turnId + 1, endsAt: a.now + ROUND_MS, guessed: [], feed: [] };
+      if ((s.wordMode === 'custom' && !a.custom) || (s.wordMode === 'random' && a.custom)) throw new Error('word mode');
+      return { ...s, phase: 'draw', word, turnId: s.turnId + 1, endsAt: a.now + s.roundMs, guessed: [], feed: [] };
     }
     case 'guess': {
       if (s.phase !== 'draw' || pid === drawerId || s.guessed.includes(pid)) throw new Error('cannot guess');
@@ -98,7 +109,7 @@ export function reduce(s: DrawState, a: DrawAction, pid: string): DrawState {
         return { ...s, feed: [...s.feed, { id: pid, text, ok: false }].slice(-12) };
       }
       const remaining = Math.max(0, s.endsAt - a.now);
-      const points = 10 + Math.round((90 * remaining) / ROUND_MS);
+      const points = 10 + Math.round((90 * remaining) / s.roundMs);
       const scores = { ...s.scores, [pid]: (s.scores[pid] ?? 0) + points, [drawerId]: (s.scores[drawerId] ?? 0) + 15 };
       const guessed = [...s.guessed, pid];
       const done = guessed.length >= s.players.length - 1;

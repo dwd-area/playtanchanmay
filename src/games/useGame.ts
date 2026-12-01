@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { GameModule } from './types';
+import type { GameModule, GameOptions } from './types';
 import type { Peer } from '@/features/rooms/useRoomChannel';
 
 export type Chan = {
@@ -8,8 +8,8 @@ export type Chan = {
 };
 
 /** Host = longest-present peer. The host validates actions and broadcasts the new state. */
-export function useGame<S, A>(game: GameModule<S, A>, chan: Chan, peers: Peer[], me: string, players: string[]) {
-  const [state, setState] = useState<S>(() => game.init(players));
+export function useGame<S, A>(game: GameModule<S, A>, chan: Chan, peers: Peer[], me: string, players: string[], options?: GameOptions) {
+  const [state, setState] = useState<S>(() => game.init(players, options));
   const stateRef = useRef(state);
   stateRef.current = state;
   const isHost = peers[0]?.userId === me;

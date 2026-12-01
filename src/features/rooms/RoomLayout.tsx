@@ -1,4 +1,5 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
+import type { GameOptions } from '@/games/types';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { amIMember, joinRoom, type RoomRow } from '@/features/rooms/api';
@@ -16,6 +17,8 @@ export interface GameSession {
   id: string;
   /** Who sits where. Fixed when the game starts, so joins and leaves do not reset the board. */
   seats: string[];
+  /** Host's settings for this game (time limits, modes…). */
+  options?: GameOptions;
 }
 
 interface RoomCtx {
@@ -26,7 +29,7 @@ interface RoomCtx {
   updateMe: ReturnType<typeof useRoomChannel>['updateMe'];
   session: GameSession | null;
   /** Start a game (everyone online is seated, up to its max) or end the running one with null. */
-  pick: (gameId: string | null) => void;
+  pick: (gameId: string | null, options?: GameOptions) => void;
 }
 
 const Ctx = createContext<RoomCtx>(null as never);
@@ -145,9 +148,9 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
     [on, room.id]
   );
 
-  const pick = (id: string | null) => {
+  const pick = (id: string | null, options?: GameOptions) => {
     const g = id ? getGame(id) : null;
-    const next = id && g ? { id, seats: peers.slice(0, g.maxPlayers).map((p) => p.userId) } : null;
+    const next = id && g ? { id, seats: peers.slice(0, g.maxPlayers).map((p) => p.userId), ...(options ? { options } : {}) } : null;
     lastGame.current = next?.id ?? null;
     setSession(next);
     send('room:game', next);

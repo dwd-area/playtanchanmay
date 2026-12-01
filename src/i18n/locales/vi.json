@@ -255,7 +255,15 @@
       "timeLeft": "{s} giây",
       "or": "hoặc tự chọn từ",
       "customPlaceholder": "Gõ từ của bạn…",
-      "beginCustom": "Bắt đầu vẽ"
+      "beginCustom": "Bắt đầu vẽ",
+      "opt": {
+        "time": "Thời gian vẽ",
+        "rounds": "Số vòng (lượt mỗi người)",
+        "words": "Từ khóa",
+        "words_choose": "Người vẽ chọn",
+        "words_random": "Chỉ từ ngẫu nhiên",
+        "words_custom": "Người vẽ tự gõ từ"
+      }
     },
     "jigsaw": {
       "name": "Xếp hình",

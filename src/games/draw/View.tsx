@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useT } from '@/i18n';
 import type { GameViewProps } from '../types';
 import { DrawCanvas } from './DrawCanvas';
-import { mask, ROUNDS, type DrawAction, type DrawState } from './logic';
+import { mask, type DrawAction, type DrawState } from './logic';
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -44,7 +44,7 @@ export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProp
     const word = custom.trim();
     if (!word) return;
     setCustom('');
-    dispatch({ type: 'begin', word, now: Date.now() });
+    dispatch({ type: 'begin', word, now: Date.now(), custom: true });
   }
 
   function submit(e: React.FormEvent) {
@@ -98,7 +98,7 @@ export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProp
     <div className="grid gap-4 lg:grid-cols-[1fr_220px]">
       <div className="min-w-0 space-y-2">
         <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
-          <span className="text-muted">{t('games.draw.round', { n: Math.min(state.round, ROUNDS), total: ROUNDS })}</span>
+          <span className="text-muted">{t('games.draw.round', { n: Math.min(state.round, state.rounds), total: state.rounds })}</span>
           <b className="font-display tracking-widest text-primary" aria-live="polite">{header}</b>
           {state.phase === 'draw' && <span className="tabular-nums">{t('games.draw.timeLeft', { s: left })}</span>}
         </div>
@@ -107,10 +107,13 @@ export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProp
           <div className="flex aspect-[8/5] w-full flex-col items-center justify-center gap-3 rounded-theme border-theme border-primary-soft bg-surface-2 p-4 text-center">
             {isDrawer ? (
               <>
-                <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={begin}>
-                  {t('games.draw.begin')}
-                </button>
-                <span className="text-xs text-muted">{t('games.draw.or')}</span>
+                {state.wordMode !== 'custom' && (
+                  <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={begin}>
+                    {t('games.draw.begin')}
+                  </button>
+                )}
+                {state.wordMode === 'choose' && <span className="text-xs text-muted">{t('games.draw.or')}</span>}
+                {state.wordMode !== 'random' && (
                 <form onSubmit={beginCustom} className="flex w-full max-w-xs gap-2">
                   <input
                     className="min-w-0 flex-1 rounded-theme bg-surface p-2"
@@ -124,6 +127,7 @@ export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProp
                     {t('games.draw.beginCustom')}
                   </button>
                 </form>
+                )}
               </>
             ) : (
               <>

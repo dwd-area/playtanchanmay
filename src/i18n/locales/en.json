@@ -255,7 +255,15 @@
       "timeLeft": "{s}s",
       "or": "or choose your own word",
       "customPlaceholder": "Type your own word…",
-      "beginCustom": "Draw it"
+      "beginCustom": "Draw it",
+      "opt": {
+        "time": "Drawing time",
+        "rounds": "Rounds (turns per player)",
+        "words": "Words",
+        "words_choose": "Drawer chooses",
+        "words_random": "Random words only",
+        "words_custom": "Drawer types the word"
+      }
     },
     "jigsaw": {
       "name": "Jigsaw",

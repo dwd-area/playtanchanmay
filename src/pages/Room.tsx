@@ -38,8 +38,8 @@ export default function Room() {
             games={GAMES}
             runningId={session?.id}
             available={peers.length}
-            onSelect={(g) => {
-              if (session?.id !== g.id) pick(g.id);
+            onSelect={(g, options) => {
+              if (session?.id !== g.id) pick(g.id, options);
               nav(gamePath(g.id));
             }}
           />

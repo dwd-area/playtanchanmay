@@ -1,7 +1,10 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useRoom } from '@/features/rooms/RoomLayout';
 import { ChatPanel } from '@/features/chat/ChatPanel';
 import { GameContainer } from '@/games/GameContainer';
+import { defaultOptions, GameOptionsForm } from '@/games/GameOptionsForm';
+import type { GameOptions } from '@/games/types';
 import { getGame } from '@/games/registry';
 import { useT } from '@/i18n';
 
@@ -15,6 +18,7 @@ export default function GamePage() {
   const { t, tDyn } = useT();
   const { room, me, peers, chan, session, pick } = useRoom();
   const game = gameId ? getGame(gameId) : null;
+  const [opts, setOpts] = useState<GameOptions | null>(null);
   const back = (
     <Link className="text-sm underline" to={`/room/${room.code}`}>
       ← {t('room.backToRoom')}
@@ -56,10 +60,13 @@ export default function GamePage() {
               <p className="mb-3 text-muted">
                 {session ? t('room.otherGameRunning', { game: tDyn(`games.${session.id}.name`) }) : t('room.noGame')}
               </p>
+              <div className="mb-3 max-w-sm">
+                <GameOptionsForm game={game} value={opts ?? defaultOptions(game)} onChange={setOpts} />
+              </div>
               <button
                 className="rounded-theme bg-primary px-4 py-2 text-white disabled:opacity-50"
                 disabled={!enough}
-                onClick={() => pick(game.id)}
+                onClick={() => pick(game.id, opts ?? defaultOptions(game))}
               >
                 {t('room.startGame', { game: title })}
               </button>
@@ -70,7 +77,7 @@ export default function GamePage() {
           {active && (
             <>
               {absent.length > 0 && <p className="mb-2 text-sm text-muted">{t('room.waitingFor', { name: absent.map(nameOf).join(', ') })}</p>}
-              <GameContainer key={`${game.id}:${players.join(',')}`} game={game} me={me.id} chan={chan} peers={peers} players={players} />
+              <GameContainer key={`${game.id}:${players.join(',')}:${JSON.stringify(active.options ?? {})}`} game={game} options={active.options} me={me.id} chan={chan} peers={peers} players={players} />
             </>
           )}
         </main>

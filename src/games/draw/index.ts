@@ -12,6 +12,21 @@ export const draw: GameModule<DrawState, DrawAction> = {
   maxPlayers: 8,
   estMinutes: 15,
   defaultTheme: 'inherit',
+  options: [
+    {
+      id: 'time',
+      labelKey: 'games.draw.opt.time',
+      default: 75000,
+      choices: [30, 45, 60, 75, 90, 120].map((n) => ({ value: n * 1000, text: `${n}s` })),
+    },
+    { id: 'rounds', labelKey: 'games.draw.opt.rounds', default: 2, choices: [1, 2, 3, 5].map((n) => ({ value: n, text: String(n) })) },
+    {
+      id: 'words',
+      labelKey: 'games.draw.opt.words',
+      default: 'choose',
+      choices: ['choose', 'random', 'custom'].map((v) => ({ value: v, labelKey: `games.draw.opt.words_${v}` })),
+    },
+  ],
   init,
   reduce,
   View: DrawView,
