@@ -363,12 +363,18 @@
       },
       "rules": [
         "Mỗi người nhận một từ bí mật. Đa số có cùng một từ (dân thường), nhưng có một người có từ gần giống (điệp viên). Có thể thêm Mr. White không nhận từ nào.",
-        "Không ai biết vai của mình. Xem từ của bạn rồi bấm \"Tôi đã xem\".",
+        "Người chơi tham gia ở sảnh chờ của game; game bắt đầu khi có ít nhất 4 người. Không ai biết vai của mình. Xem từ của bạn rồi bấm \"Tôi đã xem\".",
         "Gợi ý: lần lượt từng người có vài giây để nói một gợi ý về từ của mình mà không nói chính từ đó. Dùng 🎤 hoặc gõ, xong bấm Xong. Mọi người đều thấy chữ.",
         "Thảo luận: cùng bàn xem ai nghe có vẻ lạ. Sau đó mọi người bỏ phiếu kín. Người nhiều phiếu nhất bị loại và vai được lộ ra. Hòa phiếu thì bỏ phiếu lại giữa những người bằng phiếu.",
         "Dân thường thắng khi loại hết điệp viên (và Mr. White). Điệp viên thắng khi chỉ còn hai người. Mr. White bị loại được đoán một lần từ của dân thường: đoán đúng là thắng.",
         "Điểm: dân thường mỗi người 2, điệp viên và Mr. White thắng được 4. Điểm cộng dồn qua các ván."
-      ]
+      ],
+      "joined": "Người đã tham gia: {n}/{max}",
+      "nobodyYet": "Chưa có ai. Bấm Tham gia!",
+      "needMore": "Đang chờ thêm {n} người tham gia.",
+      "join": "Tham gia",
+      "joinNext": "Tham gia ván sau",
+      "leave": "Rời"
     }
   },
   "butler": {

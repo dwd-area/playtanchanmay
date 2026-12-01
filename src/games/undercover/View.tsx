@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { MicButton } from '@/features/speech/MicButton';
 import { useT } from '@/i18n';
 import type { GameViewProps } from '../types';
-import { MIN_PLAYERS, roleCounts, type Role, type UAction, type UState } from './logic';
+import { MAX_PLAYERS, MIN_PLAYERS, roleCounts, type Role, type UAction, type UState } from './logic';
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -70,7 +70,7 @@ export function UndercoverView({ state, me, dispatch, chan, names = {} }: GameVi
   // Someone who left (not in the room any more) is dropped after a short grace period.
   const absent = state.alive.filter((id) => !(id in names)).join(',');
   useEffect(() => {
-    if (!absent || !isPlayer || state.phase === 'lobby' || state.phase === 'end') return;
+    if (!absent || !isPlayer || state.phase === 'end') return;
     const id = window.setTimeout(() => absent.split(',').forEach((x) => dispatch({ type: 'drop', id: x, now: Date.now() })), 5000);
     return () => window.clearTimeout(id);
   }, [absent, state.phase, isPlayer]);
@@ -110,19 +110,41 @@ export function UndercoverView({ state, me, dispatch, chan, names = {} }: GameVi
     </div>
   );
 
-  // ── Lobby ──
+  // ── Lobby: players join, then anyone who joined deals ──
   if (state.phase === 'lobby') {
-    const ok = state.players.length >= MIN_PLAYERS;
-    const rc = roleCounts(state.players.length, state.cfg);
+    const n = state.players.length;
+    const ok = n >= MIN_PLAYERS;
+    const rc = roleCounts(Math.max(n, MIN_PLAYERS), state.cfg);
     return (
       <div className="mx-auto max-w-sm space-y-3 text-center">
         <p>{t('games.undercover.intro')}</p>
+        <div className="rounded-theme bg-surface-2 p-3">
+          <h4 className="mb-1 font-display text-sm text-primary">{t('games.undercover.joined', { n, max: MAX_PLAYERS })}</h4>
+          {n ? (
+            <ul className="text-sm">
+              {state.players.map((id) => (
+                <li key={id}>● {nameOf(id)}{id === me ? ` ${t('room.you')}` : ''}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className="text-sm text-muted">{t('games.undercover.nobodyYet')}</p>
+          )}
+        </div>
         <p className="text-sm text-muted">
-          {t('games.undercover.setup', { n: state.players.length, und: rc.und })}
+          {t('games.undercover.setup', { n: Math.max(n, MIN_PLAYERS), und: rc.und })}
           {rc.white ? ` · ${t('games.undercover.role_white')}` : ''}
         </p>
-        {!ok && <p className="text-sm text-accent">{t('games.undercover.needPlayers', { n: MIN_PLAYERS })}</p>}
-        {isPlayer && <button className={`${btn} w-full`} disabled={!ok} onClick={() => dispatch({ type: 'deal', seed: seed() })}>{t('games.undercover.start')}</button>}
+        {!ok && <p className="text-sm text-accent">{t('games.undercover.needMore', { n: MIN_PLAYERS - n })}</p>}
+        <div className="flex gap-2">
+          {isPlayer ? (
+            <>
+              <button className={`${btn} flex-1`} disabled={!ok} onClick={() => dispatch({ type: 'deal', seed: seed() })}>{t('games.undercover.start')}</button>
+              <button className="rounded-theme border-theme border-primary-soft px-3 py-2" onClick={() => dispatch({ type: 'leave' })}>{t('games.undercover.leave')}</button>
+            </>
+          ) : (
+            <button className={`${btn} flex-1`} disabled={n >= MAX_PLAYERS} onClick={() => dispatch({ type: 'join' })}>{t('games.undercover.join')}</button>
+          )}
+        </div>
       </div>
     );
   }
@@ -140,7 +162,11 @@ export function UndercoverView({ state, me, dispatch, chan, names = {} }: GameVi
           ))}
         </ul>
         {scores}
-        {isPlayer && <button className={`${btn} w-full`} onClick={() => dispatch({ type: 'next', seed: seed(), now: Date.now() })}>{t('games.common.playAgain')}</button>}
+        {isPlayer ? (
+          <button className={`${btn} w-full`} onClick={() => dispatch({ type: 'next', seed: seed(), now: Date.now() })}>{t('games.common.playAgain')}</button>
+        ) : (
+          <button className={`${btn} w-full`} disabled={state.players.length >= MAX_PLAYERS} onClick={() => dispatch({ type: 'join' })}>{t('games.undercover.joinNext')}</button>
+        )}
       </div>
     );
   }

@@ -1,6 +1,7 @@
 import { PAIRS, type WordLang } from './words';
 
 export const MIN_PLAYERS = 4;
+export const MAX_PLAYERS = 10;
 export const VOTE_MS = 60_000;
 const GRACE_MS = 1500; // tolerance for clock differences between players
 
@@ -54,6 +55,8 @@ export interface UState {
 
 // `now` and `seed` come from the dispatching client so that `reduce` stays pure.
 export type UAction =
+  | { type: 'join' }
+  | { type: 'leave' }
   | { type: 'deal'; seed: number }
   | { type: 'ready'; now: number }
   | { type: 'hint'; text: string; turn: number; now: number }
@@ -65,7 +68,10 @@ export type UAction =
 
 const oneOf = <T,>(v: unknown, allowed: T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d);
 
-export const init = (players: string[], o: Record<string, string | number> = {}): UState => ({
+/** Players join inside the game's lobby. `prejoin` seats everyone at once (used by the /demo hot-seat preview and tests). */
+export const init = (seats: string[], o: Record<string, string | number> = {}): UState => {
+  const players = o.prejoin ? seats : [];
+  return {
   players,
   alive: players,
   roles: {},
@@ -95,7 +101,8 @@ export const init = (players: string[], o: Record<string, string | number> = {})
     discussMs: oneOf(Number(o.discuss), [60_000, 120_000, 180_000], 120_000),
     lang: oneOf<WordLang>(o.lang as WordLang, ['vi', 'en'], 'vi'),
   },
-});
+  };
+};
 
 /** Lowercase, no accents (including Vietnamese đ), single spaces. */
 export const normalize = (s: string) =>
@@ -248,10 +255,24 @@ function settle(s: UState, now: number): UState {
 }
 
 export function reduce(s: UState, a: UAction, pid: string): UState {
+  // Joining is open to anyone in the room, before a game starts or between games.
+  if (a.type === 'join') {
+    if (s.phase !== 'lobby' && s.phase !== 'end') throw new Error('game running');
+    if (s.players.includes(pid)) return s;
+    if (s.players.length >= MAX_PLAYERS) throw new Error('full');
+    const players = [...s.players, pid];
+    return { ...s, players, alive: s.phase === 'lobby' ? players : s.alive, scores: { ...s.scores, [pid]: s.scores[pid] ?? 0 } };
+  }
   if (!s.players.includes(pid)) throw new Error('not a player');
   const alive = s.alive.includes(pid);
 
   switch (a.type) {
+    case 'leave': {
+      if (s.phase !== 'lobby') throw new Error('game running');
+      const players = s.players.filter((x) => x !== pid);
+      return { ...s, players, alive: players };
+    }
+
     case 'deal':
       if (s.phase !== 'lobby' && s.phase !== 'end') throw new Error('already running');
       return deal(s, a.seed);
@@ -310,7 +331,11 @@ export function reduce(s: UState, a: UAction, pid: string): UState {
 
     case 'drop': {
       // Any player can report someone who left. They are out of the game and the others carry on.
-      if (!s.alive.includes(a.id) || s.phase === 'lobby' || s.phase === 'end') throw new Error('nothing to drop');
+      if (!s.alive.includes(a.id) || s.phase === 'end') throw new Error('nothing to drop');
+      if (s.phase === 'lobby') {
+        const players = s.players.filter((x) => x !== a.id);
+        return { ...s, players, alive: players };
+      }
       const n: UState = {
         ...s,
         alive: s.alive.filter((x) => x !== a.id),

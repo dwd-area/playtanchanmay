@@ -10,6 +10,7 @@ export const undercover: GameModule<UState, UAction> = {
   minPlayers: 4,
   maxPlayers: 10,
   estMinutes: 20,
+  lobby: true,
   defaultTheme: 'inherit',
   options: [
     { id: 'lang', labelKey: 'games.undercover.opt.lang', default: 'vi', choices: [{ value: 'vi', text: 'Tiếng Việt' }, { value: 'en', text: 'English' }] },

@@ -40,7 +40,7 @@ export default function GamePage() {
   const players = active?.seats ?? [];
   const nameOf = (id: string) => peers.find((p) => p.userId === id)?.name ?? '?';
   const absent = players.filter((id) => !peers.some((p) => p.userId === id));
-  const enough = peers.length >= game.minPlayers;
+  const enough = game.lobby || peers.length >= game.minPlayers;
 
   return (
     <div className="space-y-3">

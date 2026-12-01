@@ -52,7 +52,7 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
           <div className="grid gap-3 sm:grid-cols-2">
             {games.map((g) => {
               const running = g.id === runningId;
-              const blocked = !running && available < g.minPlayers;
+              const blocked = !running && !g.lobby && available < g.minPlayers;
               return (
                 <div key={g.id} className="flex flex-col rounded-theme border-theme border-primary-soft bg-surface-2 p-3">
                 <button

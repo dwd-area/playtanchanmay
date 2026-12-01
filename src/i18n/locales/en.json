@@ -363,12 +363,18 @@
       },
       "rules": [
         "Everyone gets a secret word. Most players share the same word (civilians), but one has a similar word (the undercover). Optionally, Mr. White gets no word at all.",
-        "Nobody knows their own role. Look at your word, then tap \"I've seen it\".",
+        "Players join the game from its lobby; it starts once at least 4 have joined. Nobody knows their own role. Look at your word, then tap \"I've seen it\".",
         "Hints: in turn, each player has a few seconds to say a hint about their word without saying the word itself. Use the 🎤 or type, and tap Done when finished. Everyone sees the text.",
         "Discussion: talk it over and decide who sounds off. Then everyone votes secretly. The player with the most votes is out and their role is revealed. A tie means a re-vote between the tied players.",
         "Civilians win by voting out every undercover (and Mr. White). The undercover wins if only two players are left. Voted-out Mr. White gets one guess at the civilians' word: a correct guess wins.",
         "Points: civilians 2 each, undercover and Mr. White 4 for a win. Scores add up over games."
-      ]
+      ],
+      "joined": "Players who joined: {n}/{max}",
+      "nobodyYet": "Nobody yet. Tap Join!",
+      "needMore": "Waiting for {n} more player(s) to join.",
+      "join": "Join the game",
+      "joinNext": "Join the next game",
+      "leave": "Leave"
     }
   },
   "butler": {

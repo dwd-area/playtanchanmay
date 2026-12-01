@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { init, reduce, roleCounts, VOTE_MS, type UAction, type UState } from './logic';
+import { init as rawInit, MAX_PLAYERS, reduce, roleCounts, VOTE_MS, type UAction, type UState } from './logic';
 import { PAIRS } from './words';
 
+const init = (players: string[], o: Record<string, string | number> = {}) => rawInit(players, { prejoin: 1, ...o });
 const P = ['a', 'b', 'c', 'd', 'e', 'f'];
 const T0 = 1_000_000;
 const act = (s: UState, a: UAction, who: string) => reduce(s, a, who);
@@ -229,5 +230,51 @@ describe('settings', () => {
     const s = init(P, { und: 2, white: 'on', hint: 45000, discuss: 60000, lang: 'en' });
     expect(s.cfg).toEqual({ und: 2, white: true, hintMs: 45000, discussMs: 60000, lang: 'en' });
     expect(init(P, { und: 9, hint: 5, lang: 'xx' }).cfg).toEqual({ und: 'auto', white: false, hintMs: 30000, discussMs: 120000, lang: 'vi' });
+  });
+});
+
+describe('joining', () => {
+  it('starts empty; players join, can leave, and need 4 to deal', () => {
+    let s = rawInit(['x', 'y']);
+    expect(s.players).toEqual([]);
+    for (const p of ['a', 'b', 'c']) s = act(s, { type: 'join' }, p);
+    expect(s.players).toEqual(['a', 'b', 'c']);
+    expect(act(s, { type: 'join' }, 'a')).toEqual(s); // joining twice changes nothing
+    expect(() => act(s, { type: 'deal', seed: 1 }, 'a')).toThrow();
+    expect(() => act(s, { type: 'deal', seed: 1 }, 'z')).toThrow(); // not joined
+    s = act(s, { type: 'leave' }, 'c');
+    expect(s.players).toEqual(['a', 'b']);
+    for (const p of ['c', 'd']) s = act(s, { type: 'join' }, p);
+    s = act(s, { type: 'deal', seed: 1 }, 'a');
+    expect(s.phase).toBe('reveal');
+    expect(s.players).toEqual(['a', 'b', 'c', 'd']);
+    expect(s.alive).toEqual(s.players);
+  });
+  it('is capped, and closed while a game runs', () => {
+    let s = rawInit([]);
+    for (let i = 0; i < MAX_PLAYERS; i++) s = act(s, { type: 'join' }, `p${i}`);
+    expect(() => act(s, { type: 'join' }, 'late')).toThrow();
+    s = act(s, { type: 'deal', seed: 1 }, 'p0');
+    expect(() => act(s, { type: 'join' }, 'late')).toThrow();
+    expect(() => act(s, { type: 'leave' }, 'p0')).toThrow();
+  });
+  it('lets someone join before the next game and be dealt in', () => {
+    let s = toVote(started());
+    s = voteAll(s, byRole(s, 'und')[0]);
+    expect(s.phase).toBe('end');
+    s = act(s, { type: 'join' }, 'g');
+    expect(s.scores.g).toBe(0);
+    s = act(s, { type: 'next', seed: 5, now: T0 }, 'a');
+    expect(s.players).toContain('g');
+    expect(s.alive).toHaveLength(7);
+  });
+});
+
+describe('lobby and leaving the room', () => {
+  it('a joined player who left the room is removed from the lobby', () => {
+    let s = rawInit([]);
+    for (const p of ['a', 'b', 'c']) s = act(s, { type: 'join' }, p);
+    s = act(s, { type: 'drop', id: 'c', now: T0 }, 'a');
+    expect(s.players).toEqual(['a', 'b']);
   });
 });
