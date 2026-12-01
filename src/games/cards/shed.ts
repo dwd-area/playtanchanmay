@@ -5,6 +5,8 @@ import { beats, candidatePlays, classify, instantWin, isChopOfTwo, type Combo, t
 
 const GRACE_MS = 1500; // tolerance for clock differences between players
 export const SAM_POINTS = 10;
+/** Sâm lốc: a chopped 2 is worth 10 points per player at the table (40 with 4 players). */
+export const chopPoints = (players: number) => SAM_POINTS * players;
 
 export type Phase = 'idle' | 'declare' | 'play' | 'result' | 'end';
 
@@ -234,7 +236,8 @@ function play(s: CState, pid: string, cards: number[], now: number): CState {
   if (s.variant === 'samloc' && prev && prev.by !== pid) {
     // Chopping a 2 ends the game at once.
     if (s.cfg.strict && isChopOfTwo(prev.combo, combo)) {
-      const delta = Object.fromEntries(s.players.map((p) => [p, p === pid ? SAM_POINTS : p === prev.by ? -SAM_POINTS : 0]));
+      const pts = chopPoints(s.players.length);
+      const delta = Object.fromEntries(s.players.map((p) => [p, p === pid ? pts : p === prev.by ? -pts : 0]));
       return endGame(next, { kind: 'chop', order: [], winner: pid, loser: prev.by, delta });
     }
     // Beating a báo sâm caller's play ends the game: the caller pays.
@@ -247,6 +250,14 @@ function play(s: CState, pid: string, cards: number[], now: number): CState {
   if (s.variant === 'samloc' && s.declarer === pid && !left.length) {
     const delta = Object.fromEntries(s.players.map((p) => [p, p === pid ? SAM_POINTS * (s.players.length - 1) : -SAM_POINTS]));
     return endGame(next, { kind: 'samOk', order: [pid], winner: pid, delta });
+  }
+  // Sâm lốc: the game ends as soon as someone is out of cards. Everyone else pays one point per card left, and the winner collects them all.
+  if (s.variant === 'samloc' && !left.length) {
+    const others = s.players.filter((p) => p !== pid);
+    const pay = Object.fromEntries(others.map((p) => [p, -next.hands[p].length]));
+    const delta = { ...pay, [pid]: others.reduce((sum, p) => sum + next.hands[p].length, 0) };
+    const order = [pid, ...others.sort((a, b) => next.hands[a].length - next.hands[b].length)];
+    return endGame(next, { kind: 'normal', order, winner: pid, delta });
   }
   return advance(next, pid, now);
 }

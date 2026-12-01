@@ -412,7 +412,7 @@
       "hint": "Hint ({n})",
       "hintPass": "No play beats it: pass.",
       "watching": "You are watching this game.",
-      "samNote": "Sâm: a failed call or a chopped 2 ends the game with ±{n} points.",
+      "samNote": "Sâm: a failed call ends the game with ±{n} points; a chopped 2 ends it with ±{chop}.",
       "kind_single": "Single",
       "kind_pair": "Pair",
       "kind_triple": "Triple",
@@ -461,8 +461,8 @@
         "To beat the table, play the same type and number of cards with a higher rank. Chopping: three or more consecutive pairs, or four of a kind, beat a single 2; four consecutive pairs beat a pair of 2s; four of a kind beats three consecutive pairs.",
         "The first game starts with a random player, later games with the previous winner. Pass if you can't or don't want to play; you stay out until the trick is won.",
         "Báo Sâm: before the first play, you may call Sâm, promising to win every trick. If you play all 10 cards without anyone beating you, each other player pays you 10. If anyone beats any of your plays, you lose 10, that player gains 10, and the game ends.",
-        "Chopping a 2 ends the game at once: the player whose 2 was chopped loses 10 and the chopper gains 10.",
-        "Otherwise points go by finishing place, as in Tiến lên. Use the 💡 hint for a suggested play."
+        "Chopping a 2 ends the game at once: the player whose 2 was chopped loses 10 points for every player at the table (40 with 4 players) and the chopper gains the same. Nobody else scores.",
+        "Otherwise the game ends as soon as someone plays their last card. Every other player loses one point per card left in their hand, and the winner gains the total. Use the 💡 hint for a suggested play."
       ]
     }
   },

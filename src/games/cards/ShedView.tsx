@@ -4,7 +4,7 @@ import type { GameViewProps } from '../types';
 import { CardFace } from './CardFace';
 import { sortCards } from './cards';
 import { beats, classify } from './rules';
-import { SAM_POINTS, suggestPlay, type CAction, type CState } from './shed';
+import { chopPoints, SAM_POINTS, suggestPlay, type CAction, type CState } from './shed';
 
 function useNow(active: boolean) {
   const [now, setNow] = useState(() => Date.now());
@@ -233,7 +233,7 @@ export function ShedView({ state, me, dispatch, names = {} }: GameViewProps<CSta
           <h3 className="mb-1 font-display text-sm text-primary">{t('games.draw.scores')}</h3>
           {scores}
         </div>
-        {state.variant === 'samloc' && <p className="text-xs text-muted">{t('games.cards.samNote', { n: SAM_POINTS })}</p>}
+        {state.variant === 'samloc' && <p className="text-xs text-muted">{t('games.cards.samNote', { n: SAM_POINTS, chop: chopPoints(state.players.length) })}</p>}
       </aside>
     </div>
   );

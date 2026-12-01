@@ -412,7 +412,7 @@
       "hint": "Gợi ý ({n})",
       "hintPass": "Không có bộ nào chặt được: hãy bỏ lượt.",
       "watching": "Bạn đang xem ván này.",
-      "samNote": "Sâm: báo hỏng hoặc bị chặt 2 thì ván kết thúc với ±{n} điểm.",
+      "samNote": "Sâm: báo hỏng thì ván kết thúc với ±{n} điểm; bị chặt 2 thì ±{chop}.",
       "kind_single": "Lẻ",
       "kind_pair": "Đôi",
       "kind_triple": "Sám",
@@ -461,8 +461,8 @@
         "Muốn chặt bài trên bàn, đánh cùng loại và cùng số lá nhưng lớn hơn. Chặt: từ 3 đôi thông trở lên hoặc tứ quý chặt một lá 2; bốn đôi thông chặt đôi 2; tứ quý chặt ba đôi thông.",
         "Ván đầu tiên người đánh trước được chọn ngẫu nhiên, các ván sau là người thắng ván trước. Không đánh được thì bỏ lượt, bị loại khỏi vòng cho đến khi có người thắng vòng.",
         "Báo Sâm: trước lần đánh đầu tiên, bạn có thể báo Sâm, hứa ăn hết các vòng. Nếu đánh hết 10 lá mà không ai chặt được, mỗi người còn lại trả bạn 10 điểm. Nếu bất kỳ ai chặt được một lần đánh của bạn, bạn mất 10 điểm, người đó được 10 điểm và ván kết thúc.",
-        "Chặt một lá 2 kết thúc ván ngay: người bị chặt 2 mất 10 điểm, người chặt được 10 điểm.",
-        "Ngoài ra điểm tính theo thứ hạng như Tiến lên. Dùng nút 💡 để được gợi ý nước đi."
+        "Chặt một lá 2 kết thúc ván ngay: người bị chặt 2 mất 10 điểm cho mỗi người trên bàn (4 người là 40 điểm) và người chặt được cộng bấy nhiêu. Những người khác không bị tính điểm.",
+        "Ngoài ra, ván kết thúc ngay khi có người đánh hết bài. Mỗi người còn lại mất 1 điểm cho mỗi lá còn trên tay, người thắng được cộng tổng số điểm đó. Dùng nút 💡 để được gợi ý nước đi."
       ]
     }
   },

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { RANK_LABELS, SUIT_LABELS } from './cards';
 import { beats, candidatePlays, classify, instantWin, type Variant } from './rules';
-import { initState, placePoints, reduceState, suggestPlay, SAM_POINTS, type CState } from './shed';
+import { chopPoints, initState, placePoints, reduceState, suggestPlay, SAM_POINTS, type CState } from './shed';
 
 /** '10♥' -> id */
 const c = (s: string) => RANK_LABELS.indexOf(s.slice(0, -1)) * 4 + SUIT_LABELS.indexOf(s.slice(-1));
@@ -288,22 +288,27 @@ describe('Sâm lốc', () => {
     expect(s.scores).toEqual({ a: -SAM_POINTS, b: SAM_POINTS, c: 0 });
     expect(s.phase).toBe('result');
   });
-  it('chopping a 2 ends the game: the chopped player -10, the chopper +10', () => {
+  it('chopping a 2 ends the game: the chopped player loses 10 per player, the chopper wins it', () => {
     let s = table('samloc', { a: '2♠ 5♠', b: '4♠ 6♠ 7♠ 8♠ 9♠ 10♠', c: '9♠ 9♣ 9♦ 9♥ J♠' });
     s = play(s, 'a', '2♠');
     s = pass(s, 'b');
     s = play(s, 'c', '9♠ 9♣ 9♦ 9♥');
     expect(s.result?.kind).toBe('chop');
-    expect(s.scores).toEqual({ a: -SAM_POINTS, b: 0, c: SAM_POINTS });
+    expect(s.scores).toEqual({ a: -chopPoints(3), b: 0, c: chopPoints(3) });
+    expect(chopPoints(4)).toBe(40);
   });
-  it('without a call it scores like Tiến lên and the last winner leads next', () => {
-    let s = table('samloc', { a: '3♠', b: '4♠', c: '5♠ 6♠' });
+  it('without a call the game ends at the first empty hand: others pay one point per card left', () => {
+    let s = table('samloc', { a: '3♠', b: '4♠ 6♠ 7♠', c: '5♠ 6♣' });
     s = play(s, 'a', '3♠');
-    s = play(s, 'b', '4♠');
     expect(s.result?.kind).toBe('normal');
-    expect(s.scores).toEqual({ a: 2, b: 0, c: -2 });
+    expect(s.phase).toBe('result');
+    expect(s.scores).toEqual({ a: 5, b: -3, c: -2 });
     const next = act(s, { type: 'deal', seed: 9, now: NOW }, 'a');
-    expect(next.firstLeader).toBe('a');
+    expect(next.firstLeader).toBe('a'); // the winner leads next
     expect(next.games).toBe(2);
+  });
+  it('a win with two players matches the card count', () => {
+    const s = play(table('samloc', { a: '3♠', b: '4♠' }), 'a', '3♠');
+    expect(s.scores).toEqual({ a: 1, b: -1 });
   });
 });
