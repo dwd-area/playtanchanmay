@@ -160,5 +160,8 @@ Games open at `/room/:code/games/:gameId`, separate from the hangout (no scene a
 Photo of the day (most reacted photo), albums, tag friends, multi-select / download-all (zip in the browser, parts of 100).
 Next: backend verification with docs/TEST_CHECKLIST.md, then AI features, then deployment.
 
+## Game rules pop-ups (done)
+"How to play" button on every game card, game page and demo page.
+
 ## Undercover + speech to text (done)
 Undercover game (hints by speech, vote, Mr. White), 🎤 in chat. Next: backend verification, AI word pairs, AI features, deployment.

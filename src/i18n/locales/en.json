@@ -188,15 +188,29 @@
       "yourTurn": "Your turn",
       "opponentTurn": "Opponent's turn",
       "spectating": "You're watching",
-      "gameOver": "Game over"
+      "gameOver": "Game over",
+      "howToPlay": "How to play",
+      "gotIt": "Got it"
     },
     "tictactoe": {
       "name": "Tic-Tac-Toe",
-      "desc": "The classic 3×3 duel."
+      "desc": "The classic 3×3 duel.",
+      "rules": [
+        "Two players take turns placing X or O on a 3×3 grid.",
+        "Get three of your marks in a row (across, down or diagonal) to win.",
+        "If the grid fills up with no line, it's a draw.",
+        "Tap an empty square on your turn."
+      ]
     },
     "connect4": {
       "name": "Connect Four",
-      "desc": "Drop discs, line up four."
+      "desc": "Drop discs, line up four.",
+      "rules": [
+        "Two players take turns dropping a disc into one of the 7 columns.",
+        "The disc falls to the lowest free spot in that column.",
+        "Be the first to line up four of your discs: across, down or diagonal.",
+        "If the board fills with no line of four, it's a draw."
+      ]
     },
     "draw": {
       "name": "Draw & Guess",
@@ -263,7 +277,14 @@
         "words_choose": "Drawer chooses",
         "words_random": "Random words only",
         "words_custom": "Drawer types the word"
-      }
+      },
+      "rules": [
+        "Players take turns drawing. The drawer picks (or is given) a secret word, depending on the room's setting.",
+        "Everyone else types guesses before the time runs out. Capitals and accents don't matter.",
+        "A faster correct guess earns more points (up to 100). The drawer earns 15 for each player who guesses right.",
+        "The turn ends when everyone has guessed or time is up. Each player draws once per round.",
+        "The player with the most points after the last round wins."
+      ]
     },
     "jigsaw": {
       "name": "Jigsaw",
@@ -277,7 +298,13 @@
       "progress": "{done}/{total} pieces",
       "time": "Time {t}",
       "done": "Puzzle complete in {t}!",
-      "placedBy": "{n} pieces"
+      "placedBy": "{n} pieces",
+      "rules": [
+        "Everyone builds the same picture together on a shared board.",
+        "Pick a difficulty (more pieces = harder) and press Start.",
+        "Drag pieces onto the dashed frame. A piece snaps into place when it's close to the right spot.",
+        "Anyone can move any piece. The timer stops when the picture is complete."
+      ]
     },
     "undercover": {
       "name": "Undercover",
@@ -333,7 +360,15 @@
         "on": "On",
         "hint": "Time per hint",
         "discuss": "Discussion time"
-      }
+      },
+      "rules": [
+        "Everyone gets a secret word. Most players share the same word (civilians), but one has a similar word (the undercover). Optionally, Mr. White gets no word at all.",
+        "Nobody knows their own role. Look at your word, then tap \"I've seen it\".",
+        "Hints: in turn, each player has a few seconds to say a hint about their word without saying the word itself. Use the 🎤 or type, and tap Done when finished. Everyone sees the text.",
+        "Discussion: talk it over and decide who sounds off. Then everyone votes secretly. The player with the most votes is out and their role is revealed. A tie means a re-vote between the tied players.",
+        "Civilians win by voting out every undercover (and Mr. White). The undercover wins if only two players are left. Voted-out Mr. White gets one guess at the civilians' word: a correct guess wins.",
+        "Points: civilians 2 each, undercover and Mr. White 4 for a win. Scores add up over games."
+      ]
     }
   },
   "butler": {

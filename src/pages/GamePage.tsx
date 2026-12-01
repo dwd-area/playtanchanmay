@@ -5,6 +5,7 @@ import { ChatPanel } from '@/features/chat/ChatPanel';
 import { GameContainer } from '@/games/GameContainer';
 import { defaultOptions, GameOptionsForm } from '@/games/GameOptionsForm';
 import type { GameOptions } from '@/games/types';
+import { RulesButton } from '@/games/RulesButton';
 import { getGame } from '@/games/registry';
 import { useT } from '@/i18n';
 
@@ -46,6 +47,7 @@ export default function GamePage() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         {back}
         <h2 className="font-display text-primary">{title}</h2>
+        <RulesButton gameId={game.id} />
         {active && (
           <button className="text-sm underline" onClick={() => pick(null)}>
             {t('room.endGame')}

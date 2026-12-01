@@ -3,6 +3,7 @@ import { Modal } from '@/components/common/Modal';
 import { useT } from '@/i18n';
 import type { GameModule, GameOptions } from './types';
 import { defaultOptions, GameOptionsForm } from './GameOptionsForm';
+import { RulesButton } from './RulesButton';
 
 interface Props {
   games: GameModule[];
@@ -53,8 +54,9 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
               const running = g.id === runningId;
               const blocked = !running && available < g.minPlayers;
               return (
+                <div key={g.id} className="flex flex-col rounded-theme border-theme border-primary-soft bg-surface-2 p-3">
                 <button
-                  key={g.id}
+                  type="button"
                   disabled={blocked}
                   onClick={() => {
                     if (!running && g.options?.length) {
@@ -65,7 +67,7 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
                     setOpen(false);
                     onSelect(g);
                   }}
-                  className="rounded-theme border-theme border-primary-soft bg-surface-2 p-3 text-left disabled:opacity-50"
+                  className="flex-1 text-left disabled:opacity-50"
                 >
                   <b className="block text-primary">{tDyn(`games.${g.id}.name`)}</b>
                   <span className="block text-sm">{tDyn(`games.${g.id}.desc`)}</span>
@@ -76,6 +78,8 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
                     {running ? t('room.openGame') : blocked ? t('room.waitingPlayers', { count: g.minPlayers }) : t('room.startGame', { game: tDyn(`games.${g.id}.name`) })}
                   </span>
                 </button>
+                <div className="mt-2"><RulesButton gameId={g.id} /></div>
+                </div>
               );
             })}
           </div>

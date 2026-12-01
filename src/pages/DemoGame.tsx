@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { SettingsBar } from '@/components/common/SettingsBar';
+import { RulesButton } from '@/games/RulesButton';
 import { getGame } from '@/games/registry';
 import { useT } from '@/i18n';
 
@@ -25,6 +26,7 @@ export default function DemoGame() {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <Link className="text-sm underline" to="/demo">← {t('room.backToRoom')}</Link>
         <h2 className="font-display text-primary">{tDyn(`games.${game.id}.name`)}</h2>
+        <RulesButton gameId={game.id} />
         <SettingsBar />
       </div>
       <p className="flex flex-wrap items-center gap-2 text-xs text-muted">

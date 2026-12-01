@@ -188,15 +188,29 @@
       "yourTurn": "Đến lượt bạn",
       "opponentTurn": "Lượt của đối thủ",
       "spectating": "Bạn đang xem",
-      "gameOver": "Kết thúc"
+      "gameOver": "Kết thúc",
+      "howToPlay": "Cách chơi",
+      "gotIt": "Đã hiểu"
     },
     "tictactoe": {
       "name": "Cờ ca-rô 3×3",
-      "desc": "Màn đối đầu kinh điển trên bàn 3×3."
+      "desc": "Màn đối đầu kinh điển trên bàn 3×3.",
+      "rules": [
+        "Hai người chơi lần lượt đặt X hoặc O lên bảng 3×3.",
+        "Ai xếp được ba ký hiệu liên tiếp (ngang, dọc hoặc chéo) trước sẽ thắng.",
+        "Nếu bảng đầy mà không có hàng nào thì hòa.",
+        "Đến lượt mình, bấm vào một ô trống."
+      ]
     },
     "connect4": {
       "name": "Bốn quân thẳng hàng",
-      "desc": "Thả quân, xếp thẳng bốn quân."
+      "desc": "Thả quân, xếp thẳng bốn quân.",
+      "rules": [
+        "Hai người chơi lần lượt thả một đĩa vào một trong 7 cột.",
+        "Đĩa rơi xuống ô trống thấp nhất của cột đó.",
+        "Ai xếp được bốn đĩa liên tiếp trước (ngang, dọc hoặc chéo) sẽ thắng.",
+        "Nếu bảng đầy mà không có hàng bốn nào thì hòa."
+      ]
     },
     "draw": {
       "name": "Vẽ và đoán",
@@ -263,7 +277,14 @@
         "words_choose": "Người vẽ chọn",
         "words_random": "Chỉ từ ngẫu nhiên",
         "words_custom": "Người vẽ tự gõ từ"
-      }
+      },
+      "rules": [
+        "Mọi người lần lượt vẽ. Người vẽ tự chọn từ hoặc được cho từ bí mật, tùy cài đặt của phòng.",
+        "Những người còn lại gõ đáp án trước khi hết giờ. Không phân biệt hoa thường và dấu.",
+        "Đoán đúng càng nhanh càng nhiều điểm (tối đa 100). Người vẽ được 15 điểm cho mỗi người đoán đúng.",
+        "Lượt kết thúc khi mọi người đã đoán hoặc hết giờ. Mỗi vòng mỗi người vẽ một lần.",
+        "Ai nhiều điểm nhất sau vòng cuối sẽ thắng."
+      ]
     },
     "jigsaw": {
       "name": "Xếp hình",
@@ -277,7 +298,13 @@
       "progress": "{done}/{total} mảnh",
       "time": "Thời gian {t}",
       "done": "Hoàn thành sau {t}!",
-      "placedBy": "{n} mảnh"
+      "placedBy": "{n} mảnh",
+      "rules": [
+        "Mọi người cùng ghép chung một bức tranh trên bảng chung.",
+        "Chọn độ khó (càng nhiều mảnh càng khó) rồi bấm Bắt đầu.",
+        "Kéo các mảnh vào khung nét đứt. Mảnh sẽ tự khớp khi đến gần đúng vị trí.",
+        "Ai cũng có thể di chuyển mọi mảnh. Đồng hồ dừng khi bức tranh hoàn thành."
+      ]
     },
     "undercover": {
       "name": "Điệp viên",
@@ -333,7 +360,15 @@
         "on": "Bật",
         "hint": "Thời gian mỗi gợi ý",
         "discuss": "Thời gian thảo luận"
-      }
+      },
+      "rules": [
+        "Mỗi người nhận một từ bí mật. Đa số có cùng một từ (dân thường), nhưng có một người có từ gần giống (điệp viên). Có thể thêm Mr. White không nhận từ nào.",
+        "Không ai biết vai của mình. Xem từ của bạn rồi bấm \"Tôi đã xem\".",
+        "Gợi ý: lần lượt từng người có vài giây để nói một gợi ý về từ của mình mà không nói chính từ đó. Dùng 🎤 hoặc gõ, xong bấm Xong. Mọi người đều thấy chữ.",
+        "Thảo luận: cùng bàn xem ai nghe có vẻ lạ. Sau đó mọi người bỏ phiếu kín. Người nhiều phiếu nhất bị loại và vai được lộ ra. Hòa phiếu thì bỏ phiếu lại giữa những người bằng phiếu.",
+        "Dân thường thắng khi loại hết điệp viên (và Mr. White). Điệp viên thắng khi chỉ còn hai người. Mr. White bị loại được đoán một lần từ của dân thường: đoán đúng là thắng.",
+        "Điểm: dân thường mỗi người 2, điệp viên và Mr. White thắng được 4. Điểm cộng dồn qua các ván."
+      ]
     }
   },
   "butler": {
