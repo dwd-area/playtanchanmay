@@ -288,7 +288,7 @@
     "jigsaw": {
       "name": "Xếp hình",
       "desc": "Cùng nhau ghép bức tranh.",
-      "hint": "Kéo các mảnh vào khung nét đứt. Mảnh sẽ tự khớp khi đến gần. Ai cũng có thể di chuyển mảnh.",
+      "hint": "Kéo các mảnh vào khung nét đứt. Mảnh sẽ tự khớp khi đến gần. Ai cũng có thể di chuyển mảnh, nhưng mảnh đang được người khác giữ sẽ bị khóa cho đến khi họ thả ra.",
       "easy": "Dễ · {n} mảnh",
       "medium": "Vừa · {n} mảnh",
       "hard": "Khó · {n} mảnh",
@@ -302,7 +302,7 @@
         "Mọi người cùng ghép chung một bức tranh trên bảng chung.",
         "Chọn độ khó (càng nhiều mảnh càng khó) rồi bấm Bắt đầu.",
         "Kéo các mảnh vào khung nét đứt. Mảnh sẽ tự khớp khi đến gần đúng vị trí.",
-        "Ai cũng có thể di chuyển mọi mảnh. Đồng hồ dừng khi bức tranh hoàn thành."
+        "Ai cũng có thể di chuyển mọi mảnh. Ai cũng có thể di chuyển mảnh, nhưng mảnh đang được người khác giữ sẽ bị khóa (hiện tên họ) cho đến khi họ thả ra. Đồng hồ dừng khi bức tranh hoàn thành."
       ]
     },
     "undercover": {

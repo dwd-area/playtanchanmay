@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useT } from '@/i18n';
 import type { GameViewProps } from '../types';
 import { makeArt } from './art';
-import { FRAME, pieceSize, SIZES, type JigsawAction, type JigsawState, type SizeId } from './logic';
+import { FRAME, HOLD_MS, pieceSize, SIZES, type JigsawAction, type JigsawState, type SizeId } from './logic';
 
 type Drag = { i: number; x: number; y: number };
 const SEND_EVERY_MS = 70;
@@ -46,13 +46,29 @@ export function JigsawView({ state, me, dispatch, chan, names = {} }: GameViewPr
 
   function down(e: React.PointerEvent, i: number) {
     if (!isPlayer || state.phase !== 'play' || state.pieces[i].p) return;
-    const r = remote[i];
-    if (r && Date.now() - r.at < STALE_MS) return; // someone else is holding it
+    const h = state.holds[i];
+    if (h && h.by !== me && h.until > Date.now()) return; // someone else is holding it
     e.currentTarget.setPointerCapture(e.pointerId);
+    dispatch({ type: 'grab', i, now: Date.now() });
     const p = frac(e);
     grab.current = { dx: p.x - state.pieces[i].x, dy: p.y - state.pieces[i].y };
     setDrag({ i, x: state.pieces[i].x, y: state.pieces[i].y });
   }
+
+  // Lost the grab race (the host gave the piece to someone else first): let go.
+  useEffect(() => {
+    if (!drag) return;
+    const h = state.holds[drag.i];
+    if (h && h.by !== me && h.until > Date.now()) setDrag(null);
+  }, [state.holds]);
+
+  // Keep the lock alive while dragging for a long time.
+  const dragging = drag?.i;
+  useEffect(() => {
+    if (dragging === undefined) return;
+    const id = window.setInterval(() => dispatch({ type: 'grab', i: dragging, now: Date.now() }), HOLD_MS / 2);
+    return () => window.clearInterval(id);
+  }, [dragging]);
 
   function move(e: React.PointerEvent) {
     if (!drag) return;
@@ -138,9 +154,11 @@ export function JigsawView({ state, me, dispatch, chan, names = {} }: GameViewPr
         </div>
 
         {state.pieces.map((p, i) => {
-          const dragging = drag?.i === i;
+          const isDragging = drag?.i === i;
+          const hold = state.holds[i];
+          const heldBy = hold && hold.by !== me && hold.until > now ? hold.by : null;
           const r = remote[i] && Date.now() - remote[i].at < STALE_MS ? remote[i] : null;
-          const pos = dragging ? drag! : r ?? p;
+          const pos = isDragging ? drag! : r ?? p;
           return (
             <div
               key={i}
@@ -148,17 +166,19 @@ export function JigsawView({ state, me, dispatch, chan, names = {} }: GameViewPr
               onPointerMove={move}
               onPointerUp={up}
               onPointerCancel={up}
-              className={`absolute ${p.p ? '' : 'border border-black/30 shadow-theme'} ${isPlayer && !p.p && state.phase === 'play' ? 'cursor-grab' : ''} ${dragging ? 'cursor-grabbing' : ''}`}
+              className={`absolute ${p.p ? '' : 'border border-black/30 shadow-theme'} ${isPlayer && !p.p && state.phase === 'play' ? 'cursor-grab' : ''} ${isDragging ? 'cursor-grabbing' : ''} ${heldBy ? 'cursor-not-allowed ring-2 ring-accent' : ''}`}
               style={{
                 left: `${pos.x * 100}%`,
                 top: `${pos.y * 100}%`,
                 width: `${w * 100}%`,
                 height: `${h * 100}%`,
-                zIndex: dragging ? 30 : r ? 20 : p.p ? 1 : 10,
+                zIndex: isDragging ? 30 : r ? 20 : p.p ? 1 : 10,
                 pointerEvents: p.p ? 'none' : 'auto',
                 ...bgFor(i),
               }}
-            />
+            >
+              {heldBy && <span className="pointer-events-none absolute left-0 top-0 max-w-full truncate rounded-br bg-accent px-1 text-[10px] text-white">{nameOf(heldBy)}</span>}
+            </div>
           );
         })}
       </div>

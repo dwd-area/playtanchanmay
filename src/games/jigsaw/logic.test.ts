@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ASPECT, init, pieceSize, reduce, scatter, SIZES, targetOf, type JigsawState } from './logic';
+import { ASPECT, HOLD_MS, init, pieceSize, reduce, scatter, SIZES, targetOf, type JigsawState } from './logic';
 
 const [A, B] = ['a', 'b'];
 const T0 = 1000;
@@ -77,5 +77,38 @@ describe('jigsaw', () => {
     const { w, h } = pieceSize(4, 3);
     expect(t.x + w).toBeLessThanOrEqual(1);
     expect(t.y + h).toBeLessThanOrEqual(1);
+  });
+});
+
+describe('grab lock', () => {
+  const play = () => reduce(init(['a', 'b']), { type: 'start', size: 'easy', seed: 1, now: 0 }, 'a');
+  it('only one player can hold a piece', () => {
+    let s = play();
+    s = reduce(s, { type: 'grab', i: 0, now: 1000 }, 'a');
+    expect(s.holds[0]).toEqual({ by: 'a', until: 1000 + HOLD_MS });
+    expect(() => reduce(s, { type: 'grab', i: 0, now: 2000 }, 'b')).toThrow();
+    expect(() => reduce(s, { type: 'drop', i: 0, x: 0.5, y: 0.5, now: 2000 }, 'b')).toThrow();
+    expect(reduce(s, { type: 'grab', i: 1, now: 2000 }, 'b').holds[1].by).toBe('b'); // other pieces are free
+  });
+  it('the holder can renew, drop (which frees it) or release', () => {
+    let s = reduce(play(), { type: 'grab', i: 0, now: 1000 }, 'a');
+    s = reduce(s, { type: 'grab', i: 0, now: 5000 }, 'a');
+    expect(s.holds[0].until).toBe(5000 + HOLD_MS);
+    const dropped = reduce(s, { type: 'drop', i: 0, x: 0.5, y: 0.5, now: 6000 }, 'a');
+    expect(dropped.holds[0]).toBeUndefined();
+    expect(reduce(dropped, { type: 'grab', i: 0, now: 6001 }, 'b').holds[0].by).toBe('b');
+    expect(reduce(s, { type: 'release', i: 0 }, 'a').holds[0]).toBeUndefined();
+    expect(() => reduce(s, { type: 'release', i: 0 }, 'b')).toThrow();
+  });
+  it('a lock that ran out (holder gone) can be taken', () => {
+    const s = reduce(play(), { type: 'grab', i: 0, now: 1000 }, 'a');
+    expect(reduce(s, { type: 'grab', i: 0, now: 1000 + HOLD_MS + 1 }, 'b').holds[0].by).toBe('b');
+  });
+  it('snapping into place clears the hold', () => {
+    let s = reduce(play(), { type: 'grab', i: 0, now: 1000 }, 'a');
+    const t = targetOf(0, s.cols, s.rows);
+    s = reduce(s, { type: 'drop', i: 0, x: t.x, y: t.y, now: 2000 }, 'a');
+    expect(s.pieces[0].p).toBe(true);
+    expect(s.holds[0]).toBeUndefined();
   });
 });

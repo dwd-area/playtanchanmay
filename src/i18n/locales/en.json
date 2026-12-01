@@ -288,7 +288,7 @@
     "jigsaw": {
       "name": "Jigsaw",
       "desc": "Build the picture together.",
-      "hint": "Drag pieces onto the dashed frame. They snap into place when close. Everyone can move pieces.",
+      "hint": "Drag pieces onto the dashed frame. They snap into place when close. Everyone can move pieces, but a piece someone else is holding is locked until they let go.",
       "easy": "Easy · {n} pieces",
       "medium": "Medium · {n} pieces",
       "hard": "Hard · {n} pieces",
@@ -302,7 +302,7 @@
         "Everyone builds the same picture together on a shared board.",
         "Pick a difficulty (more pieces = harder) and press Start.",
         "Drag pieces onto the dashed frame. A piece snaps into place when it's close to the right spot.",
-        "Anyone can move any piece. The timer stops when the picture is complete."
+        "Anyone can move any piece. Anyone can move any piece, but a piece someone else is holding is locked (shown with their name) until they let go. The timer stops when the picture is complete."
       ]
     },
     "undercover": {

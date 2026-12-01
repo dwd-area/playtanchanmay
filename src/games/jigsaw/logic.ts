@@ -3,6 +3,8 @@ export const ASPECT = 1.6; // board width / height
 export const FRAME = { x: 0.2, y: 0.18, w: 0.6, h: (0.6 * ASPECT) / 1.5 }; // where the finished picture goes (picture aspect 3:2)
 export const SIZES = { easy: [4, 3], medium: [6, 4], hard: [8, 5] } as const;
 export type SizeId = keyof typeof SIZES;
+/** A grabbed piece is reserved for its holder this long; the holder renews while dragging, so a holder who vanished frees it. */
+export const HOLD_MS = 8000;
 
 export interface JPiece {
   x: number;
@@ -18,6 +20,8 @@ export interface JigsawState {
   rows: number;
   seed: number;
   pieces: JPiece[];
+  /** Pieces currently held by a player (grab lock): only the holder can drop them until the lock expires. */
+  holds: Record<number, { by: string; until: number }>;
   /** Pieces each player snapped into place. */
   by: Record<string, number>;
   startedAt: number;
@@ -26,6 +30,8 @@ export interface JigsawState {
 
 export type JigsawAction =
   | { type: 'start'; size: SizeId; seed: number; now: number }
+  | { type: 'grab'; i: number; now: number }
+  | { type: 'release'; i: number }
   | { type: 'drop'; i: number; x: number; y: number; now: number }
   | { type: 'reset' };
 
@@ -36,6 +42,7 @@ export const init = (players: string[]): JigsawState => ({
   rows: 0,
   seed: 0,
   pieces: [],
+  holds: {},
   by: {},
   startedAt: 0,
   doneAt: 0,
@@ -82,13 +89,28 @@ export function reduce(s: JigsawState, a: JigsawAction, pid: string): JigsawStat
     if (!size) throw new Error('bad size');
     const [cols, rows] = size;
     const seed = a.seed >>> 0;
-    return { ...s, phase: 'play', cols, rows, seed, pieces: scatter(cols, rows, seed), by: {}, startedAt: a.now, doneAt: 0 };
+    return { ...s, phase: 'play', cols, rows, seed, pieces: scatter(cols, rows, seed), by: {}, holds: {}, startedAt: a.now, doneAt: 0 };
   }
 
-  // drop
   if (s.phase !== 'play') throw new Error('not playing');
   const piece = s.pieces[a.i];
   if (!piece || piece.p) throw new Error('cannot move');
+  const hold = s.holds[a.i];
+
+  if (a.type === 'release') {
+    if (hold?.by !== pid) throw new Error('not yours');
+    const { [a.i]: _gone, ...rest } = s.holds;
+    return { ...s, holds: rest };
+  }
+  // Someone else holds it (and the lock has not run out): hands off.
+  const heldByOther = (now: number) => !!hold && hold.by !== pid && hold.until > now;
+  if (a.type === 'grab') {
+    if (heldByOther(a.now)) throw new Error('held');
+    return { ...s, holds: { ...s.holds, [a.i]: { by: pid, until: a.now + HOLD_MS } } };
+  }
+
+  // drop
+  if (heldByOther(a.now)) throw new Error('held');
   if (!Number.isFinite(a.x) || !Number.isFinite(a.y)) throw new Error('bad position');
   const { w, h } = pieceSize(s.cols, s.rows);
   const x = clamp(a.x, 0, 1 - w);
@@ -97,8 +119,9 @@ export function reduce(s: JigsawState, a: JigsawAction, pid: string): JigsawStat
   const near = Math.hypot(x - t.x, (y - t.y) / ASPECT) < 0.4 * w;
 
   const pieces = s.pieces.map((p, i) => (i === a.i ? (near ? { x: t.x, y: t.y, p: true } : { x, y, p: false }) : p));
-  if (!near) return { ...s, pieces };
+  const { [a.i]: _released, ...holds } = s.holds;
+  if (!near) return { ...s, pieces, holds };
   const by = { ...s.by, [pid]: (s.by[pid] ?? 0) + 1 };
   const done = pieces.every((p) => p.p);
-  return { ...s, pieces, by, phase: done ? 'done' : 'play', doneAt: done ? a.now : 0 };
+  return { ...s, pieces, holds, by, phase: done ? 'done' : 'play', doneAt: done ? a.now : 0 };
 }
