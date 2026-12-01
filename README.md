@@ -228,6 +228,14 @@ src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
 src/pages/              Landing, Lobby, Room (hangout), GamePage, Library, AiCorner, Demo (no backend)
 ```
 
+## 4.0000b Card games
+
+Own button in the room ("Card games") listing Tiến lên and Sâm lốc; each game has its own page, waiting lobby, settings and rules pop-up.
+Shared engine in `src/games/cards/`: `cards.ts` (card ids, seeded shuffle), `rules.ts` (what a play is, what beats what, per variant), `shed.ts` (table: deal,
+turns, tricks, passing, chops, báo sâm, scoring), `ShedView.tsx` (screen). Add another card game by adding a variant or a new engine and one line in `registry.ts`.
+Settings: games per match, turn timer, hints per game (rule-based suggestion, no AI quota), instant wins (Tiến lên), "Check that plays are legal" (turn it off to allow anything,
+for a future AI referee). Hands are part of the shared state; each screen only shows its own player's cards. Rules are listed in each game's "How to play" pop-up.
+
 ## 4.0000a Game lobby
 
 Every game opens a waiting room first (`src/games/lobby.ts`, `GameLobby.tsx`). The person who picks the game joins automatically, others tap Join,

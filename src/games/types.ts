@@ -30,6 +30,8 @@ export interface GameModule<S = any, A = any> {
   minPlayers: number;
   maxPlayers: number;
   estMinutes: number;
+  /** How many seats the /demo hot-seat preview uses (default: minPlayers). */
+  demoSeats?: number;
   /** Optional server-side AI persona id (see supabase/functions/_shared/personas.ts). Never a prompt. */
   aiPersona?: string;
   defaultTheme: ThemeName | 'inherit';

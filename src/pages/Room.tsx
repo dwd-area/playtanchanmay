@@ -35,7 +35,18 @@ export default function Room() {
 
         <section className="flex flex-wrap items-center gap-3 rounded-theme bg-surface p-3">
           <GamePicker
-            games={GAMES}
+            games={GAMES.filter((g) => g.category !== 'card')}
+            runningId={session?.id}
+            available={peers.length}
+            onSelect={(g, options) => {
+              if (session?.id !== g.id) pick(g.id, options);
+              nav(gamePath(g.id));
+            }}
+          />
+          <GamePicker
+            icon="🃏"
+            label={t('room.cardGames')}
+            games={GAMES.filter((g) => g.category === 'card')}
             runningId={session?.id}
             available={peers.length}
             onSelect={(g, options) => {

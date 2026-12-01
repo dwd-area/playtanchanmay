@@ -10,7 +10,7 @@ export default function DemoGame() {
   const { gameId } = useParams();
   const { t, tDyn } = useT();
   const game = gameId ? getGame(gameId) : null;
-  const seats = ['p1', 'p2', 'p3', 'p4', 'p5'].slice(0, Math.max(2, game?.minPlayers ?? 2));
+  const seats = ['p1', 'p2', 'p3', 'p4', 'p5'].slice(0, Math.max(2, game?.demoSeats ?? game?.minPlayers ?? 2));
   const [state, setState] = useState<any>(() => game?.init(seats));
   const [seat, setSeat] = useState(seats[0]);
   const names = Object.fromEntries(seats.map((id, i) => [id, `Player ${i + 1}`])) as Record<string, string>;

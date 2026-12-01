@@ -96,7 +96,7 @@ const gamesDir = join(SRC_DIR, 'games');
 for (const dir of readdirSync(gamesDir)) {
   const idx = join(gamesDir, dir, 'index.ts');
   try {
-    const id = readFileSync(idx, 'utf8').match(/\bid:\s*['"](\w+)['"]/)?.[1];
+    const id = readFileSync(idx, 'utf8').match(/^  id:\s*['"](\w+)['"]/m)?.[1];
     if (!id) continue;
     for (const lang of langs)
       for (const field of ['name', 'desc'])

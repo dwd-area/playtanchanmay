@@ -12,10 +12,13 @@ interface Props {
   /** Number of people who can sit down right now. */
   available: number;
   onSelect: (game: GameModule, options?: GameOptions) => void;
+  /** Button text and icon (default: Games). */
+  label?: string;
+  icon?: string;
 }
 
 /** One button that opens a pop-up with every game. Scales to many games (grid, scrolls inside the pop-up). */
-export function GamePicker({ games, runningId, available, onSelect }: Props) {
+export function GamePicker({ games, runningId, available, onSelect, label, icon = '🎮' }: Props) {
   const { t, tDyn } = useT();
   const [open, setOpen] = useState(false);
   const [setup, setSetup] = useState<GameModule | null>(null);
@@ -24,10 +27,10 @@ export function GamePicker({ games, runningId, available, onSelect }: Props) {
   return (
     <>
       <button className="rounded-theme bg-primary px-4 py-2 font-display text-white shadow-theme" onClick={() => setOpen(true)}>
-        🎮 {t('room.games')}
+        {icon} {label ?? t('room.games')}
       </button>
       {open && (
-        <Modal title={setup ? tDyn(`games.${setup.id}.name`) : t('room.chooseGame')} onClose={() => { setOpen(false); setSetup(null); }}>
+        <Modal title={setup ? tDyn(`games.${setup.id}.name`) : (label ?? t('room.chooseGame'))} onClose={() => { setOpen(false); setSetup(null); }}>
           {setup ? (
             <div className="space-y-4">
               <GameOptionsForm game={setup} value={opts} onChange={setOpts} />

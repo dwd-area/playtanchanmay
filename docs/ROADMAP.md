@@ -165,3 +165,6 @@ Next: backend verification with docs/TEST_CHECKLIST.md, then AI features, then d
 
 ## Undercover + speech to text (done)
 Undercover game (hints by speech, vote, Mr. White), 🎤 in chat. Next: backend verification, AI word pairs, AI features, deployment.
+
+## Card games (done)
+Tiến lên + Sâm lốc on a shared card engine, hints, settings, separate Card games button. Next: 3 lá, Phỏm, Mậu binh, AI referee (illegal-move judging), AI hints with Gemini.
