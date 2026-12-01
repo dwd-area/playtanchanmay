@@ -15,6 +15,32 @@ Private multiplayer hangout and games platform for 6–10 friends.
 
 ---
 
+## 1a. Try the UI with no backend (demo)
+
+No Docker, no Supabase, no keys needed. Only Node.js 20+.
+
+```bash
+git clone https://github.com/dwd-area/playtanchanmay.git
+cd playtanchanmay
+git checkout feature/hangout-i18n
+npm install
+npm run dev                  # http://localhost:5173
+```
+
+Run these inside the project folder (the one with `package.json`). Then open **http://localhost:5173/demo**.
+
+| Page | What you can try |
+| --- | --- |
+| `/demo` | Hangout scene, zones, avatar/colour picker, fake chat with DMs and a fake Butler (canned replies, every 4th ask shows the limit message), vibes (sounds) and clock, room settings pop-up, game picker pop-up |
+| `/demo/games/:gameId` | Hot-seat games on one screen where you play both seats: `tictactoe`, `connect4`, `draw`, `jigsaw`. Draw & Guess has a button to switch which player you are |
+| `/demo/gallery` | Fake photo gallery: photo of the day (most reacted), albums, tags, reactions, comments, multi-select download. Your own uploads are really resized and shown, but nothing is saved |
+
+What the demo does **not** do: real multiplayer, saving anything (a refresh resets it), real Butler/AI answers, room keys and invites, real downloads (the zip is only simulated), game settings (it uses defaults).
+
+You can also switch language (EN/VI) and theme in the top bar. The `Full scene` / `Game strip` button changes the hangout layout.
+
+---
+
 ## 2. Run locally (no cloud)
 
 ```bash
