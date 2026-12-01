@@ -252,7 +252,10 @@
       "size": "Pen size",
       "scores": "Scores",
       "final": "Final scores",
-      "timeLeft": "{s}s"
+      "timeLeft": "{s}s",
+      "or": "or choose your own word",
+      "customPlaceholder": "Type your own word…",
+      "beginCustom": "Draw it"
     },
     "jigsaw": {
       "name": "Jigsaw",

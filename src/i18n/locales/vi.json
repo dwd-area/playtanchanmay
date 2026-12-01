@@ -252,7 +252,10 @@
       "size": "Cỡ bút",
       "scores": "Điểm",
       "final": "Điểm cuối",
-      "timeLeft": "{s} giây"
+      "timeLeft": "{s} giây",
+      "or": "hoặc tự chọn từ",
+      "customPlaceholder": "Gõ từ của bạn…",
+      "beginCustom": "Bắt đầu vẽ"
     },
     "jigsaw": {
       "name": "Xếp hình",

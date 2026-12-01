@@ -92,3 +92,15 @@ describe('draw: rules', () => {
     expect(r.scores).toEqual({ a: 0, b: 0, c: 0 });
   });
 });
+
+describe('custom word', () => {
+  it('lets the drawer use their own word, trimmed and capped', () => {
+    const s = reduce(init(['a', 'b']), { type: 'begin', word: '  Con mèo thần tài  ', now: 0 }, 'a');
+    expect(s.phase).toBe('draw');
+    expect(s.word).toBe('Con mèo thần tài');
+    expect(reduce(s, { type: 'guess', text: 'con meo than tai', now: 1000 }, 'b').guessed).toEqual(['b']);
+  });
+  it('rejects an empty word', () => {
+    expect(() => reduce(init(['a', 'b']), { type: 'begin', word: '   ', now: 0 }, 'a')).toThrow();
+  });
+});

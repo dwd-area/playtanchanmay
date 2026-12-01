@@ -17,6 +17,7 @@ function useNow(active: boolean) {
 export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProps<DrawState, DrawAction>) {
   const { t, tList } = useT();
   const [guess, setGuess] = useState('');
+  const [custom, setCustom] = useState('');
   const drawerId = state.players[state.drawer];
   const isDrawer = drawerId === me;
   const isPlayer = state.players.includes(me);
@@ -36,6 +37,14 @@ export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProp
   function begin() {
     const words = tList('games.draw.words');
     dispatch({ type: 'begin', word: words[Math.floor(Math.random() * words.length)] ?? 'cat', now: Date.now() });
+  }
+
+  function beginCustom(e: React.FormEvent) {
+    e.preventDefault();
+    const word = custom.trim();
+    if (!word) return;
+    setCustom('');
+    dispatch({ type: 'begin', word, now: Date.now() });
   }
 
   function submit(e: React.FormEvent) {
@@ -97,9 +106,25 @@ export function DrawView({ state, me, dispatch, chan, names = {} }: GameViewProp
         {state.phase === 'wait' ? (
           <div className="flex aspect-[8/5] w-full flex-col items-center justify-center gap-3 rounded-theme border-theme border-primary-soft bg-surface-2 p-4 text-center">
             {isDrawer ? (
-              <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={begin}>
-                {t('games.draw.begin')}
-              </button>
+              <>
+                <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={begin}>
+                  {t('games.draw.begin')}
+                </button>
+                <span className="text-xs text-muted">{t('games.draw.or')}</span>
+                <form onSubmit={beginCustom} className="flex w-full max-w-xs gap-2">
+                  <input
+                    className="min-w-0 flex-1 rounded-theme bg-surface p-2"
+                    value={custom}
+                    maxLength={30}
+                    autoComplete="off"
+                    placeholder={t('games.draw.customPlaceholder')}
+                    onChange={(e) => setCustom(e.target.value)}
+                  />
+                  <button className="rounded-theme border-theme border-primary px-3 disabled:opacity-50" disabled={!custom.trim()}>
+                    {t('games.draw.beginCustom')}
+                  </button>
+                </form>
+              </>
             ) : (
               <>
                 <p className="text-muted">{t('games.draw.waitDrawer', { name: nameOf(drawerId) })}</p>
