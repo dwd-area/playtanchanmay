@@ -21,6 +21,14 @@ function mergeById(a: ChatMessage[], b: ChatMessage[]): ChatMessage[] {
   return [...byId.values()].sort((x, y) => x.id - y.id);
 }
 
+/** HH:mm today, otherwise "dd/MM HH:mm", in the viewer's local time. */
+function clock(iso: string): string {
+  const d = new Date(iso);
+  const hm = d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
+  if (d.toDateString() === new Date().toDateString()) return hm;
+  return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')} ${hm}`;
+}
+
 function ChatThread({
   roomId,
   userId,
@@ -209,7 +217,10 @@ function ChatThread({
               {m.kind === 'butler' ? `🎩 ${t('chat.butler')}` : (m.sender?.display_name ?? '?')}
               {m.kind === 'ask' ? ' 🎩' : ''}
             </b>
-            : {m.body}
+            : {m.body}{' '}
+            <time className="text-xs text-muted" dateTime={m.created_at} title={new Date(m.created_at).toLocaleString()}>
+              {clock(m.created_at)}
+            </time>
           </div>
         ))}
         {thinking && <p className="italic text-muted">🎩 {t('chat.butlerThinking')}</p>}

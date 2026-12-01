@@ -59,9 +59,9 @@ export default function Room() {
 
       <aside className="space-y-3 rounded-theme bg-surface p-3">
         <h2 className="font-display text-sm text-primary">{t('room.online', { count: peers.length })}</h2>
-        <ul>
+        <ul className="grid grid-cols-[repeat(auto-fill,minmax(7rem,1fr))] gap-x-2 gap-y-0.5 text-sm">
           {peers.map((p) => (
-            <li key={p.userId}>
+            <li key={p.userId} className="truncate" title={p.name}>
               ● {p.name}
               {p.userId === me.id ? ` ${t('room.you')}` : ''}
             </li>
