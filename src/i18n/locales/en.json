@@ -340,8 +340,7 @@
     "tooBig": "{name} is too large (max 15 MB).",
     "limit": "This room has reached the limit of {n} photos.",
     "dailyTitle": "Photo of the day",
-    "dailyChosen": "Picked by the group",
-    "dailyAuto": "Picked for today — tap a photo to choose another",
+    "dailyAuto": "Most reacted photo",
     "albums": "Albums",
     "all": "All",
     "newAlbum": "New album",
@@ -358,8 +357,6 @@
     "preparing": "Preparing {done}/{total}…",
     "download": "Download",
     "feedTag": "{name} tagged {target}",
-    "isDaily": "Photo of the day",
-    "makeDaily": "Make photo of the day",
     "noAlbums": "No albums yet.",
     "tagFriends": "Tag friends",
     "you": "you"

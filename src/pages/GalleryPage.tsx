@@ -5,12 +5,12 @@ import { listMembers } from '@/features/rooms/api';
 import { useToast } from '@/components/common/Toast';
 import { GalleryView, type GalleryFilter, type GalleryItem } from '@/features/gallery/GalleryView';
 import {
-  addComment, createAlbum, deleteAlbum, deleteComment, deleteImage, getDaily, listAlbumLinks, listAlbums, listAllImages, listComments, listFeed,
-  listReactions, listTags, MAX_PER_ROOM, MAX_RAW_BYTES, setAlbumLink, setDaily, setReaction, setTag, signedUrls, thumbPath, uploadPhoto,
+  addComment, createAlbum, deleteAlbum, deleteComment, deleteImage, listAlbumLinks, listAlbums, listAllImages, listComments, listFeed,
+  listReactions, listTags, MAX_PER_ROOM, MAX_RAW_BYTES, setAlbumLink, setReaction, setTag, signedUrls, thumbPath, uploadPhoto,
   type AlbumRow, type FeedItem, type ImageRow, type ReactionSummary, type TagRow,
 } from '@/features/gallery/api';
 import { downloadPhotos } from '@/features/gallery/download';
-import { chunk, localDay, photoFileName, pickDaily } from '@/features/gallery/logic';
+import { chunk, localDay, photoFileName, topReacted } from '@/features/gallery/logic';
 import { useT } from '@/i18n';
 
 const PAGE = 24;
@@ -26,7 +26,6 @@ export default function GalleryPage() {
   const [albums, setAlbums] = useState<AlbumRow[]>([]);
   const [links, setLinks] = useState<{ album_id: string; image_id: string }[]>([]);
   const [tags, setTags] = useState<TagRow[]>([]);
-  const [chosenDaily, setChosenDaily] = useState<string | null>(null);
   const [thumbs, setThumbs] = useState<Record<string, string>>({});
   const [reactions, setReactions] = useState<Record<string, ReactionSummary>>({});
   const [feed, setFeed] = useState<FeedItem[]>([]);
@@ -47,11 +46,10 @@ export default function GalleryPage() {
     setLoading(true);
     try {
       const rows = await listAllImages(room.id);
-      const [al, lk, tg, dl, fd, rx] = await Promise.all([
+      const [al, lk, tg, fd, rx] = await Promise.all([
         listAlbums(room.id),
         listAlbumLinks(room.id),
         listTags(room.id),
-        getDaily(room.id, day),
         listFeed(room.id),
         Promise.all(chunk(rows.map((r) => r.id), 80).map((ids) => listReactions(ids, me.id))),
       ]);
@@ -59,7 +57,6 @@ export default function GalleryPage() {
       setAlbums(al);
       setLinks(lk);
       setTags(tg);
-      setChosenDaily(dl);
       setFeed(fd);
       setReactions(Object.assign({}, ...rx));
     } catch (e) {
@@ -98,9 +95,10 @@ export default function GalleryPage() {
   }, [all, links, tags, filter]);
 
   const dailyRow = useMemo(() => {
-    const id = all.some((r) => r.id === chosenDaily) ? chosenDaily : pickDaily(all.map((r) => r.id), `${room.id}:${day}`);
+    const total = (id: string) => Object.values(reactions[id] ?? {}).reduce((n, e) => n + e.count, 0);
+    const id = topReacted(all.map((r) => ({ id: r.id, total: total(r.id) })), `${room.id}:${day}`);
     return all.find((r) => r.id === id) ?? null;
-  }, [all, chosenDaily, room.id, day]);
+  }, [all, reactions, room.id, day]);
 
   const visible = filtered.slice(0, shown);
 
@@ -189,7 +187,7 @@ export default function GalleryPage() {
         loading={loading}
         atLimit={all.length >= MAX_PER_ROOM}
         uploading={uploading}
-        daily={dailyRow ? { item: toItem(dailyRow), chosen: dailyRow.id === chosenDaily } : null}
+        daily={dailyRow ? { item: toItem(dailyRow) } : null}
         downloading={downloading}
         onMore={() => setShown((s) => s + PAGE)}
         onUpload={onUpload}
@@ -215,14 +213,6 @@ export default function GalleryPage() {
           });
           setReaction(id, me.id, emoji, !mine).catch(() => void reload());
         }}
-        onSetDaily={(id) =>
-          setDaily(room.id, day, id, me.id)
-            .then(() => {
-              setChosenDaily(id);
-              ping();
-            })
-            .catch(fail)
-        }
         onCreateAlbum={(name) =>
           createAlbum(room.id, me.id, name)
             .then((a) => {

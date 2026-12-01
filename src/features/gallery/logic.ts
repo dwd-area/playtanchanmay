@@ -46,3 +46,11 @@ export function photoFileName(index: number, caption: string | null, total: numb
   const width = Math.max(3, String(total).length);
   return `${String(index + 1).padStart(width, '0')}-${safeFileName(caption ?? '')}.jpg`;
 }
+
+/** Photo with the most reactions in total; ties go to the newest (items must be newest first). No reactions: stable daily pick. */
+export function topReacted(items: { id: string; total: number }[], seed: string): string | null {
+  if (!items.length) return null;
+  let best = items[0];
+  for (const i of items) if (i.total > best.total) best = i;
+  return best.total > 0 ? best.id : pickDaily(items.map((i) => i.id), seed);
+}

@@ -43,13 +43,12 @@ export interface GalleryViewProps {
   atLimit: boolean;
   /** Number of files currently being uploaded. */
   uploading: number;
-  daily: { item: GalleryItem; chosen: boolean } | null;
+  daily: { item: GalleryItem } | null;
   downloading: { done: number; total: number } | null;
   onMore: () => void;
   onUpload: (files: File[], caption: string) => void;
   onDelete: (id: string) => void;
   onReact: (id: string, emoji: string) => void;
-  onSetDaily: (id: string) => void;
   onCreateAlbum: (name: string) => void;
   onDeleteAlbum: (id: string) => void;
   onToggleAlbum: (imageId: string, albumId: string) => void;
@@ -139,7 +138,7 @@ export function GalleryView(p: GalleryViewProps) {
             <span className="min-w-0">
               <b className="block font-display text-sm text-primary">🌟 {t('gallery.dailyTitle')}</b>
               <span className="block truncate">{p.daily.item.caption ?? t('gallery.photoBy', { name: nameOf(p.daily.item.userId) })}</span>
-              <span className="text-xs text-muted">{p.daily.chosen ? t('gallery.dailyChosen') : t('gallery.dailyAuto')}</span>
+              <span className="text-xs text-muted">{t('gallery.dailyAuto')}</span>
             </span>
           </button>
         )}
@@ -275,7 +274,7 @@ export function GalleryView(p: GalleryViewProps) {
 }
 
 function Viewer({
-  item, meId, isOwner, members, albums, daily, downloading, onClose, onDelete, onReact, onSetDaily, onToggleAlbum, onToggleTag, onDownload, signFull, comments, nameOf,
+  item, meId, isOwner, members, albums, daily, downloading, onClose, onDelete, onReact, onToggleAlbum, onToggleTag, onDownload, signFull, comments, nameOf,
 }: GalleryViewProps & { item: GalleryItem; onClose: () => void; nameOf: (id: string) => string }) {
   const { t } = useT();
   const [url, setUrl] = useState(item.thumbUrl); // show the small one right away, swap when the big one is ready
@@ -306,7 +305,6 @@ function Viewer({
     }
   }
 
-  const isDaily = daily?.item.id === item.id;
 
   return (
     <Modal title={item.caption ?? t('gallery.photoBy', { name: nameOf(item.userId) })} onClose={onClose}>
@@ -327,7 +325,6 @@ function Viewer({
       </div>
 
       <div className="mt-2 flex flex-wrap gap-2 text-sm">
-        <button className={chip(isDaily)} disabled={isDaily} onClick={() => onSetDaily(item.id)}>🌟 {isDaily ? t('gallery.isDaily') : t('gallery.makeDaily')}</button>
         <button className={chip(false)} disabled={!!downloading} onClick={() => onDownload([item.id])}>⬇ {t('gallery.download')}</button>
       </div>
 

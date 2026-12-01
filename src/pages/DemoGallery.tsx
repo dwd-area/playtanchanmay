@@ -4,7 +4,7 @@ import { SettingsBar } from '@/components/common/SettingsBar';
 import { GalleryView, type GalleryFilter, type GalleryItem } from '@/features/gallery/GalleryView';
 import { makeArt } from '@/games/jigsaw/art';
 import type { CommentRow, FeedItem } from '@/features/gallery/api';
-import { pickDaily } from '@/features/gallery/logic';
+import { topReacted } from '@/features/gallery/logic';
 import { useT } from '@/i18n';
 
 // UI-only gallery: fake photos, albums, tags and comments kept in memory. Uploading really shrinks and shows your own picture.
@@ -27,7 +27,6 @@ export default function DemoGallery() {
   );
   const [albums, setAlbums] = useState([{ id: 'al1', name: 'Trip' }]);
   const [filter, setFilter] = useState<GalleryFilter>({ kind: 'all' });
-  const [dailyId, setDailyId] = useState<string | null>(null);
   const [feed, setFeed] = useState<FeedItem[]>([{ kind: 'photo', userId: 'a', text: '', at: new Date().toISOString() }]);
   const [uploading, setUploading] = useState(0);
   const [downloading, setDownloading] = useState<{ done: number; total: number } | null>(null);
@@ -38,7 +37,8 @@ export default function DemoGallery() {
   const shown = items.filter((i) =>
     filter.kind === 'album' ? i.albumIds.includes(filter.id) : filter.kind === 'person' ? i.tags.includes(filter.id) : true
   );
-  const dailyItem = items.find((i) => i.id === (dailyId ?? pickDaily(items.map((x) => x.id), 'demo'))) ?? null;
+  const topId = topReacted(items.map((i) => ({ id: i.id, total: Object.values(i.reactions).reduce((n, e) => n + e.count, 0) })), 'demo');
+  const dailyItem = items.find((i) => i.id === topId) ?? null;
   const patch = (id: string, f: (x: GalleryItem) => GalleryItem) => setItems((l) => l.map((x) => (x.id === id ? f(x) : x)));
 
   return (
@@ -63,7 +63,7 @@ export default function DemoGallery() {
         loading={false}
         atLimit={false}
         uploading={uploading}
-        daily={dailyItem ? { item: dailyItem, chosen: dailyId === dailyItem.id } : null}
+        daily={dailyItem ? { item: dailyItem } : null}
         downloading={downloading}
         onMore={() => {}}
         onUpload={async (files, caption) => {
@@ -84,7 +84,6 @@ export default function DemoGallery() {
             return { ...x, reactions: { ...x.reactions, [emoji]: { count: Math.max(0, e.count + (e.mine ? -1 : 1)), mine: !e.mine } } };
           })
         }
-        onSetDaily={setDailyId}
         onCreateAlbum={(name) => setAlbums((l) => [...l, { id: `al${next.current++}`, name }])}
         onDeleteAlbum={(id) => {
           setAlbums((l) => l.filter((a) => a.id !== id));

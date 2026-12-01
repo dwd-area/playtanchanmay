@@ -340,8 +340,7 @@
     "tooBig": "{name} quá lớn (tối đa 15 MB).",
     "limit": "Phòng đã đạt giới hạn {n} ảnh.",
     "dailyTitle": "Ảnh của ngày",
-    "dailyChosen": "Do cả nhóm chọn",
-    "dailyAuto": "Ảnh được chọn cho hôm nay — mở ảnh khác để đổi",
+    "dailyAuto": "Ảnh được thả cảm xúc nhiều nhất",
     "albums": "Album",
     "all": "Tất cả",
     "newAlbum": "Album mới",
@@ -358,8 +357,6 @@
     "preparing": "Đang chuẩn bị {done}/{total}…",
     "download": "Tải về",
     "feedTag": "{name} đã gắn thẻ {target}",
-    "isDaily": "Ảnh của ngày",
-    "makeDaily": "Chọn làm ảnh của ngày",
     "noAlbums": "Chưa có album.",
     "tagFriends": "Gắn thẻ bạn bè",
     "you": "bạn"
