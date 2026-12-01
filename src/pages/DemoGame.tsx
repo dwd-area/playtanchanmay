@@ -9,15 +9,15 @@ export default function DemoGame() {
   const { gameId } = useParams();
   const { t, tDyn } = useT();
   const game = gameId ? getGame(gameId) : null;
-  const seats = ['p1', 'p2'];
+  const seats = ['p1', 'p2', 'p3', 'p4', 'p5'].slice(0, Math.max(2, game?.minPlayers ?? 2));
   const [state, setState] = useState<any>(() => game?.init(seats));
   const [seat, setSeat] = useState(seats[0]);
-  const names = { p1: 'Player 1', p2: 'Player 2' };
+  const names = Object.fromEntries(seats.map((id, i) => [id, `Player ${i + 1}`])) as Record<string, string>;
 
   if (!game) return <p className="p-6 text-muted">{t('room.unknownGame')}</p>;
   const View = game.View;
   // Turn-based games follow the turn; others (like Draw & Guess) let you switch who you are.
-  const hasTurn = state?.turn !== undefined;
+  const hasTurn = game?.category === 'board';
   const viewer = hasTurn ? state.players[state.turn] : seat;
 
   return (
@@ -36,7 +36,7 @@ export default function DemoGame() {
               className={`rounded-theme border-theme px-2 py-1 ${seat === id ? 'border-primary bg-primary-soft' : 'border-primary-soft'}`}
               onClick={() => setSeat(id)}
             >
-              {names[id as 'p1' | 'p2']}
+              {names[id]}
             </button>
           ))}
       </p>

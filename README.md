@@ -32,7 +32,7 @@ Run these inside the project folder (the one with `package.json`). Then open **h
 | Page | What you can try |
 | --- | --- |
 | `/demo` | Hangout scene, zones, avatar/colour picker, fake chat with DMs and a fake Butler (canned replies, every 4th ask shows the limit message), vibes (sounds) and clock, room settings pop-up, game picker pop-up |
-| `/demo/games/:gameId` | Hot-seat games on one screen where you play both seats: `tictactoe`, `connect4`, `draw`, `jigsaw`. Draw & Guess has a button to switch which player you are |
+| `/demo/games/:gameId` | Hot-seat games on one screen where you play both seats: `tictactoe`, `connect4`, `draw`, `jigsaw`, `undercover` (4 seats). Switch which player you are with the buttons on top |
 | `/demo/gallery` | Fake photo gallery: photo of the day (most reacted), albums, tags, reactions, comments, multi-select download. Your own uploads are really resized and shown, but nothing is saved |
 
 What the demo does **not** do: real multiplayer, saving anything (a refresh resets it), real Butler/AI answers, room keys and invites, real downloads (the zip is only simulated), game settings (it uses defaults).
@@ -227,6 +227,19 @@ src/games/              GameModule interface, registry, useGame, per-game folder
 src/themes/             CSS-variable tokens, ThemeProvider (modern / retro)
 src/pages/              Landing, Lobby, Room (hangout), GamePage, Library, AiCorner, Demo (no backend)
 ```
+
+## 4.000 Speech to text
+
+A 🎤 button next to Send in the chat box (and in Undercover hint turns) uses the browser's free Web Speech API. No server, no key, no quota.
+Vietnamese is the default; the small VI/EN button switches the recognition language (remembered per browser). Chrome and Edge send the audio to
+Google for recognition, so a one-time notice is shown. Not available in Firefox: the button is hidden there. Needs HTTPS or localhost.
+
+## 4.0000 Undercover
+
+4-10 players. Civilians share one word, the undercover has a similar one, optional Mr. White has none. Each player gets a timed turn to say a hint
+(speech or typing, editable, shown live to everyone, saved when they press Done or time runs out), then discussion, secret vote, elimination.
+Settings: word language (VI default), undercover count, Mr. White, hint time, discussion time. Rules and scoring are in `src/games/undercover/logic.ts`;
+word pairs in `words.ts` (40 per language).
 
 ## 4.00 Direct messages
 

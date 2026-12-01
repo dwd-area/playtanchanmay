@@ -17,3 +17,6 @@ Use window A normal and window B incognito (separate anonymous users).
 11. **Download**: select 2 photos -> zip; one photo -> plain .jpg; "Download all"; names like `001-Sunset.jpg`.
 12. **Delete**: delete own photo; owner deletes anyone's; deleting a room removes its photos.
 13. **Language/theme**: switch EN/VI everywhere above.
+
+14. **Speech to text** (Chrome/Edge, mic allowed): 🎤 in room chat fills the input in Vietnamese; VI/EN switch works; text editable before Send; hidden in Firefox.
+15. **Undercover** (4+ windows or 3 incognito + 1): settings pop-up, deal, each sees only their own word, ready, hint turns with timer (speech fills the draft, others see it live, Done and time-up both advance), discussion, vote, tie re-vote, elimination, Mr. White guess, win screen, play again keeps scores; close one window mid-game: that player is dropped after ~5 s.

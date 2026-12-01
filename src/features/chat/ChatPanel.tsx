@@ -3,6 +3,7 @@ import type { Chan } from '@/games/useGame';
 import { useT } from '@/i18n';
 import { useToast } from '@/components/common/Toast';
 import { safeGet, safeSet } from '@/lib/storage';
+import { MicButton } from '@/features/speech/MicButton';
 import { askButler } from '@/features/butler/api';
 import type { Peer } from '@/features/rooms/useRoomChannel';
 import { fetchAfter, fetchBefore, fetchLatest, fetchRecentDmsToMe, sendMessage, type ChatMessage } from './api';
@@ -54,6 +55,7 @@ function ChatThread({
   const [hasMore, setHasMore] = useState(false);
   const [loadingOlder, setLoadingOlder] = useState(false);
   const [text, setText] = useState('');
+  const [interim, setInterim] = useState('');
 
   const scroller = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -238,6 +240,7 @@ function ChatThread({
           {t('butler.bilingual')}
         </label>
       )}
+      {interim && <p className="mt-1 truncate text-xs italic text-muted">🎤 {interim}</p>}
       <form onSubmit={submit} className="mt-2 flex gap-2">
         <input
           className="flex-1 rounded-theme bg-surface-2 p-2"
@@ -246,6 +249,10 @@ function ChatThread({
           ref={inputRef}
           placeholder={askMode && !peerId ? t('chat.askPlaceholder') : t('chat.placeholder')}
           onChange={(e) => setText(e.target.value)}
+        />
+        <MicButton
+          onFinal={(s) => s && setText((v) => `${v ? `${v} ` : ''}${s}`.slice(0, 500))}
+          onInterim={setInterim}
         />
         {!peerId && (
         <button
