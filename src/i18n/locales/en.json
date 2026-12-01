@@ -317,7 +317,10 @@
     "key": "Room key",
     "changeKey": "Change key",
     "keyChanged": "Room key changed",
-    "keyWarning": "Changing the key stops the old key and old invite links from working."
+    "keyWarning": "Changing the key stops the old key and old invite links from working.",
+    "savePhotosFirst": "Save all photos (zip) first",
+    "savingPhotos": "Saving photos {progress}…",
+    "noPhotos": "This room has no photos."
   },
   "gallery": {
     "title": "Gallery",

@@ -17,6 +17,8 @@ export interface RoomSettingsViewProps {
   onKick: (userId: string) => void;
   onLeave: () => void;
   onDelete: () => void;
+  /** Saves every photo of the room as a zip (progress callback). Optional: the demo has none. */
+  onDownloadPhotos?: (progress: (done: number, total: number) => void) => Promise<void>;
 }
 
 /** Pure UI. The real data and calls are wired in RoomSettings.tsx; /demo uses it with fake data. */
@@ -27,6 +29,7 @@ export function RoomSettingsView(p: RoomSettingsViewProps) {
   const [max, setMax] = useState(p.room.max_players);
   const [locked, setLocked] = useState(p.room.locked);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const [saving, setSaving] = useState<string | null>(null);
   const [key, setKey] = useState(p.room.code);
   const keyChanged = normalizeKey(key) !== p.room.code;
   const dirty = name.trim() !== p.room.name || max !== p.room.max_players || locked !== p.room.locked;
@@ -125,6 +128,18 @@ export function RoomSettingsView(p: RoomSettingsViewProps) {
           {isOwner && confirmDelete && (
             <div className="space-y-2">
               <p className="text-sm">{t('roomSettings.deleteWarning')}</p>
+              {p.onDownloadPhotos && (
+                <button
+                  className="rounded-theme border-theme border-primary-soft px-3 py-2 text-sm disabled:opacity-50"
+                  disabled={saving !== null}
+                  onClick={() => {
+                    setSaving('…');
+                    p.onDownloadPhotos!((d, n) => setSaving(`${d}/${n}`)).finally(() => setSaving(null));
+                  }}
+                >
+                  ⬇ {saving ? t('roomSettings.savingPhotos', { progress: saving }) : t('roomSettings.savePhotosFirst')}
+                </button>
+              )}
               <div className="flex gap-2">
                 <button className="rounded-theme bg-accent px-3 py-2 text-white" onClick={p.onDelete}>{t('roomSettings.confirmDelete')}</button>
                 <button className="rounded-theme border-theme border-primary-soft px-3 py-2" onClick={() => setConfirmDelete(false)}>{t('roomSettings.cancel')}</button>

@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
 import { deleteRoom, inviteUrl, kickMember, leaveRoom, listMembers, setRoomKey, updateRoom, type MemberRow, type RoomRow } from './api';
+import { listAllImages, signedUrls } from '@/features/gallery/api';
+import { downloadPhotos } from '@/features/gallery/download';
+import { chunk, localDay, photoFileName } from '@/features/gallery/logic';
 import { RoomSettingsView } from './RoomSettingsView';
 import type { Chan } from '@/games/useGame';
 
@@ -70,6 +73,21 @@ export function RoomSettings({ room, meId, chan, onRoomChange, onClose }: Props)
           .catch(fail)
       }
       onLeave={() => leaveRoom(room.id, meId).then(() => nav('/lobby')).catch(fail)}
+      onDownloadPhotos={async (progress) => {
+        try {
+          const rows = await listAllImages(room.id);
+          if (!rows.length) return toast(t('roomSettings.noPhotos'));
+          const urls = (await Promise.all(chunk(rows.map((r) => r.path), 100).map((p) => signedUrls(p)))).reduce((a, b) => ({ ...a, ...b }), {});
+          await downloadPhotos(
+            rows.map((r, i) => ({ name: photoFileName(i, r.caption, rows.length), url: urls[r.path] })),
+            `${room.code}-${localDay()}`,
+            progress
+          );
+        } catch (e) {
+          console.error(e);
+          fail(e);
+        }
+      }}
       onDelete={() =>
         deleteRoom(room.id)
           .then(() => {

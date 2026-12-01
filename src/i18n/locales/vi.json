@@ -317,7 +317,10 @@
     "key": "Khóa phòng",
     "changeKey": "Đổi khóa",
     "keyChanged": "Đã đổi khóa phòng",
-    "keyWarning": "Đổi khóa sẽ làm khóa cũ và các liên kết mời cũ ngừng hoạt động."
+    "keyWarning": "Đổi khóa sẽ làm khóa cũ và các liên kết mời cũ ngừng hoạt động.",
+    "savePhotosFirst": "Tải tất cả ảnh (zip) trước",
+    "savingPhotos": "Đang tải ảnh {progress}…",
+    "noPhotos": "Phòng chưa có ảnh nào."
   },
   "gallery": {
     "title": "Thư viện ảnh",
