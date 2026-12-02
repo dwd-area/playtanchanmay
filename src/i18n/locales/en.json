@@ -465,6 +465,51 @@
         "Chopping a 2 ends the game at once: the player whose 2 was chopped loses 10 points for every player at the table (40 with 4 players) and the chopper gains the same. Nobody else scores.",
         "Otherwise the game ends as soon as someone plays their last card. Every other player loses one point per card left in their hand, and the winner gains the total. Use the 💡 hint for a suggested play."
       ]
+    },
+    "baicao": {
+      "name": "Bài cào",
+      "desc": "Three cards each, closest to 9 wins. Bet chips against everyone.",
+      "rules": [
+        "2–8 players, 52 cards. Everyone starts with the same number of chips. There is no dealer.",
+        "Each round, everyone secretly bets between the minimum and the maximum (never more than their chips). The cards are dealt after all bets are in.",
+        "Everyone gets 3 cards. Points: A = 1, 2–9 = face value, 10 J Q K = 0. Add the three cards and keep the last digit: that is your nút. 9 is the best, 0 is bù.",
+        "Three face cards (J, Q, K) are ba tây and beat every nút.",
+        "Same nút: the hand with the highest card wins (K, Q, J, 10 … 2, A lowest). Same highest card: suit decides, ♥ > ♦ > ♣ > ♠.",
+        "Look at your cards, then show them. When everybody has shown (or time is up), the best hand wins the bet of every other player.",
+        "If the winner has ba tây, each other player pays 3× their bet. Nobody pays more chips than they have.",
+        "A player with no chips left is out and watches. The match ends after the chosen number of rounds or when one player is left; the most chips wins."
+      ],
+      "out": "Out of chips",
+      "betDone": "bet placed",
+      "betting": "betting…",
+      "betIs": "bet {n}",
+      "shown": "shown",
+      "hidden": "cards down",
+      "baTay": "Ba tây!",
+      "bu": "Bù (0)",
+      "nut": "Nút {n}",
+      "roundOf": "Round {n} of {total}",
+      "round": "Round {n}",
+      "waitBets": "Waiting for the other bets… {n}/{total}",
+      "yourBet": "Your bet: {n}",
+      "min": "Min",
+      "max": "Max",
+      "placeBet": "Place bet",
+      "yourCards": "Your cards (only you can see them):",
+      "showCards": "Show my cards",
+      "waitReveal": "Waiting for the others… {n}/{total}",
+      "win": "{name} wins the round!",
+      "winBaTay": "{name} wins with ba tây! Everyone pays triple.",
+      "nextRound": "Next round",
+      "finish": "Finish",
+      "matchOver": "Match over",
+      "rematch": "New match",
+      "opt": {
+        "rounds": "Rounds per match",
+        "chips": "Starting chips",
+        "minBet": "Minimum bet",
+        "maxBet": "Maximum bet"
+      }
     }
   },
   "butler": {

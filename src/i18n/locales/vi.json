@@ -465,6 +465,51 @@
         "Chặt một lá 2 kết thúc ván ngay: người bị chặt 2 mất 10 điểm cho mỗi người trên bàn (4 người là 40 điểm) và người chặt được cộng bấy nhiêu. Những người khác không bị tính điểm.",
         "Ngoài ra, ván kết thúc ngay khi có người đánh hết bài. Mỗi người còn lại mất 1 điểm cho mỗi lá còn trên tay, người thắng được cộng tổng số điểm đó. Dùng nút 💡 để được gợi ý nước đi."
       ]
+    },
+    "baicao": {
+      "name": "Bài cào",
+      "desc": "Mỗi người 3 lá, nút gần 9 nhất thắng. Cược xu với mọi người.",
+      "rules": [
+        "2–8 người, bộ bài 52 lá. Mọi người bắt đầu với số xu như nhau. Không có nhà cái.",
+        "Mỗi ván, mọi người đặt cược kín trong khoảng tối thiểu – tối đa (không quá số xu đang có). Bài chỉ được chia sau khi mọi người đã cược.",
+        "Mỗi người nhận 3 lá. Điểm: A = 1, 2–9 theo mặt bài, 10 J Q K = 0. Cộng 3 lá và lấy chữ số hàng đơn vị: đó là nút. 9 nút cao nhất, 0 nút là bù.",
+        "Ba lá J, Q, K là ba tây, thắng mọi nút.",
+        "Cùng nút: ai có lá cao nhất thắng (K, Q, J, 10 … 2, A thấp nhất). Cùng lá cao nhất: so chất, ♥ > ♦ > ♣ > ♠.",
+        "Xem bài của mình rồi lật bài. Khi mọi người đã lật (hoặc hết giờ), người có bài cao nhất thắng tiền cược của tất cả người còn lại.",
+        "Nếu người thắng có ba tây, mỗi người còn lại trả gấp 3 lần tiền cược. Không ai phải trả quá số xu đang có.",
+        "Hết xu là bị loại và chỉ xem. Trận kết thúc sau số ván đã chọn hoặc khi chỉ còn 1 người; nhiều xu nhất thắng."
+      ],
+      "out": "Hết xu",
+      "betDone": "đã cược",
+      "betting": "đang cược…",
+      "betIs": "cược {n}",
+      "shown": "đã lật",
+      "hidden": "bài úp",
+      "baTay": "Ba tây!",
+      "bu": "Bù (0)",
+      "nut": "{n} nút",
+      "roundOf": "Ván {n}/{total}",
+      "round": "Ván {n}",
+      "waitBets": "Đang chờ mọi người cược… {n}/{total}",
+      "yourBet": "Tiền cược: {n}",
+      "min": "Tối thiểu",
+      "max": "Tối đa",
+      "placeBet": "Đặt cược",
+      "yourCards": "Bài của bạn (chỉ mình bạn thấy):",
+      "showCards": "Lật bài",
+      "waitReveal": "Đang chờ mọi người lật… {n}/{total}",
+      "win": "{name} thắng ván này!",
+      "winBaTay": "{name} thắng bằng ba tây! Mọi người trả gấp ba.",
+      "nextRound": "Ván tiếp",
+      "finish": "Kết thúc",
+      "matchOver": "Hết trận",
+      "rematch": "Trận mới",
+      "opt": {
+        "rounds": "Số ván mỗi trận",
+        "chips": "Xu ban đầu",
+        "minBet": "Cược tối thiểu",
+        "maxBet": "Cược tối đa"
+      }
     }
   },
   "butler": {

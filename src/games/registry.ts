@@ -6,7 +6,8 @@ import { jigsaw } from './jigsaw';
 import { undercover } from './undercover';
 import { tienlen } from './tienlen';
 import { samloc } from './samloc';
+import { baicao } from './baicao';
 
 // Add new games here, one line each.
-export const GAMES: GameModule[] = [tictactoe, connect4, draw, jigsaw, undercover, tienlen, samloc];
+export const GAMES: GameModule[] = [tictactoe, connect4, draw, jigsaw, undercover, tienlen, samloc, baicao];
 export const getGame = (id: string) => GAMES.find((g) => g.id === id);
