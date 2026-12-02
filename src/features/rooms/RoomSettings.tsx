@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useToast } from '@/components/common/Toast';
 import { useT } from '@/i18n';
-import { deleteRoom, inviteUrl, kickMember, leaveRoom, listMembers, setRoomKey, updateRoom, type MemberRow, type RoomRow } from './api';
+import { cancelRoomDelete, inviteUrl, kickMember, leaveRoom, listMembers, scheduleRoomDelete, setRoomKey, updateRoom, type MemberRow, type RoomRow } from './api';
 import { listAllImages, signedUrls } from '@/features/gallery/api';
 import { downloadPhotos } from '@/features/gallery/download';
 import { chunk, localDay, photoFileName } from '@/features/gallery/logic';
@@ -89,10 +89,20 @@ export function RoomSettings({ room, meId, chan, onRoomChange, onClose }: Props)
         }
       }}
       onDelete={() =>
-        deleteRoom(room.id)
-          .then(() => {
-            chan.send('room:closed', null);
-            nav('/lobby');
+        scheduleRoomDelete(room.id)
+          .then((r) => {
+            onRoomChange(r);
+            chan.send('room:settings', null);
+            toast(t('roomSettings.deleteScheduled'));
+          })
+          .catch(fail)
+      }
+      onCancelDelete={() =>
+        cancelRoomDelete(room.id)
+          .then((r) => {
+            onRoomChange(r);
+            chan.send('room:settings', null);
+            toast(t('roomSettings.deleteCancelled'));
           })
           .catch(fail)
       }

@@ -40,6 +40,8 @@ export interface RoomRow {
   owner_id: string;
   max_players: number;
   locked: boolean;
+  /** ISO time after which the room is purged; null = not scheduled. */
+  delete_after: string | null;
 }
 
 export interface MemberRow {
@@ -69,13 +71,20 @@ export async function kickMember(roomId: string, userId: string) {
   await leaveRoom(roomId, userId); // allowed for the owner by the "members leave or kicked" policy
 }
 
-export async function deleteRoom(roomId: string) {
-  // Storage files do not disappear with the database rows, so remove them first.
-  const { data: imgs } = await supabase.from('images').select('path').eq('room_id', roomId);
-  const paths = (imgs ?? []).flatMap((i) => [i.path as string, (i.path as string).replace(/\.jpg$/, '_t.jpg')]);
-  for (let i = 0; i < paths.length; i += 100) await supabase.storage.from('room-images').remove(paths.slice(i, i + 100));
-  const { error } = await supabase.from('rooms').delete().eq('id', roomId);
+export const DELETE_DELAY_DAYS = 7;
+
+/** The room is not deleted now: the purge-rooms function removes it (and its photos) after 7 days. The owner can cancel meanwhile. */
+export async function scheduleRoomDelete(roomId: string): Promise<RoomRow> {
+  const at = new Date(Date.now() + DELETE_DELAY_DAYS * 86_400_000).toISOString();
+  const { data, error } = await supabase.from('rooms').update({ delete_after: at }).eq('id', roomId).select('*').single();
   if (error) throw error;
+  return data as RoomRow;
+}
+
+export async function cancelRoomDelete(roomId: string): Promise<RoomRow> {
+  const { data, error } = await supabase.from('rooms').update({ delete_after: null }).eq('id', roomId).select('*').single();
+  if (error) throw error;
+  return data as RoomRow;
 }
 
 export async function amIMember(roomId: string, userId: string): Promise<boolean> {

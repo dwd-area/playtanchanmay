@@ -15,6 +15,7 @@ create table public.rooms (
   owner_id uuid not null references auth.users,
   max_players int not null default 10 check (max_players between 2 and 10),
   locked boolean not null default false,  -- true = nobody new can join
+  delete_after timestamptz,               -- set by the owner: the purge-rooms function deletes the room (and its photos) after this time
   created_at timestamptz not null default now()
 );
 
@@ -285,7 +286,7 @@ create policy "room images delete own or owner" on storage.objects for delete to
 
 -- messages are not published to postgres_changes: clients get a tiny broadcast ping and fetch newer ids.
 
--- ========== GALLERY EXTRAS: photo of the day, albums, tags ==========
+-- ========== GALLERY EXTRAS: albums, tags (photo of the day = most reacted photo, computed in the app) ==========
 -- One chosen photo per room per day (the app picks one automatically when nobody has chosen).
 create table public.room_daily_photos (
   room_id uuid not null references public.rooms on delete cascade,
@@ -316,19 +317,9 @@ create table public.image_tags (
   primary key (image_id, user_id)
 );
 
-alter table public.room_daily_photos enable row level security;
 alter table public.albums enable row level security;
 alter table public.album_images enable row level security;
 alter table public.image_tags enable row level security;
-
-create policy "daily read" on public.room_daily_photos for select to authenticated using (public.is_room_member(room_id));
-create policy "daily insert" on public.room_daily_photos for insert to authenticated
-  with check (set_by = auth.uid() and public.is_room_member(room_id)
-    and exists (select 1 from public.images i where i.id = image_id and i.room_id = room_daily_photos.room_id));
-create policy "daily update" on public.room_daily_photos for update to authenticated
-  using (public.is_room_member(room_id))
-  with check (set_by = auth.uid() and public.is_room_member(room_id)
-    and exists (select 1 from public.images i where i.id = image_id and i.room_id = room_daily_photos.room_id));
 
 create policy "albums read" on public.albums for select to authenticated using (public.is_room_member(room_id));
 create policy "albums insert" on public.albums for insert to authenticated

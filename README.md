@@ -192,6 +192,8 @@ If `supabase start` fails with "port is already allocated", an old project is st
 
 ### 3.4 Keep the free Supabase project awake
 
+Rooms are deleted 7 days after the owner schedules it: deploy `supabase/functions/purge-rooms`, set the `PURGE_SECRET` function secret and the same GitHub secret, and `.github/workflows/purge.yml` runs it daily.
+
 Free projects pause after about a week of inactivity. Add `.github/workflows/keepalive.yml`:
 
 ```yaml

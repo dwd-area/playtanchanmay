@@ -169,7 +169,7 @@ function DemoRoomSettings() {
   const toast = useToast();
   const [open, setOpen] = useState(false);
   const [owner, setOwner] = useState(true);
-  const [room, setRoom] = useState<RoomRow>({ id: 'r', code: 'AB12CD', name: "Duc's room", owner_id: 'me', max_players: 6, locked: false });
+  const [room, setRoom] = useState<RoomRow>({ id: 'r', code: 'AB12CD', name: "Duc's room", owner_id: 'me', max_players: 6, locked: false, delete_after: null });
   const [members, setMembers] = useState<MemberRow[]>([
     { userId: 'me', name: 'You', joinedAt: '' },
     { userId: 'a', name: 'An', joinedAt: '' },
@@ -195,7 +195,8 @@ function DemoRoomSettings() {
           onSave={(p) => { setRoom({ ...room, ...p }); toast('Demo: saved'); }}
           onKick={(id) => { setMembers((m) => m.filter((x) => x.userId !== id)); toast('Demo: removed'); }}
           onLeave={() => { setOpen(false); toast('Demo: left'); }}
-          onDelete={() => { setOpen(false); toast('Demo: deleted'); }}
+          onDelete={() => { setRoom((r) => ({ ...r, delete_after: new Date(Date.now() + 7 * 86_400_000).toISOString() })); toast('Demo: deletion scheduled in 7 days'); }}
+          onCancelDelete={() => setRoom((r) => ({ ...r, delete_after: null }))}
         />
       )}
     </section>

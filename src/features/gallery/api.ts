@@ -198,17 +198,6 @@ export async function setTag(imageId: string, userId: string, taggedBy: string, 
   if (error) throw error;
 }
 
-// ── Photo of the day ──
-export async function getDaily(roomId: string, day: string): Promise<string | null> {
-  const { data, error } = await supabase.from('room_daily_photos').select('image_id').eq('room_id', roomId).eq('day', day).maybeSingle();
-  if (error) throw error;
-  return (data?.image_id as string | undefined) ?? null;
-}
-export async function setDaily(roomId: string, day: string, imageId: string, userId: string) {
-  const { error } = await supabase.from('room_daily_photos').upsert({ room_id: roomId, day, image_id: imageId, set_by: userId });
-  if (error) throw error;
-}
-
 // ── Activity feed: latest photos, comments and tags in this room ──
 export async function listFeed(roomId: string, limit = 10): Promise<FeedItem[]> {
   const [imgs, cms, tags] = await Promise.all([

@@ -72,7 +72,8 @@
     "players": "Players",
     "chooseGame": "Choose a game",
     "gallery": "Gallery",
-    "cardGames": "Card games"
+    "cardGames": "Card games",
+    "deleteBanner": "This room will be deleted on {date}. Save your photos before then."
   },
   "chat": {
     "placeholder": "Say something…",
@@ -505,9 +506,9 @@
     "save": "Save",
     "saved": "Saved",
     "leave": "Leave room",
-    "delete": "Delete room",
-    "deleteWarning": "This deletes the room, its photos and its chat for everyone. It cannot be undone.",
-    "confirmDelete": "Yes, delete",
+    "delete": "Delete room (in 7 days)",
+    "deleteWarning": "The room, its photos and its chat will be deleted for everyone 7 days from now. You can cancel until then. Save the photos first if you want to keep them.",
+    "confirmDelete": "Yes, schedule deletion",
     "cancel": "Cancel",
     "kicked": "You were removed from the room.",
     "closed": "The room was deleted.",
@@ -517,7 +518,11 @@
     "keyWarning": "Changing the key stops the old key and old invite links from working.",
     "savePhotosFirst": "Save all photos (zip) first",
     "savingPhotos": "Saving photos {progress}…",
-    "noPhotos": "This room has no photos."
+    "noPhotos": "This room has no photos.",
+    "deleteScheduled": "Deletion scheduled in 7 days.",
+    "deleteCancelled": "Deletion cancelled.",
+    "deleteOn": "This room will be deleted on {date}.",
+    "cancelDelete": "Cancel deletion"
   },
   "gallery": {
     "title": "Gallery",

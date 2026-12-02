@@ -72,7 +72,8 @@
     "players": "Người chơi",
     "chooseGame": "Chọn trò chơi",
     "gallery": "Thư viện ảnh",
-    "cardGames": "Bài"
+    "cardGames": "Bài",
+    "deleteBanner": "Phòng sẽ bị xóa vào {date}. Hãy tải ảnh về trước đó."
   },
   "chat": {
     "placeholder": "Nhắn gì đó…",
@@ -505,9 +506,9 @@
     "save": "Lưu",
     "saved": "Đã lưu",
     "leave": "Rời phòng",
-    "delete": "Xóa phòng",
-    "deleteWarning": "Thao tác này xóa phòng, ảnh và tin nhắn của phòng với mọi người. Không thể hoàn tác.",
-    "confirmDelete": "Đồng ý xóa",
+    "delete": "Xóa phòng (sau 7 ngày)",
+    "deleteWarning": "Phòng, ảnh và tin nhắn sẽ bị xóa với mọi người sau 7 ngày kể từ bây giờ. Bạn có thể hủy trước đó. Hãy tải ảnh về trước nếu muốn giữ.",
+    "confirmDelete": "Đồng ý, hẹn xóa",
     "cancel": "Hủy",
     "kicked": "Bạn đã bị xóa khỏi phòng.",
     "closed": "Phòng đã bị xóa.",
@@ -517,7 +518,11 @@
     "keyWarning": "Đổi khóa sẽ làm khóa cũ và các liên kết mời cũ ngừng hoạt động.",
     "savePhotosFirst": "Tải tất cả ảnh (zip) trước",
     "savingPhotos": "Đang tải ảnh {progress}…",
-    "noPhotos": "Phòng chưa có ảnh nào."
+    "noPhotos": "Phòng chưa có ảnh nào.",
+    "deleteScheduled": "Đã hẹn xóa phòng sau 7 ngày.",
+    "deleteCancelled": "Đã hủy việc xóa phòng.",
+    "deleteOn": "Phòng sẽ bị xóa vào {date}.",
+    "cancelDelete": "Hủy xóa phòng"
   },
   "gallery": {
     "title": "Thư viện ảnh",

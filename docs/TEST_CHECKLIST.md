@@ -15,7 +15,7 @@ Use window A normal and window B incognito (separate anonymous users).
 9. **Albums**: create "Trip", add photos from the viewer, filter by album, delete album (photos stay).
 10. **Tags**: A tags B; B sees 🏷 and "Tagged me" filter; B can untag self.
 11. **Download**: select 2 photos -> zip; one photo -> plain .jpg; "Download all"; names like `001-Sunset.jpg`.
-12. **Delete**: delete own photo; owner deletes anyone's; deleting a room removes its photos.
+12. **Delete**: delete own photo; owner deletes anyone's. Room deletion is scheduled for 7 days later: every member sees a banner, the owner can cancel in Settings. To test the purge, run in SQL `update rooms set delete_after = now() - interval '1 minute'` then `curl -X POST http://127.0.0.1:54321/functions/v1/purge-rooms -H "x-purge-secret: <PURGE_SECRET>"` (serve with `npx supabase functions serve --env-file`, with PURGE_SECRET in the env file); the room and its photos disappear.
 13. **Language/theme**: switch EN/VI everywhere above.
 
 14. **Speech to text** (Chrome/Edge, mic allowed): 🎤 in room chat fills the input in Vietnamese; VI/EN switch works; text editable before Send; hidden in Firefox.

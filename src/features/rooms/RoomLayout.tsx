@@ -206,6 +206,11 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
             <SettingsBar />
           </div>
         </header>
+        {room.delete_after && (
+          <p className="mb-3 rounded-theme border-theme border-accent bg-surface p-2 text-sm text-accent">
+            {t('room.deleteBanner', { date: new Date(room.delete_after).toLocaleString() })}
+          </p>
+        )}
         <Outlet />
         {showSettings && (
           <RoomSettings room={room} meId={me.id} chan={chan} onRoomChange={setRoomState} onClose={() => setShowSettings(false)} />
