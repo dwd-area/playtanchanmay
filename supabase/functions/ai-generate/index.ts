@@ -1,6 +1,7 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 
 import { cors } from '../_shared/cors.ts';
+import { callLlm, extractJson } from '../_shared/llm.ts';
 import { GLOBAL_PER_DAY } from '../_shared/personas.ts';
 
 const PROMPTS: Record<string, (i: any) => string> = {
@@ -42,20 +43,13 @@ Deno.serve(async (req) => {
     if (quota === 'global') return json({ error: 'AI is resting for today' }, 429);
     if (quota !== 'ok') return json({ error: 'forbidden' }, 403);
 
-    const model = Deno.env.get('GEMINI_MODEL')!;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY')! },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: build(input ?? {}) }] }],
-        generationConfig: { responseMimeType: 'application/json', temperature: 0.9 },
-      }),
-    });
-    if (!res.ok) return json({ error: 'ai upstream error' }, 502);
-
-    const out = await res.json();
-    const text = out?.candidates?.[0]?.content?.parts?.[0]?.text ?? 'null';
-    return json(JSON.parse(text));
+    let reply: string;
+    try {
+      reply = (await callLlm({ prompt: build(input ?? {}), temperature: 0.9, maxTokens: 1500, json: true })).text;
+    } catch {
+      return json({ error: 'ai upstream error' }, 502);
+    }
+    return json(extractJson(reply));
   } catch {
     return json({ error: 'server error' }, 500);
   }

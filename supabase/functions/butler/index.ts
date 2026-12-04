@@ -1,5 +1,6 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2';
 import { cors } from '../_shared/cors.ts';
+import { callLlm } from '../_shared/llm.ts';
 import { GLOBAL_PER_DAY, PERSONAS } from '../_shared/personas.ts';
 
 const LANG_NAME: Record<string, string> = { en: 'English', vi: 'Vietnamese' };
@@ -101,20 +102,16 @@ Deno.serve(async (req) => {
       `${langRule}\n<chat>\n${history}\n</chat>\n` +
       `<question from="${String(asker?.display_name ?? 'a friend').replace(/[<>"]/g, '')}">${String(ask.body).slice(0, 500)}</question>`;
 
-    const model = Deno.env.get(persona.modelEnv) ?? Deno.env.get('GEMINI_MODEL')!;
-    const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': Deno.env.get('GEMINI_API_KEY')! },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: persona.system }] },
-        contents: [{ role: 'user', parts: [{ text: prompt }] }],
-        generationConfig: { temperature: persona.temperature, maxOutputTokens: persona.maxOutputTokens },
-      }),
-    });
-    if (!res.ok) return json({ error: 'upstream' }, 502);
-    const out = await res.json();
-    const text = String(out?.candidates?.[0]?.content?.parts?.[0]?.text ?? '').trim().slice(0, 1500);
-    if (!text) return json({ error: 'empty' }, 502);
+    let text: string;
+    try {
+      const out = await callLlm(
+        { system: persona.system, prompt, temperature: persona.temperature, maxTokens: persona.maxOutputTokens },
+        { geminiModel: Deno.env.get(persona.modelEnv) }
+      );
+      text = out.text.slice(0, 1500);
+    } catch {
+      return json({ error: 'upstream' }, 502);
+    }
 
     const { data: saved, error } = await admin
       .from('messages')

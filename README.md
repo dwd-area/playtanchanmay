@@ -337,3 +337,6 @@ Games with hidden information (Werewolf) must keep state in an Edge Function and
 | AI returns 429 | Daily per-user quota reached (`consume_ai_quota`) |
 | AI returns 502 | Bad `GEMINI_MODEL` or API key, or Gemini rate limit |
 | `@/` imports fail | Alias missing in `vite.config.ts` or `tsconfig.json` |
+## AI providers
+
+Edge Functions call AI through `supabase/functions/_shared/llm.ts`. Set `AI_PROVIDERS` (for example `gemini,groq`) to choose the order; the next provider is used when one is rate-limited, failing or has no key. Any OpenAI-compatible service works (Groq, OpenRouter, Cloudflare Workers AI, or `custom`). Keys and model names live only in function secrets; see `supabase/functions/.env.example`.
