@@ -177,3 +177,9 @@ Tiến lên + Sâm lốc on a shared card engine, hints, settings, separate Card
 
 ## Gallery camera (done, needs checklist item 22)
 Live camera with colour filters (pure JS colour matrices, work on every browser), MediaPipe face filters (lazy-loaded, ~4 MB served from our own site with long cache headers), stickers and frames, all drawn in the browser. Ideas later: short video, GIF boomerang, more face filters (cat, bunny, mustache), group photo timer.
+
+## Before sharing the site link widely
+- [ ] Turnstile (real bot check): `docs/DEPLOY.md` section 3. Until then the test key accepts every visitor, so keep the link among friends.
+- [ ] Add AI keys (Gemini/Groq) so the Butler and game AI work online.
+- [ ] Skip builds for non-site changes: Cloudflare → Settings → Build → Build watch paths → Exclude `docs/*`, `supabase/*`, `.github/*`, `*.md`.
+- [ ] Workflow: edit on `dev`; merge into `feature/hangout-i18n` to publish (that branch is the live site).
