@@ -72,7 +72,7 @@ Cloudflare now offers static sites through "Workers" (the screen with Build / De
   | `VITE_SUPABASE_URL` | your Project URL |
   | `VITE_SUPABASE_ANON_KEY` | the publishable key |
   | `VITE_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test key, replaced in step 3) |
-  | `NODE_VERSION` | `20` |
+  | `NODE_VERSION` | `22` |
 
   If the form has no place for build variables, add them after creating the project: project → **Settings** → **Build** → **Variables and secrets** (must be *build* variables, not runtime ones).
 
@@ -162,4 +162,5 @@ On the Free plan Supabase does not charge you; going over a limit can restrict t
 | Butler / games AI error from the browser (CORS) | `ALLOWED_ORIGIN` does not exactly match the site address (no trailing slash, https) |
 | Everything fails after a quiet week | Supabase project paused: restore it and check the keepalive job |
 | Camera button says it cannot open the camera | The page is not HTTPS (use the site address, not a LAN IP) |
+| Build log says "cannot be automatically configured" / no `mediapipe:` lines | Cloudflare built the wrong branch (`main`): set Settings → Build → Branch control → Production branch to `feature/hangout-i18n`, then retry the build |
 | Face filters say they could not load | The model file was not downloaded at build time; see the build log for `mediapipe:` lines |
