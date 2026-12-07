@@ -5,63 +5,131 @@ Goal: the app online on **Cloudflare Pages** (site) + **Supabase** (database, lo
 Limits below were checked on 2026-12-07 on the vendors' pages; they can change, so glance at the pricing pages now and then.
 
 ## 0. Before you start
-- Accounts (all free): GitHub (you have it), [Supabase](https://supabase.com), [Cloudflare](https://dash.cloudflare.com).
-- `git pull`, `npm install`, `npm run check` pass.
-- Pick a project name for the web address. Cloudflare gives `https://<name>.pages.dev`. It cannot be renamed later (a custom domain can be added instead), so a temporary name is fine.
-- Make one long random secret for room cleanup and keep it in a note:
-  ```powershell
-  -join ((48..57)+(97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})
-  ```
-  Below it is called `PURGE_SECRET`.
+Menu names in dashboards change from time to time. If a name below is not there, look for the closest one.
 
-## 1. Supabase project
-1. supabase.com → New project. Region: **Southeast Asia (Singapore)**. Save the database password.
-2. Settings → API: note **Project URL**, the **anon public key**, and the **project ref** (the part before `.supabase.co`).
-3. Link and create the tables (this only adds; never run `db reset` on the cloud project):
+1. Make three free accounts, all with "Sign in with GitHub" if offered: [Supabase](https://supabase.com), [Cloudflare](https://dash.cloudflare.com/sign-up). (GitHub you have.) No credit card is asked.
+2. In PowerShell, in the project folder: `git pull`, `npm install`, `npm run check` (must pass).
+3. Make the cleanup secret (a long random text) and **save it in a note**. It is called `PURGE_SECRET` below:
    ```powershell
-   npx supabase login
-   npx supabase link --project-ref <ref>
-   npx supabase db push
+   -join ((48..57)+(97..122) | Get-Random -Count 32 | ForEach-Object {[char]$_})
    ```
-4. Authentication → Sign In / Providers → turn on **Anonymous sign-ins**.
-5. Check Storage shows the bucket `room-images`, and Database → Realtime is enabled.
+4. Open a text note called "deploy notes". You will collect these values as you go: Project URL, anon key, project ref, `pages.dev` address, Turnstile site key and secret key, `PURGE_SECRET`.
 
-## 2. Cloudflare Pages (the site)
-1. Push is already on GitHub. Cloudflare dashboard → Workers & Pages → Create → **Pages** → Connect to Git → pick `playtanchanmay`.
-2. **Production branch: `feature/hangout-i18n`** (change it to `main` after you merge).
-3. Build command `npm run build`, output directory `dist`.
-4. Environment variables (production):
-   - `VITE_SUPABASE_URL` = Project URL
-   - `VITE_SUPABASE_ANON_KEY` = anon key
-   - `VITE_TURNSTILE_SITE_KEY` = leave as the test key `1x00000000000000000000AA` for now
-   - `NODE_VERSION` = `20`
-5. Save and deploy. First build also downloads the face-filter model (~4 MB); if that download fails the site still works, only face filters are off.
-6. Note the address `https://<name>.pages.dev`.
+## 1. Supabase project (database, login, photos, realtime)
+
+**1.1 Create the project**
+1. supabase.com → Dashboard → **New project** (first time it asks you to create an organization: any name, type Personal, plan **Free**).
+2. Name: `playtogether`. **Database password**: click Generate, then **copy it into your notes** (you need it in 1.3). Region: **Southeast Asia (Singapore)**. Plan: Free. Click **Create new project**.
+3. Wait about 2 minutes until the page shows the project dashboard.
+
+**1.2 Copy the three values**
+1. Left menu → **Project Settings** (gear) → **API** (newer dashboards: **API Keys**).
+2. Copy **Project URL** (`https://xxxx.supabase.co`) into your notes. The part `xxxx` is the **project ref**.
+3. Copy the **anon** key. It is a very long text starting with `eyJ`. If the page shows only a "publishable" key (`sb_publishable_...`), open the tab **Legacy API keys** and copy the `anon` one: the daily cleanup job needs the `eyJ` kind.
+4. Do **not** copy the `service_role` key anywhere; it must never go in the site or in GitHub.
+
+**1.3 Create the tables from your computer**
+```powershell
+npx supabase login
+```
+A browser tab opens, click **Authorize**, then go back to PowerShell.
+```powershell
+npx supabase link --project-ref <xxxx>
+```
+Paste the database password when asked.
+```powershell
+npx supabase db push
+```
+It lists `0001_init.sql` and asks to continue: type `Y`, Enter. You should see "Finished supabase db push".
+Check: dashboard → **Table Editor** lists tables such as `rooms`, `images`, `chat_messages`. Never run `db reset` on this cloud project (it would erase everything).
+
+**1.4 Allow guest login**
+Dashboard → **Authentication** → **Sign In / Providers** (older: **Providers**) → find **Anonymous Sign-Ins** → switch on **Allow anonymous sign-ins** → **Save**.
+
+**1.5 Quick checks**
+- **Storage**: a bucket `room-images` exists (private).
+- **Realtime** → Settings (if shown): leave "Allow public access" **off**, so only room members can join the private channels.
+
+## 2. Cloudflare Pages (the website)
+
+**2.1 Connect GitHub**
+1. dash.cloudflare.com → left menu **Workers & Pages** → **Create application** → tab **Pages** → **Import an existing Git repository** (if you only see Workers, look for the small link "Looking to deploy Pages? Get started").
+2. **Connect GitHub** → authorize Cloudflare. Choose **Only select repositories** → `dwd-area/playtanchanmay` (a private repo is fine) → Install & Authorize.
+3. Select the repository → **Begin setup**.
+
+**2.2 Settings**
+- Project name: `<name>` (this becomes `https://<name>.pages.dev`; pick something short, lower-case, not easy to guess if you want it less discoverable).
+- Production branch: **`feature/hangout-i18n`** (open the dropdown and pick it; switch to `main` after you merge).
+- Framework preset: **None**. Build command: `npm run build`. Build output directory: `dist`. Root directory: leave empty.
+- **Environment variables** (Add variable, one by one):
+
+  | Name | Value |
+  |---|---|
+  | `VITE_SUPABASE_URL` | your Project URL |
+  | `VITE_SUPABASE_ANON_KEY` | the `eyJ...` anon key |
+  | `VITE_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test key, replaced in step 3) |
+  | `NODE_VERSION` | `20` |
+
+**2.3 Deploy**
+1. Click **Save and Deploy**. A build log appears (2 to 4 minutes).
+2. In the log look for `mediapipe: ready` (face filters will work) and finally "Success: Your site was deployed". If you see `mediapipe: skipped`, the site still works but face filters will not.
+3. Click the `https://<name>.pages.dev` link and write it in your notes.
+Check: the site opens and you can enter a name and get in as a guest (the test Turnstile key accepts everyone). If it does, Supabase and the website are connected.
 
 ## 3. Turnstile (bot check)
-1. Cloudflare → Turnstile → Add widget. Hostname: `<name>.pages.dev` (add `localhost` too if you want to test locally). Mode: Managed.
-2. Copy the **site key** and **secret key**.
-3. Supabase → Authentication → Attack Protection → **Enable CAPTCHA protection** → Cloudflare Turnstile → paste the **secret key**.
-4. Cloudflare Pages → your project → Settings → Variables: set `VITE_TURNSTILE_SITE_KEY` to the real **site key**, then Deployments → **Retry deployment** (variables are baked in at build time).
 
-## 4. Edge functions
+**3.1 Create the widget**
+1. Cloudflare dashboard → left menu **Turnstile** → **Add widget**.
+2. Widget name: `playtogether`. **Add hostname**: type `<name>.pages.dev` (add `localhost` as a second one if you want to test locally with real keys). Widget mode: **Managed**. Pre-clearance: **No**.
+3. **Create**. Copy the **Site key** and the **Secret key** into your notes.
+
+**3.2 Tell Supabase the secret**
+Supabase dashboard → **Authentication** → **Attack Protection** (older: **Settings**) → **Enable CAPTCHA protection** → provider **Cloudflare Turnstile** → paste the **Secret key** → **Save**.
+
+**3.3 Give the site the site key and rebuild**
+1. Cloudflare → Workers & Pages → your project → **Settings** → **Variables and Secrets** (or Environment variables) → Production → edit `VITE_TURNSTILE_SITE_KEY` → paste the real **Site key** → Save.
+2. **Deployments** tab → the latest deployment → **⋯** → **Retry deployment** (the key is baked in at build time, so it will not change until a rebuild).
+Check: open the site in a private window; you get in as a guest (a small "Success" check may flash). From now on bots are blocked. If login fails with a captcha message, see the problems table.
+
+## 4. Edge functions (Butler, game AI, cleanup)
+Docker Desktop should be running (some CLI versions use it to bundle functions).
 ```powershell
 npx supabase secrets set PURGE_SECRET=<your secret> ALLOWED_ORIGIN=https://<name>.pages.dev
 npx supabase functions deploy purge-rooms
 npx supabase functions deploy butler
 npx supabase functions deploy ai-generate
 ```
-The Butler and game AI answer "resting" until you add AI keys. Later:
-`npx supabase secrets set AI_PROVIDERS=gemini,groq GEMINI_API_KEY=... GEMINI_MODEL=... GROQ_API_KEY=... GROQ_MODEL=...`
-(see `supabase/functions/.env.example`).
+- No spaces around `=`; `ALLOWED_ORIGIN` has `https://`, **no** trailing slash.
+- Check: dashboard → **Edge Functions** lists the three functions. `npx supabase secrets list` shows `PURGE_SECRET` and `ALLOWED_ORIGIN`.
+- Test the cleanup function (PowerShell, use `curl.exe`, not `curl`):
+  ```powershell
+  curl.exe -X POST "https://<xxxx>.supabase.co/functions/v1/purge-rooms" -H "Authorization: Bearer <anon key>" -H "x-purge-secret: <PURGE_SECRET>"
+  ```
+  Expected: `{"purged":0}`. `forbidden` means the secret differs from the one you set.
+- The Butler and game AI say "resting" until you add AI keys. Later: `npx supabase secrets set AI_PROVIDERS=gemini,groq GEMINI_API_KEY=... GEMINI_MODEL=... GROQ_API_KEY=... GROQ_MODEL=...` (see `supabase/functions/.env.example`).
 
-## 5. Keep-alive and cleanup (GitHub Actions)
-1. GitHub repo → Settings → Secrets and variables → Actions → add `SUPABASE_URL`, `SUPABASE_ANON_KEY`, `PURGE_SECRET`.
-2. **Scheduled workflows only run from the repository's default branch.** Until you merge to `main`, set the default branch to `feature/hangout-i18n` (Settings → Branches), or the daily jobs will never fire.
-3. Actions tab → run **keepalive** and **purge-rooms** once with "Run workflow"; both should turn green.
+## 5. GitHub Actions (stay awake, delete old rooms)
+
+**5.1 Secrets**
+GitHub → repo `playtanchanmay` → **Settings** → **Secrets and variables** → **Actions** → **New repository secret**, three times:
+
+| Name | Value |
+|---|---|
+| `SUPABASE_URL` | Project URL |
+| `SUPABASE_ANON_KEY` | the `eyJ...` anon key |
+| `PURGE_SECRET` | the same secret as in step 4 |
+
+**5.2 Default branch (important)**
+Scheduled jobs run **only from the default branch**. Repo → **Settings** → **Branches** → Default branch → ⇄ (switch) → choose `feature/hangout-i18n` → Update → confirm. (Set it back to `main` when you merge.)
+
+**5.3 Run each job once**
+Repo → **Actions** tab → left list **keepalive** → **Run workflow** (right side) → **Run workflow**. Refresh after about 20 seconds: a green check means it works. Do the same for **purge-rooms**. A red cross: open the run; a `401/403` means a wrong secret or key in 5.1.
 
 ## 6. Check it works
-Open `https://<name>.pages.dev` on two devices (one phone). Create a room, join with the key, chat, play a game, upload a photo, open the camera (works because the site is HTTPS). Then go through `docs/TEST_CHECKLIST.md`.
+1. Open `https://<name>.pages.dev` on your computer and on a phone (mobile data is fine).
+2. Computer: create a room with a key. Phone: join with that key.
+3. Chat, play Tic-Tac-Toe, upload a photo (appears on both), open 📸 Camera on the phone (allowed because it is HTTPS), try a fortune game.
+4. Then go through `docs/TEST_CHECKLIST.md`.
 
 ## 7. Free-tier guardrails
 | Service | Free allowance | What to watch for us |
