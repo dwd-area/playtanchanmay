@@ -215,7 +215,7 @@ export function chiRelation(a: number, b: number): ChiRelation {
 
 export type ElementRelation = 'same' | 'sinh' | 'khac' | 'none';
 /** Ngũ hành: sinh (generates) Kim→Thủy→Mộc→Hỏa→Thổ→Kim; khắc (overcomes) Kim→Mộc→Thổ→Thủy→Hỏa→Kim. */
-const SINH = [2, 3, 4, 1, 0]; // element i generates SINH[i]: Kim→Thủy, Mộc→Hỏa, Thủy→Mộc, Hỏa→Thổ, Thổ→Kim
+const SINH = [2, 3, 1, 4, 0]; // element i generates SINH[i]: Kim→Thủy, Mộc→Hỏa, Thủy→Mộc, Hỏa→Thổ, Thổ→Kim
 const KHAC = [1, 4, 3, 0, 2]; // Kim→Mộc, Mộc→Thổ, Thủy→Hỏa, Hỏa→Kim, Thổ→Thủy
 export function elementRelation(a: number, b: number): ElementRelation {
   if (a === b) return 'same';
