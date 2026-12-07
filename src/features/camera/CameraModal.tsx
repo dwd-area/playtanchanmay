@@ -24,7 +24,7 @@ interface Props {
 
 /** Live camera with colour filters, face filters, stickers and frames. Everything is drawn in the browser; nothing leaves the device until "Use photo". */
 export default function CameraModal({ onClose, onUse }: Props) {
-  const { t } = useT();
+  const { t, tDyn } = useT();
   const video = useRef<HTMLVideoElement>(null);
   const canvas = useRef<HTMLCanvasElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -271,7 +271,7 @@ export default function CameraModal({ onClose, onUse }: Props) {
                 <div className="flex gap-2 overflow-x-auto pb-1">
                   {FILTERS.map((f) => (
                     <button key={f.id} className={chip(filterId === f.id)} onClick={() => setFilterId(f.id)}>
-                      {t(`camera.filter_${f.id}`)}
+                      {tDyn(`camera.filter_${f.id}`)}
                     </button>
                   ))}
                 </div>
