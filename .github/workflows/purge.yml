@@ -8,5 +8,5 @@ jobs:
     steps:
       - run: |
           curl -fsS -X POST "${{ secrets.SUPABASE_URL }}/functions/v1/purge-rooms" \
-            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
             -H "x-purge-secret: ${{ secrets.PURGE_SECRET }}"

@@ -25,8 +25,8 @@ Menu names in dashboards change from time to time. If a name below is not there,
 **1.2 Copy the three values**
 1. Left menu → **Project Settings** (gear) → **API** (newer dashboards: **API Keys**).
 2. Copy **Project URL** (`https://xxxx.supabase.co`) into your notes. The part `xxxx` is the **project ref**.
-3. Copy the **anon** key. It is a very long text starting with `eyJ`. If the page shows only a "publishable" key (`sb_publishable_...`), open the tab **Legacy API keys** and copy the `anon` one: the daily cleanup job needs the `eyJ` kind.
-4. Do **not** copy the `service_role` key anywhere; it must never go in the site or in GitHub.
+3. Copy the **Publishable key** (`sb_publishable_...`, the copy button in the table). It is safe in the browser because every table has row security. Use it everywhere this guide says "anon key".
+4. Do **not** copy the **Secret key** (or the old `service_role` key) anywhere; it must never go in the site or in GitHub.
 
 **1.3 Create the tables from your computer**
 ```powershell
@@ -66,7 +66,7 @@ Dashboard → **Authentication** → **Sign In / Providers** (older: **Providers
   | Name | Value |
   |---|---|
   | `VITE_SUPABASE_URL` | your Project URL |
-  | `VITE_SUPABASE_ANON_KEY` | the `eyJ...` anon key |
+  | `VITE_SUPABASE_ANON_KEY` | the publishable key |
   | `VITE_TURNSTILE_SITE_KEY` | `1x00000000000000000000AA` (test key, replaced in step 3) |
   | `NODE_VERSION` | `20` |
 
@@ -95,15 +95,16 @@ Check: open the site in a private window; you get in as a guest (a small "Succes
 Docker Desktop should be running (some CLI versions use it to bundle functions).
 ```powershell
 npx supabase secrets set PURGE_SECRET=<your secret> ALLOWED_ORIGIN=https://<name>.pages.dev
-npx supabase functions deploy purge-rooms
+npx supabase functions deploy purge-rooms --no-verify-jwt
 npx supabase functions deploy butler
 npx supabase functions deploy ai-generate
 ```
+- `--no-verify-jwt` on `purge-rooms` is needed because the publishable key is not a JWT; the function protects itself with `PURGE_SECRET`.
 - No spaces around `=`; `ALLOWED_ORIGIN` has `https://`, **no** trailing slash.
 - Check: dashboard → **Edge Functions** lists the three functions. `npx supabase secrets list` shows `PURGE_SECRET` and `ALLOWED_ORIGIN`.
 - Test the cleanup function (PowerShell, use `curl.exe`, not `curl`):
   ```powershell
-  curl.exe -X POST "https://<xxxx>.supabase.co/functions/v1/purge-rooms" -H "Authorization: Bearer <anon key>" -H "x-purge-secret: <PURGE_SECRET>"
+  curl.exe -X POST "https://<xxxx>.supabase.co/functions/v1/purge-rooms" -H "apikey: <publishable key>" -H "x-purge-secret: <PURGE_SECRET>"
   ```
   Expected: `{"purged":0}`. `forbidden` means the secret differs from the one you set.
 - The Butler and game AI say "resting" until you add AI keys. Later: `npx supabase secrets set AI_PROVIDERS=gemini,groq GEMINI_API_KEY=... GEMINI_MODEL=... GROQ_API_KEY=... GROQ_MODEL=...` (see `supabase/functions/.env.example`).
@@ -116,7 +117,7 @@ GitHub → repo `playtanchanmay` → **Settings** → **Secrets and variables** 
 | Name | Value |
 |---|---|
 | `SUPABASE_URL` | Project URL |
-| `SUPABASE_ANON_KEY` | the `eyJ...` anon key |
+| `SUPABASE_ANON_KEY` | the publishable key |
 | `PURGE_SECRET` | the same secret as in step 4 |
 
 **5.2 Default branch (important)**
