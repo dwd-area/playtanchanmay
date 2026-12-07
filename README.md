@@ -1,4 +1,4 @@
-# PlayTogether
+# Playtanchanmay
 
 Private multiplayer hangout and games platform for 6–10 friends.
 
@@ -176,7 +176,7 @@ If `supabase start` fails with "port is already allocated", an old project is st
 ### 3.2 Cloudflare Turnstile
 
 1. Cloudflare dashboard → Turnstile → add a widget.
-2. Add your production hostname, e.g. `playtogether.pages.dev`.
+2. Add your production hostname, e.g. your site address.
 3. Site key goes in `VITE_TURNSTILE_SITE_KEY`. Secret key goes in Supabase's CAPTCHA settings.
 
 ### 3.3 Cloudflare Pages

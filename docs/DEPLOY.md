@@ -19,7 +19,7 @@ Menu names in dashboards change from time to time. If a name below is not there,
 
 **1.1 Create the project**
 1. supabase.com → Dashboard → **New project** (first time it asks you to create an organization: any name, type Personal, plan **Free**).
-2. Name: `playtogether`. **Database password**: click Generate, then **copy it into your notes** (you need it in 1.3). Region: **Southeast Asia (Singapore)**. Plan: Free. Click **Create new project**.
+2. Name: `playtanchanmay`. **Database password**: click Generate, then **copy it into your notes** (you need it in 1.3). Region: **Southeast Asia (Singapore)**. Plan: Free. Click **Create new project**.
 3. Wait about 2 minutes until the page shows the project dashboard.
 
 **1.2 Copy the three values**
@@ -86,7 +86,7 @@ Check: the site opens, and you can enter a name and get in as a guest (the test 
 
 **3.1 Create the widget**
 1. Cloudflare dashboard → left menu **Turnstile** → **Add widget**.
-2. Widget name: `playtogether`. **Add hostname**: type your **site address without https://** (add `localhost` as a second one if you want to test locally with real keys). Widget mode: **Managed**. Pre-clearance: **No**.
+2. Widget name: `playtanchanmay`. **Add hostname**: type your **site address without https://** (add `localhost` as a second one if you want to test locally with real keys). Widget mode: **Managed**. Pre-clearance: **No**.
 3. **Create**. Copy the **Site key** and the **Secret key** into your notes.
 
 **3.2 Tell Supabase the secret**

@@ -51,7 +51,7 @@ export default function Landing() {
       <div className="flex justify-end">
         <SettingsBar />
       </div>
-      <h1 className="font-display text-3xl text-primary">PlayTogether</h1>
+      <h1 className="font-display text-3xl text-primary">Playtanchanmay</h1>
       <p className="text-muted">{t('app.tagline')}</p>
       {invite && <p className="rounded-theme bg-surface-2 p-2 text-sm">{t('landing.invited', { code: invite })}</p>}
       <input className={input} placeholder={t('landing.namePlaceholder')} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />

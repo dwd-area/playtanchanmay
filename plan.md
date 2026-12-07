@@ -1,12 +1,12 @@
-# Project: PlayTogether — Private Multiplayer Gaming Platform
+# Project: Playtanchanmay — Private Multiplayer Gaming Platform
 
 ## 1. Project Overview
 
-Design and develop a modern, visually appealing web application called **PlayTogether**.
+Design and develop a modern, visually appealing web application called **Playtanchanmay**.
 
-PlayTogether is a private online hangout and gaming platform for a small group of 6–10 friends.
+Playtanchanmay is a private online hangout and gaming platform for a small group of 6–10 friends.
 
-PlayTogether is temporary and not official name.
+The name Playtanchanmay is the project name.
 
 The concept combines:
 
@@ -27,7 +27,7 @@ Create a polished multiplayer gaming platform with two distinct, selectable visu
 2. **Smooth Modern** — inspired by contemporary gaming platforms and modern social applications.
 
 Both themes must share the same core brand identity, with **Purple / Lavender as the preferred primary color palette**.
-PlayTogether should feel comfortable to stay in, not just exciting to look at.
+Playtanchanmay should feel comfortable to stay in, not just exciting to look at.
 
 Prioritize visual comfort, balanced colors, gentle contrast, and readable typography. Avoid excessive neon, overly saturated colors, harsh shadows, and constant animations. The interface should feel like a cozy digital room where friends can spend several hours together.
 
@@ -35,7 +35,7 @@ The platform should support switching between these themes globally, while also 
 
 ### 2.1 Shared Brand Identity
 
-Regardless of the selected theme, maintain a recognizable PlayTogether identity.
+Regardless of the selected theme, maintain a recognizable Playtanchanmay identity.
 
 **Preferred color palette:**
 
@@ -242,7 +242,7 @@ Avoid duplicating the entire application just to support two themes.
 
 Create a platform that combines the nostalgia and personality of classic arcade games with the polish and usability of modern web applications.
 
-The two visual directions should both feel like part of the same PlayTogether brand.
+The two visual directions should both feel like part of the same Playtanchanmay brand.
 
 **Purple and lavender remain the recognizable brand identity, while the visual presentation can adapt to the website's overall theme and the personality of each individual game.**
 
@@ -252,11 +252,11 @@ Create the following main pages:
 
 ### A. Landing / Welcome Page
 
-A welcoming homepage introducing PlayTogether.
+A welcoming homepage introducing Playtanchanmay.
 
 Include:
 
-- PlayTogether logo.
+- Playtanchanmay logo.
 - A short slogan: "Your little corner of the internet to play together."
 - Enter your display name.
 - Join an existing room using a room code.
@@ -276,7 +276,7 @@ Include:
 
 **Header**
 
-- PlayTogether logo.
+- Playtanchanmay logo.
 - User avatar and display name.
 - Online friends indicator.
 - Notification icon.
