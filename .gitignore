@@ -5,3 +5,4 @@ supabase/.env
 supabase/functions/.env
 supabase/.branches
 supabase/.temp
+public/mediapipe

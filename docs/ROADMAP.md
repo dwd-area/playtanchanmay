@@ -174,3 +174,6 @@ Tiến lên + Sâm lốc on a shared card engine, hints, settings, separate Card
 - Phase 2: Bấm Độn Thần Tốc (numerology), Bà Ba Trải Bài (tarot), Bầu Cua Tôm Cá (virtual chips), Xin Xăm Không Cần Đi Chùa, Bánh Quy Phán Bậy.
 - Phase 3: Tung Xu Hỏi Trời (I Ching), Hôm Nay Trăng Tròn Hay Méo (moon phase), Hôm Nay Ai Hên Nhất (daily luck ranking).
 - Rules: real facts vs "Theo truyền thống" vs "Vui Vẻ" labelled; no health/money/death predictions; virtual chips only; birth dates stay on the device.
+
+## Gallery camera (done, needs checklist item 22)
+Live camera with colour filters (pure JS colour matrices, work on every browser), MediaPipe face filters (lazy-loaded, ~4 MB served from our own site with long cache headers), stickers and frames, all drawn in the browser. Ideas later: short video, GIF boomerang, more face filters (cat, bunny, mustache), group photo timer.

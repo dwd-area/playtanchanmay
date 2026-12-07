@@ -1,7 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Modal } from '@/components/common/Modal';
 import { useT } from '@/i18n';
 import { MAX_ALBUMS, MAX_PER_ROOM, REACTIONS, type CommentRow, type FeedItem, type ReactionSummary } from './api';
+
+// Loaded only when someone opens the camera, so the gallery stays light.
+const CameraModal = lazy(() => import('../camera/CameraModal'));
 
 export interface GalleryItem {
   id: string;
@@ -73,6 +76,7 @@ export function GalleryView(p: GalleryViewProps) {
   const { t } = useT();
   const fileInput = useRef<HTMLInputElement>(null);
   const [caption, setCaption] = useState('');
+  const [camera, setCamera] = useState(false);
   const [openId, setOpenId] = useState<string | null>(null);
   const [selecting, setSelecting] = useState(false);
   const [selected, setSelected] = useState<Set<string>>(new Set());
@@ -113,6 +117,20 @@ export function GalleryView(p: GalleryViewProps) {
           <button className="rounded-theme bg-primary px-4 py-2 text-white disabled:opacity-50" disabled={p.atLimit || p.uploading > 0} onClick={() => fileInput.current?.click()}>
             📷 {p.uploading > 0 ? t('gallery.uploading', { n: p.uploading }) : t('gallery.upload')}
           </button>
+          <button className="rounded-theme border-theme border-primary-soft px-4 py-2 disabled:opacity-50" disabled={p.atLimit || p.uploading > 0} onClick={() => setCamera(true)}>
+            📸 {t('gallery.camera')}
+          </button>
+          {camera && (
+            <Suspense fallback={null}>
+              <CameraModal
+                onClose={() => setCamera(false)}
+                onUse={(file) => {
+                  p.onUpload([file], caption);
+                  setCaption('');
+                }}
+              />
+            </Suspense>
+          )}
           <input
             ref={fileInput}
             type="file"
