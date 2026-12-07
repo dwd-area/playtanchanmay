@@ -151,6 +151,8 @@ If `supabase start` fails with "port is already allocated", an old project is st
 
 ## 3. Deploy
 
+**Step-by-step, free tier only: [docs/DEPLOY.md](docs/DEPLOY.md).** The notes below are the short version.
+
 ### 3.1 Supabase (cloud)
 
 1. Create a project at supabase.com.
@@ -169,7 +171,7 @@ If `supabase start` fails with "port is already allocated", an old project is st
    npx supabase functions deploy ai-generate
    npx supabase functions deploy butler
    ```
-5. In `supabase/functions/ai-generate/index.ts`, replace `Access-Control-Allow-Origin: '*'` with your site's domain.
+5. Set the function secret `ALLOWED_ORIGIN` to your site (e.g. `https://myapp.pages.dev`); `_shared/cors.ts` reads it.
 
 ### 3.2 Cloudflare Turnstile
 
@@ -194,7 +196,7 @@ If `supabase start` fails with "port is already allocated", an old project is st
 
 Rooms are deleted 7 days after the owner schedules it: deploy `supabase/functions/purge-rooms`, set the `PURGE_SECRET` function secret and the same GitHub secret, and `.github/workflows/purge.yml` runs it daily.
 
-Free projects pause after about a week of inactivity. Add `.github/workflows/keepalive.yml`:
+Free projects pause after about a week of inactivity. `.github/workflows/keepalive.yml` (already in the repo, must be on the default branch) pings the project every 3 days:
 
 ```yaml
 name: keepalive
@@ -210,7 +212,7 @@ jobs:
             -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" > /dev/null
 ```
 
-Add `SUPABASE_URL` and `SUPABASE_ANON_KEY` as repository secrets.
+Add `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `PURGE_SECRET` as repository secrets.
 
 ---
 
