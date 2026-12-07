@@ -35,10 +35,13 @@ export function closeFaceLandmarker(): void {
   p?.then((l) => l.close()).catch(() => {});
 }
 
-export function detectFaces(lm: FaceLandmarker, video: HTMLVideoElement, mirror: boolean): FaceAnchors[] {
-  if (video.videoWidth === 0) return [];
-  const res = lm.detectForVideo(video, performance.now());
-  const aspect = video.videoWidth / video.videoHeight;
+/** `source` is the live video or, when there is no camera, a picture picked from the device. */
+export function detectFaces(lm: FaceLandmarker, source: HTMLVideoElement | HTMLImageElement, mirror: boolean): FaceAnchors[] {
+  const sw = source instanceof HTMLVideoElement ? source.videoWidth : source.naturalWidth;
+  const sh = source instanceof HTMLVideoElement ? source.videoHeight : source.naturalHeight;
+  if (sw === 0 || sh === 0) return [];
+  const res = lm.detectForVideo(source, performance.now());
+  const aspect = sw / sh;
   const out: FaceAnchors[] = [];
   for (const mesh of res.faceLandmarks) {
     const a = faceAnchors(mesh, aspect, mirror);

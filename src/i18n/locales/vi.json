@@ -746,6 +746,8 @@
     "err_denied": "Quyền truy cập máy ảnh đã bị chặn. Hãy cho phép camera cho trang này trong cài đặt trình duyệt, hoặc dùng ứng dụng máy ảnh của điện thoại bên dưới.",
     "err_unsupported": "Trình duyệt hoặc kết nối này không mở được máy ảnh (cần HTTPS). Bạn có thể dùng ứng dụng máy ảnh của điện thoại.",
     "err_error": "Không khởi động được máy ảnh (có ứng dụng khác đang dùng?). Bạn có thể dùng ứng dụng máy ảnh của điện thoại.",
+    "tryPhoto": "Thử bộ lọc trên ảnh từ máy của tôi",
+    "otherPhoto": "Quay lại",
     "fallback": "Mở ứng dụng máy ảnh (không có bộ lọc)"
   },
   "gallery": {

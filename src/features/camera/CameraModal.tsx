@@ -43,9 +43,12 @@ export default function CameraModal({ onClose, onUse }: Props) {
   const [frame, setFrame] = useState<FrameId>('none');
   const [stickers, setStickers] = useState<Sticker[]>([]);
   const [selected, setSelected] = useState<number | null>(null);
+  // No camera (or no permission)? A picture picked from the device goes through the same filters.
+  const [picked, setPicked] = useState<HTMLImageElement | null>(null);
+  const pickInput = useRef<HTMLInputElement>(null);
   const [shot, setShot] = useState<{ blob: Blob; url: string } | null>(null);
 
-  const mirror = facing === 'user';
+  const mirror = facing === 'user' && !picked;
   // The draw loop reads the latest settings from here, so it does not restart on every change.
   const opts = useRef<RenderOpts>(null as never);
   opts.current = { filter: getFilter(filterId), faceFx, faces: [], stickers, frame, mirror, date: new Date(), selected };
@@ -111,14 +114,16 @@ export default function CameraModal({ onClose, onUse }: Props) {
 
   // Draw loop.
   useEffect(() => {
-    if (status !== 'live' || shot) return;
+    if ((status !== 'live' && !picked) || shot) return;
     let raf = 0;
     let lastDetect = 0;
     const loop = (ts: number) => {
-      const v = video.current;
+      const v: HTMLVideoElement | HTMLImageElement | null = picked ?? video.current;
       const c = canvas.current;
-      if (v && c && v.videoWidth > 0) {
-        const { w, h } = fitWithin(v.videoWidth, v.videoHeight, PREVIEW_SIDE);
+      const vw = v instanceof HTMLVideoElement ? v.videoWidth : (v?.naturalWidth ?? 0);
+      const vh = v instanceof HTMLVideoElement ? v.videoHeight : (v?.naturalHeight ?? 0);
+      if (v && c && vw > 0) {
+        const { w, h } = fitWithin(vw, vh, PREVIEW_SIDE);
         if (c.width !== w || c.height !== h) {
           c.width = w;
           c.height = h;
@@ -140,18 +145,29 @@ export default function CameraModal({ onClose, onUse }: Props) {
     };
     raf = requestAnimationFrame(loop);
     return () => cancelAnimationFrame(raf);
-  }, [status, shot]);
+  }, [status, shot, picked]);
 
   function snap() {
-    const v = video.current;
-    if (!v || v.videoWidth === 0) return;
-    const { w, h } = fitWithin(v.videoWidth, v.videoHeight, CAPTURE_SIDE);
+    const v: HTMLVideoElement | HTMLImageElement | null = picked ?? video.current;
+    const vw = v instanceof HTMLVideoElement ? v.videoWidth : (v?.naturalWidth ?? 0);
+    const vh = v instanceof HTMLVideoElement ? v.videoHeight : (v?.naturalHeight ?? 0);
+    if (!v || vw === 0) return;
+    const { w, h } = fitWithin(vw, vh, CAPTURE_SIDE);
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     renderFrame(c.getContext('2d')!, v, { ...opts.current, faces: faces.current, selected: null, date: new Date() });
     c.toBlob((b) => b && setShot({ blob: b, url: URL.createObjectURL(b) }), 'image/jpeg', 0.9);
   }
+
+  function pickPhoto(file: File) {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => setPicked(img);
+    img.onerror = () => URL.revokeObjectURL(url);
+    img.src = url;
+  }
+  useEffect(() => () => void (picked && URL.revokeObjectURL(picked.src)), [picked]);
 
   const makeFile = (blob: Blob) => new File([blob], `camera-${Date.now()}.jpg`, { type: 'image/jpeg' });
   function use() {
@@ -186,8 +202,8 @@ export default function CameraModal({ onClose, onUse }: Props) {
     setStickers((l) => moveSticker(l, drag.current!, p.x, p.y));
   }
   const sel = selected;
-  const live = status === 'live';
-  const failed = status === 'denied' || status === 'unsupported' || status === 'error';
+  const live = status === 'live' || !!picked;
+  const failed = !picked && (status === 'denied' || status === 'unsupported' || status === 'error');
 
   return (
     <Modal title={t('camera.title')} onClose={onClose}>
@@ -212,9 +228,25 @@ export default function CameraModal({ onClose, onUse }: Props) {
               }
             }}
           />
-          <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={() => fallbackInput.current?.click()}>
-            📷 {t('camera.fallback')}
-          </button>
+          <div className="flex flex-wrap gap-2">
+            <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={() => pickInput.current?.click()}>
+              🖼 {t('camera.tryPhoto')}
+            </button>
+            <button className={chip(false)} onClick={() => fallbackInput.current?.click()}>
+              📷 {t('camera.fallback')}
+            </button>
+          </div>
+          <input
+            ref={pickInput}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = '';
+              if (f) pickPhoto(f);
+            }}
+          />
         </div>
       )}
 
@@ -253,9 +285,15 @@ export default function CameraModal({ onClose, onUse }: Props) {
           ) : (
             <>
               <div className="flex items-center justify-center gap-3">
-                <button className={chip(false)} onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} aria-label={t('camera.flip')}>
-                  🔄 {t('camera.flip')}
-                </button>
+                {picked ? (
+                  <button className={chip(false)} onClick={() => setPicked(null)}>
+                    ✕ {t('camera.otherPhoto')}
+                  </button>
+                ) : (
+                  <button className={chip(false)} onClick={() => setFacing((f) => (f === 'user' ? 'environment' : 'user'))} aria-label={t('camera.flip')}>
+                    🔄 {t('camera.flip')}
+                  </button>
+                )}
                 <button className="h-14 w-14 rounded-full border-4 border-white bg-primary shadow-theme" onClick={snap} aria-label={t('camera.snap')} />
               </div>
 

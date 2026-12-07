@@ -746,6 +746,8 @@
     "err_denied": "Camera access was blocked. Allow the camera for this site in your browser settings, or use your phone's camera app below.",
     "err_unsupported": "This browser or connection cannot open the camera (it needs HTTPS). You can use your phone's camera app instead.",
     "err_error": "The camera could not start (is another app using it?). You can use your phone's camera app instead.",
+    "tryPhoto": "Try filters on a photo from my device",
+    "otherPhoto": "Back",
     "fallback": "Open camera app (no filters)"
   },
   "gallery": {
