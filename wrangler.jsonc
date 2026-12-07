@@ -1,0 +1,11 @@
+{
+  // Cloudflare Workers static-assets deploy of the built site (npm run build -> dist).
+  // "name" must match the project name in the Cloudflare dashboard.
+  "name": "playtanchanmay",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    // Any unknown address (e.g. /join/ABC123) serves index.html so the React router can handle it.
+    "not_found_handling": "single-page-application"
+  }
+}
