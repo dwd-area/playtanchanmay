@@ -75,10 +75,10 @@ export function GamePicker({ games, runningId, available, onSelect, label, icon 
                   <b className="block text-primary">{tDyn(`games.${g.id}.name`)}</b>
                   <span className="block text-sm">{tDyn(`games.${g.id}.desc`)}</span>
                   <span className="mt-1 block text-xs text-muted">
-                    {t('library.players', { min: g.minPlayers, max: g.maxPlayers })} · {t('library.minutes', { n: g.estMinutes })}
+                    {g.open ? t('games.common.everyone') : t('library.players', { min: g.minPlayers, max: g.maxPlayers })} · {t('library.minutes', { n: g.estMinutes })}
                   </span>
                   <span className="mt-2 inline-block text-xs text-primary">
-                    {running ? t('room.openGame') : t('gameLobby.open', { game: tDyn(`games.${g.id}.name`) })}
+                    {running ? t('room.openGame') : g.open ? t('games.common.enter') : t('gameLobby.open', { game: tDyn(`games.${g.id}.name`) })}
                   </span>
                 </button>
                 <div className="mt-2"><RulesButton gameId={g.id} /></div>

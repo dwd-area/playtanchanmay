@@ -156,8 +156,9 @@ function DemoGameLinks() {
   return (
     <section className="rounded-theme bg-surface p-3">
       <div className="flex flex-wrap gap-2">
-        <GamePicker games={GAMES.filter((g) => g.category !== 'card')} available={2} onSelect={(g) => nav(`/demo/games/${g.id}`)} />
+        <GamePicker games={GAMES.filter((g) => g.category !== 'card' && g.category !== 'fortune')} available={2} onSelect={(g) => nav(`/demo/games/${g.id}`)} />
         <GamePicker games={GAMES.filter((g) => g.category === 'card')} icon="🃏" label={t('room.cardGames')} available={4} onSelect={(g) => nav(`/demo/games/${g.id}`)} />
+        <GamePicker games={GAMES.filter((g) => g.category === 'fortune')} icon="🔮" label={t('room.fortuneZone')} available={4} onSelect={(g) => nav(`/demo/games/${g.id}`)} />
         <button className="rounded-theme bg-primary px-4 py-2 font-display text-white shadow-theme" onClick={() => nav('/demo/gallery')}>📷 Gallery</button>
       </div>
     </section>

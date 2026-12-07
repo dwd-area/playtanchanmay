@@ -73,6 +73,7 @@
     "chooseGame": "Chọn trò chơi",
     "gallery": "Thư viện ảnh",
     "cardGames": "Bài",
+    "fortuneZone": "Cung điện Thiên cơ",
     "deleteBanner": "Phòng sẽ bị xóa vào {date}. Hãy tải ảnh về trước đó."
   },
   "chat": {
@@ -191,7 +192,9 @@
       "spectating": "Bạn đang xem",
       "gameOver": "Kết thúc",
       "howToPlay": "Cách chơi",
-      "gotIt": "Đã hiểu"
+    "enter": "Vào",
+    "everyone": "Mọi người",
+    "gotIt": "Đã hiểu"
     },
     "tictactoe": {
       "name": "Cờ ca-rô 3×3",
@@ -510,6 +513,78 @@
         "minBet": "Cược tối thiểu",
         "maxBet": "Cược tối đa"
       }
+    },
+    "wheel": {
+      "name": "Vòng Quay Ai Bao",
+      "desc": "Ai bao, ai đi trước, ai rửa chén? Quay một vòng là xong, không ai được cãi.",
+      "rules": [
+        "Nhập các lựa chọn (mỗi dòng một cái, tối đa 16), hoặc dùng mẫu có sẵn, hoặc tên mọi người trong phòng.",
+        "Ai cũng bấm Quay được; cả phòng thấy cùng một kết quả.",
+        "Chỉ để Vui Vẻ: kết quả không quyết định gì thật, và ai cũng có thể quay lại."
+      ]
+    },
+    "straw": {
+      "name": "Rút Tăm Chịu Trận",
+      "desc": "Ai rút trúng cây tăm ngắn thì chịu phạt (hiền lành thôi).",
+      "rules": [
+        "Chọn số tăm (2–12). Có một cây ngắn được giấu kín.",
+        "Mỗi người rút một cây. Khi rút hết, cây ngắn được lật ra.",
+        "Người thua nhận một hình phạt nhẹ nhàng (Vui Vẻ). Không ép làm gì xấu hổ, ai muốn bỏ qua cũng được."
+      ]
+    },
+    "ball": {
+      "name": "Quả Cầu Biết Tuốt",
+      "desc": "Hỏi một câu có/không, quả cầu trả lời đầy bí ẩn.",
+      "rules": [
+        "Gõ một câu hỏi có/không rồi bấm Hỏi.",
+        "Quả cầu chọn một trong 20 câu trả lời, cả phòng thấy giống nhau.",
+        "Chỉ để Vui Vẻ: đừng quyết định chuyện quan trọng bằng nó."
+      ]
+    },
+    "lixi": {
+      "name": "Thần Tài Gõ Cửa",
+      "desc": "Chia xu ảo vào các bao lì xì, mỗi người mở một bao xem hên xui.",
+      "rules": [
+        "Chọn tổng số xu ảo (không phải tiền thật) và số bao lì xì.",
+        "Số xu được chia ngẫu nhiên như các ứng dụng lì xì: mỗi bao ít nhất 1 và tổng bằng đúng số đã chọn.",
+        "Mỗi người mở một bao. Cuối cùng hiện người hên nhất và người ít nhất, chỉ để Vui Vẻ."
+      ]
+    },
+    "daily": {
+      "name": "Thầy Bói Xem Hôm Nay",
+      "desc": "Lời phán vui trong ngày, kèm ngày âm lịch, can chi và giờ hoàng đạo thật.",
+      "rules": [
+        "Lời phán được tạo từ tài khoản của bạn và ngày hôm nay: cả ngày không đổi, tải lại cũng vậy.",
+        "Lời phán chỉ để Vui Vẻ. Ngày âm, can chi của ngày và giờ hoàng đạo là dữ kiện lịch thật, nêu theo truyền thống.",
+        "Bấm Khoe để vào bảng xếp hạng hên hôm nay. Chỉ chia sẻ tổng số sao."
+      ]
+    },
+    "zodiac": {
+      "name": "Sao Nào Là Sao Của Tui?",
+      "desc": "Tra cung hoàng đạo của bạn: nguyên tố, tính chất và hành tinh chủ quản.",
+      "rules": [
+        "Nhập ngày sinh. Ngày sinh chỉ nằm trên máy bạn.",
+        "Cung được tra theo bảng ngày chuẩn. Nguyên tố, tính chất và hành tinh chủ quản là chiêm tinh truyền thống, không phải khoa học.",
+        "Bấm Khoe để chỉ cho phòng thấy cung của bạn."
+      ]
+    },
+    "chinese": {
+      "name": "Tuổi Gì Mà Ngầu Vậy?",
+      "desc": "Con giáp, năm Can Chi và mệnh (nạp âm) của bạn.",
+      "rules": [
+        "Nhập ngày sinh dương lịch. Ngày sinh chỉ nằm trên máy bạn.",
+        "Ngày được đổi sang âm lịch (múi giờ UTC+7), nên người sinh tháng 1, tháng 2 dương có thể thuộc năm trước.",
+        "Bạn nhận năm Can Chi, con giáp và mệnh nạp âm, nêu theo truyền thống. Bấm Khoe để chỉ chia sẻ kết quả."
+      ]
+    },
+    "duyen": {
+      "name": "Duyên Hay Nợ?",
+      "desc": "So hai người bạn: cung, con giáp, ngũ hành, kèm điểm hợp cạ cho vui.",
+      "rules": [
+        "Mỗi người tham gia bằng ngày sinh của mình; chỉ cung, con giáp và nạp âm được chia sẻ.",
+        "Chọn hai người để so. Các quan hệ (tam hợp, lục hợp, xung, sinh, khắc) lấy theo truyền thống.",
+        "Phần trăm chỉ là trò chơi (Vui Vẻ) và không bao giờ dưới 15%."
+      ]
     },
     "poker": {
       "name": "Poker",

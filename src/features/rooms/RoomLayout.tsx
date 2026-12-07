@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import type { GameOptions } from '@/games/types';
-import { applyLobby, openLobby, pruneLobby, type GameSession, type LobbyOp } from '@/games/lobby';
+import { applyLobby, openLobby, openTable, pruneLobby, type GameSession, type LobbyOp } from '@/games/lobby';
 import { Outlet, useNavigate, useParams } from 'react-router-dom';
 import { supabase } from '@/lib/supabase';
 import { amIMember, joinRoom, type RoomRow } from '@/features/rooms/api';
@@ -149,7 +149,7 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
 
   const pick = (id: string | null, options?: GameOptions) => {
     const g = id ? getGame(id) : null;
-    const next = id && g ? openLobby(g, me.id, options) : null;
+    const next = id && g ? (g.open ? openTable(g, options) : openLobby(g, me.id, options)) : null;
     lastGame.current = next?.id ?? null;
     sessionRef.current = next;
     setSession(next);

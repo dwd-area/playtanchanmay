@@ -168,3 +168,9 @@ Undercover game (hints by speech, vote, Mr. White), 🎤 in chat. Next: backend 
 
 ## Card games (done)
 Tiến lên + Sâm lốc on a shared card engine, hints, settings, separate Card games button. Next: 3 lá, Phỏm, Mậu binh, AI referee (illegal-move judging), AI hints with Gemini.
+
+## Cung điện Thiên cơ (fortune zone)
+- Phase 1 (done, needs `npm run check` + checklist item 21): Vòng Quay Ai Bao, Rút Tăm Chịu Trận, Quả Cầu Biết Tuốt, Thần Tài Gõ Cửa, Thầy Bói Xem Hôm Nay, Sao Nào Là Sao Của Tui?, Tuổi Gì Mà Ngầu Vậy?, Duyên Hay Nợ?
+- Phase 2: Bấm Độn Thần Tốc (numerology), Bà Ba Trải Bài (tarot), Bầu Cua Tôm Cá (virtual chips), Xin Xăm Không Cần Đi Chùa, Bánh Quy Phán Bậy.
+- Phase 3: Tung Xu Hỏi Trời (I Ching), Hôm Nay Trăng Tròn Hay Méo (moon phase), Hôm Nay Ai Hên Nhất (daily luck ranking).
+- Rules: real facts vs "Theo truyền thống" vs "Vui Vẻ" labelled; no health/money/death predictions; virtual chips only; birth dates stay on the device.

@@ -8,7 +8,15 @@ import { tienlen } from './tienlen';
 import { samloc } from './samloc';
 import { baicao } from './baicao';
 import { poker } from './poker';
+import { wheel } from './wheel';
+import { straw } from './straw';
+import { ball } from './ball';
+import { lixi } from './lixi';
+import { daily } from './daily';
+import { zodiac } from './zodiac';
+import { chinese } from './chinese';
+import { duyen } from './duyen';
 
 // Add new games here, one line each.
-export const GAMES: GameModule[] = [tictactoe, connect4, draw, jigsaw, undercover, tienlen, samloc, baicao, poker];
+export const GAMES: GameModule[] = [tictactoe, connect4, draw, jigsaw, undercover, tienlen, samloc, baicao, poker, wheel, straw, ball, lixi, daily, zodiac, chinese, duyen];
 export const getGame = (id: string) => GAMES.find((g) => g.id === id);

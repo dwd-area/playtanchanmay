@@ -66,7 +66,7 @@ export default function GamePage() {
                 <GameOptionsForm game={game} value={opts ?? defaultOptions(game)} onChange={setOpts} />
               </div>
               <button className="rounded-theme bg-primary px-4 py-2 text-white" onClick={() => pick(game.id, opts ?? defaultOptions(game))}>
-                {t('gameLobby.open', { game: title })}
+                {game.open ? t('games.common.enter') : t('gameLobby.open', { game: title })}
               </button>
             </div>
           )}
@@ -82,7 +82,7 @@ export default function GamePage() {
         </main>
 
         <aside className="space-y-3 rounded-theme bg-surface p-3">
-          {active && !active.lobby && (
+          {active && !active.lobby && players.length > 0 && (
             <div>
               <h3 className="font-display text-sm text-primary">{t('room.players')}</h3>
               <ul>

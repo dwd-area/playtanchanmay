@@ -20,6 +20,13 @@ export const openLobby = (game: GameModule, host: string, options?: GameOptions)
   ...(options ? { options } : {}),
 });
 
+/** An open table (see GameModule.open): running at once, nobody is seated. */
+export const openTable = (game: GameModule, options?: GameOptions): GameSession => ({
+  id: game.id,
+  seats: [],
+  ...(options ? { options } : {}),
+});
+
 /** Pure. Returns the same object when nothing changes. */
 export function applyLobby(s: GameSession, op: LobbyOp, userId: string, game: Pick<GameModule, 'minPlayers' | 'maxPlayers'>): GameSession {
   if (!s.lobby) return s;

@@ -26,7 +26,7 @@ export type GameOptions = Record<string, string | number>;
 export interface GameModule<S = any, A = any> {
   id: string;
   name: string;
-  category: 'board' | 'puzzle' | 'card' | 'drawing' | 'trivia' | 'party' | 'social';
+  category: 'board' | 'puzzle' | 'card' | 'drawing' | 'trivia' | 'party' | 'social' | 'fortune';
   minPlayers: number;
   maxPlayers: number;
   estMinutes: number;
@@ -34,6 +34,8 @@ export interface GameModule<S = any, A = any> {
   demoSeats?: number;
   /** Optional server-side AI persona id (see supabase/functions/_shared/personas.ts). Never a prompt. */
   aiPersona?: string;
+  /** An open table: no waiting lobby and no fixed seats. Anyone in the room can act at any time (fortune tools). */
+  open?: boolean;
   defaultTheme: ThemeName | 'inherit';
   /** Settings shown before the game starts (time limits, modes, …). */
   options?: GameOptionDef[];

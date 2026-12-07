@@ -73,6 +73,7 @@
     "chooseGame": "Choose a game",
     "gallery": "Gallery",
     "cardGames": "Card games",
+    "fortuneZone": "Cung điện Thiên cơ",
     "deleteBanner": "This room will be deleted on {date}. Save your photos before then."
   },
   "chat": {
@@ -191,7 +192,9 @@
       "spectating": "You're watching",
       "gameOver": "Game over",
       "howToPlay": "How to play",
-      "gotIt": "Got it"
+    "enter": "Enter",
+    "everyone": "Everyone",
+    "gotIt": "Got it"
     },
     "tictactoe": {
       "name": "Tic-Tac-Toe",
@@ -510,6 +513,78 @@
         "minBet": "Minimum bet",
         "maxBet": "Maximum bet"
       }
+    },
+    "wheel": {
+      "name": "Vòng Quay Ai Bao",
+      "desc": "Who pays? Who goes first? Spin the wheel and let fate (and a bit of fun) decide.",
+      "rules": [
+        "Add your options (one per line, up to 16) or use a preset or everyone in the room.",
+        "Anyone can press Spin; the whole room sees the same result.",
+        "Just for fun (Vui Vẻ): the result decides nothing real, and everyone can spin again."
+      ]
+    },
+    "straw": {
+      "name": "Short straw",
+      "desc": "One straw is short. Whoever draws it takes a silly forfeit.",
+      "rules": [
+        "Pick how many straws (2–12). One is secretly short.",
+        "Each person draws one straw. When all are drawn, the short one is revealed.",
+        "The loser gets a mild forfeit (Vui Vẻ). Nothing embarrassing is required: skip it if you like."
+      ]
+    },
+    "ball": {
+      "name": "Know-it-all ball",
+      "desc": "Ask a yes/no question; the ball answers with a classic reply.",
+      "rules": [
+        "Type a yes/no question and press Ask.",
+        "The ball picks one of 20 answers (10 yes-ish, 5 maybe, 5 no-ish), the same for everyone in the room.",
+        "Just for fun (Vui Vẻ): do not decide anything important with it."
+      ]
+    },
+    "lixi": {
+      "name": "Lucky money",
+      "desc": "Split a pot of virtual xu into red envelopes and open one each.",
+      "rules": [
+        "Set the total (virtual xu, not real money) and the number of envelopes.",
+        "The total is split randomly like red-packet apps: every envelope has at least 1 and they add up to the total.",
+        "Everyone opens one envelope. At the end the luckiest and smallest are shown, all in good fun (Vui Vẻ)."
+      ]
+    },
+    "daily": {
+      "name": "Fortune teller of the day",
+      "desc": "A funny daily reading, plus the real lunar date, day name and auspicious hours.",
+      "rules": [
+        "Your reading is generated from your account and today's date: it is the same all day, refreshing does not change it.",
+        "The reading is Vui Vẻ (for fun). The lunar date, day Can Chi and auspicious hours are real calendar facts, shown as tradition.",
+        "Press Share to join today's luck ranking. Only the star total is shared."
+      ]
+    },
+    "zodiac": {
+      "name": "Western zodiac",
+      "desc": "Find your Western sign, its element, modality and ruling planet.",
+      "rules": [
+        "Enter your birth date. It stays on your device.",
+        "Your sign comes from the standard date table. The element, modality and ruler are traditional astrology, not science.",
+        "Press Share to show only your sign to the room."
+      ]
+    },
+    "chinese": {
+      "name": "Zodiac animal",
+      "desc": "Your Chinese/Vietnamese zodiac animal, Can Chi year and mệnh.",
+      "rules": [
+        "Enter your birth date (solar). It stays on your device.",
+        "The date is converted to the lunar calendar (UTC+7), so January and February births may belong to the previous year.",
+        "You get your Can Chi year, animal and nạp âm mệnh, all shown as tradition. Press Share to show only the result."
+      ]
+    },
+    "duyen": {
+      "name": "Fate or debt?",
+      "desc": "Compare two friends: signs, animals and elements, plus a playful match score.",
+      "rules": [
+        "Everyone joins with their own birth date; only the derived sign, animal and nạp âm are shared.",
+        "Pick two people to compare. The relations (tam hợp, lục hợp, xung, sinh, khắc) come from tradition.",
+        "The percentage is a game (Vui Vẻ) and never goes below 15%."
+      ]
     },
     "poker": {
       "name": "Poker",
