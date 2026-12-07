@@ -1,6 +1,6 @@
 {
   "app": {
-    "tagline": "Góc nhỏ trên mạng để cùng nhau chơi.",
+    "tagline": "Chỗ nhảy múa thoải mái đê.",
     "close": "Đóng"
   },
   "settings": {
@@ -15,8 +15,8 @@
     "createRoom": "Tạo phòng",
     "join": "Vào",
     "roomCodePlaceholder": "Mã phòng",
-    "pickAvatar": "Chọn bạn đồng hành",
-    "pickColor": "Chọn màu của bạn",
+    "pickAvatar": "Chọn avatar",
+    "pickColor": "Chọn màu",
     "roomNameDefault": "Phòng của {name}",
     "invited": "Bạn được mời vào phòng {code}. Nhập tên rồi bấm Tham gia.",
     "roomNamePlaceholder": "Tên phòng (không bắt buộc)",
@@ -39,7 +39,7 @@
     "empty": "Chưa có phòng nào."
   },
   "library": {
-    "title": "Thư viện trò chơi",
+    "title": "Lâu đài trò chơi",
     "players": "{min}-{max} người chơi",
     "minutes": "~{n} phút"
   },
@@ -71,8 +71,8 @@
     "unknownGame": "Không có trò chơi này.",
     "players": "Người chơi",
     "chooseGame": "Chọn trò chơi",
-    "gallery": "Thư viện ảnh",
-    "cardGames": "Bài",
+    "gallery": "Ảnh ót",
+    "cardGames": "Thần bài",
     "fortuneZone": "Cung điện Thiên cơ",
     "deleteBanner": "Phòng sẽ bị xóa vào {date}. Hãy tải ảnh về trước đó."
   },

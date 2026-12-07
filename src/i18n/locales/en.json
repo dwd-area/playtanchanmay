@@ -1,6 +1,6 @@
 {
   "app": {
-    "tagline": "Your little corner of the internet to play together.",
+    "tagline": "Dancing in the area.",
     "close": "Close"
   },
   "settings": {
@@ -39,7 +39,7 @@
     "empty": "No rooms yet."
   },
   "library": {
-    "title": "Game library",
+    "title": "Game Palace",
     "players": "{min}-{max} players",
     "minutes": "~{n} min"
   },
