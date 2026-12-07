@@ -73,7 +73,7 @@
     "chooseGame": "Choose a game",
     "gallery": "Gallery",
     "cardGames": "Card games",
-    "fortuneZone": "Cung điện Thiên cơ",
+    "fortuneZone": "Palace of Fate",
     "deleteBanner": "This room will be deleted on {date}. Save your photos before then."
   },
   "chat": {
@@ -515,12 +515,12 @@
       }
     },
     "wheel": {
-      "name": "Vòng Quay Ai Bao",
+      "name": "Who-Pays Wheel",
       "desc": "Who pays? Who goes first? Spin the wheel and let fate (and a bit of fun) decide.",
       "rules": [
         "Add your options (one per line, up to 16) or use a preset or everyone in the room.",
         "Anyone can press Spin; the whole room sees the same result.",
-        "Just for fun (Vui Vẻ): the result decides nothing real, and everyone can spin again."
+        "Just for fun: the result decides nothing real, and everyone can spin again."
       ]
     },
     "straw": {
@@ -529,7 +529,7 @@
       "rules": [
         "Pick how many straws (2–12). One is secretly short.",
         "Each person draws one straw. When all are drawn, the short one is revealed.",
-        "The loser gets a mild forfeit (Vui Vẻ). Nothing embarrassing is required: skip it if you like."
+        "The loser gets a mild forfeit. Nothing embarrassing is required: skip it if you like."
       ]
     },
     "ball": {
@@ -538,7 +538,7 @@
       "rules": [
         "Type a yes/no question and press Ask.",
         "The ball picks one of 20 answers (10 yes-ish, 5 maybe, 5 no-ish), the same for everyone in the room.",
-        "Just for fun (Vui Vẻ): do not decide anything important with it."
+        "Just for fun: do not decide anything important with it."
       ]
     },
     "lixi": {
@@ -547,7 +547,7 @@
       "rules": [
         "Set the total (virtual xu, not real money) and the number of envelopes.",
         "The total is split randomly like red-packet apps: every envelope has at least 1 and they add up to the total.",
-        "Everyone opens one envelope. At the end the luckiest and smallest are shown, all in good fun (Vui Vẻ)."
+        "Everyone opens one envelope. At the end the luckiest and smallest are shown, all in good fun."
       ]
     },
     "daily": {
@@ -555,7 +555,7 @@
       "desc": "A funny daily reading, plus the real lunar date, day name and auspicious hours.",
       "rules": [
         "Your reading is generated from your account and today's date: it is the same all day, refreshing does not change it.",
-        "The reading is Vui Vẻ (for fun). The lunar date, day Can Chi and auspicious hours are real calendar facts, shown as tradition.",
+        "The reading is just for fun. The lunar date, day Can Chi and auspicious hours are real calendar facts, shown as tradition.",
         "Press Share to join today's luck ranking. Only the star total is shared."
       ]
     },
@@ -583,7 +583,7 @@
       "rules": [
         "Everyone joins with their own birth date; only the derived sign, animal and nạp âm are shared.",
         "Pick two people to compare. The relations (tam hợp, lục hợp, xung, sinh, khắc) come from tradition.",
-        "The percentage is a game (Vui Vẻ) and never goes below 15%."
+        "The percentage is a game and never goes below 15%."
       ]
     },
     "poker": {

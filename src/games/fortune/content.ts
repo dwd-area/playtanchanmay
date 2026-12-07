@@ -2,9 +2,9 @@
 // Lists are indexed by the numbers the code picks (sign 0-11, Chi 0-11, ...): keep the order and the lengths.
 
 const en = {
-  banner: 'Just for fun (Vui Vẻ). Traditions are shown as tradition, not as prediction. Nothing here is advice.',
+  banner: 'Just for fun. Traditions are shown as tradition, not as prediction. Nothing here is advice.',
   tagTradition: 'Traditional',
-  tagFun: 'Vui Vẻ',
+  tagFun: 'Just for fun',
   share: 'Show the room',
   shared: 'Shared with the room',
   unit: 'xu',
@@ -189,7 +189,7 @@ const en = {
     pick: 'Your birth date',
     year: 'Lunar year',
     animal: 'Zodiac animal',
-    nap: 'Mệnh (nạp âm)',
+    nap: 'Life element (nạp âm)',
     element: 'Element',
     traits: 'Traditional traits',
     lunarNote: 'The lunar year changes at Tết, so January and February births can belong to the previous animal.',
@@ -228,8 +228,8 @@ const en = {
     b: 'Second person',
     score: '{n}% match',
     sign: 'Western signs',
-    chi: 'Con giáp',
-    element: 'Mệnh (ngũ hành)',
+    chi: 'Zodiac animal',
+    element: 'Element (ngũ hành)',
     top: 'Best pair in the room',
     bands: ['Oan gia ngõ hẹp (a lively pair!)', 'Bình thường như cân đường (an easy pair)', 'Hợp cạ (good company)', 'Duyên trời định (a lucky pair)'],
     signRel: { same: 'Same element: you speak the same language.', match: 'Classic match of elements.', none: 'Different elements: more to learn from each other.' } as Record<string, string>,
