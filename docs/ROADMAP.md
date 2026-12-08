@@ -183,3 +183,16 @@ Live camera with colour filters (pure JS colour matrices, work on every browser)
 - [ ] Add AI keys (Gemini/Groq) so the Butler and game AI work online.
 - [ ] Skip builds for non-site changes: Cloudflare → Settings → Build → Build watch paths → Exclude `docs/*`, `supabase/*`, `.github/*`, `*.md`.
 - [ ] Workflow: edit on `dev`; merge into `feature/hangout-i18n` to publish (that branch is the live site).
+
+## Where we stopped (2026-12-08)
+Live: https://playtanchanmay.dwd-area.workers.dev (Cloudflare Workers static site from `feature/hangout-i18n`; Supabase cloud project; test Turnstile key). Edit on `dev`, see `docs/WORKFLOW.md`.
+
+Built: rooms (invite links, custom keys, settings, delayed delete), chat, gallery (+ camera with filters), games (board, drawing, jigsaw, undercover), card games (Tiến lên, Sâm lốc, bài cào, poker), fortune zone Phase 1 (8 tools), AI provider adapter, deploy pipeline.
+
+Parked ideas, none started:
+- Location per user (typed city or opt-in rounded browser location; list with local time/weather or a map). Decide scope first.
+- Fortune zone Phase 2 and 3 (see above); more card games (Phỏm, Mậu binh, Xì dách); Tiến lên penalties (thối, cóng).
+- Camera extras: short video, more face filters, group-photo timer.
+- Sounds and small animations; final mobile layout pass; accessibility check.
+
+Still to do before wide sharing: real Turnstile, AI keys (checklist above). Testing: `docs/TEST_CHECKLIST.md` rounds 2 and later are not fully done.
