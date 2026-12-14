@@ -2,7 +2,9 @@
 
 Private multiplayer hangout and games platform for 6–10 friends.
 
-**Stack:** React + TypeScript + Vite + Tailwind · Supabase (Postgres, Anonymous Auth, Realtime, Storage, Edge Functions) · Cloudflare Turnstile (CAPTCHA) · Gemini API (via Edge Function) · Cloudflare Pages (hosting)
+**Live site:** https://playtanchanmay.dwd-area.workers.dev
+
+**Stack:** React + TypeScript + Vite + Tailwind · Supabase (Postgres, Anonymous Auth, Realtime, Storage, Edge Functions) · Cloudflare Turnstile (CAPTCHA) · Gemini API (via Edge Function) · Cloudflare Workers static assets (hosting)
 
 ---
 
