@@ -897,13 +897,18 @@
     "result": "How it will look",
     "zoom": "Zoom",
     "effect": "Effect",
-    "chibi": "Chibi (big head)",
+    "chibi": "Chibi (AI drawing)",
     "plain": "Plain",
-    "jiggle": "Jiggle head",
     "useThis": "Use this avatar",
     "saving": "Saving…",
     "noCamera": "Could not open the camera. Allow camera access, or choose a photo instead.",
     "badImage": "That file is not a usable image.",
-    "uploadFailed": "Could not save the picture. Try again."
+    "uploadFailed": "Could not save the picture. Try again.",
+    "makeChibi": "Make my chibi",
+    "making": "Drawing… (about 10 s)",
+    "makeAgain": "Draw another",
+    "chibiHint": "An AI redraws your photo as a chibi. Each try gives a different drawing, and you have a few tries a day.",
+    "chibiLimit": "You used today's chibi tries. Try again tomorrow, or use Plain.",
+    "chibiFailed": "The chibi artist is unavailable right now. Try again later, or use Plain."
   }
 }

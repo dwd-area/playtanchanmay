@@ -897,13 +897,18 @@
     "result": "Kết quả",
     "zoom": "Thu phóng",
     "effect": "Hiệu ứng",
-    "chibi": "Chibi (đầu to)",
+    "chibi": "Chibi (AI vẽ)",
     "plain": "Giữ nguyên",
-    "jiggle": "Đầu lắc lư",
     "useThis": "Dùng avatar này",
     "saving": "Đang lưu…",
     "noCamera": "Không mở được camera. Hãy cho phép dùng camera, hoặc chọn một ảnh.",
     "badImage": "Tệp này không phải ảnh dùng được.",
-    "uploadFailed": "Không lưu được ảnh. Hãy thử lại."
+    "uploadFailed": "Không lưu được ảnh. Hãy thử lại.",
+    "makeChibi": "Vẽ chibi cho tôi",
+    "making": "Đang vẽ… (khoảng 10 giây)",
+    "makeAgain": "Vẽ lại",
+    "chibiHint": "AI vẽ lại ảnh của bạn thành chibi. Mỗi lần ra một bức khác nhau, và mỗi ngày chỉ có vài lượt.",
+    "chibiLimit": "Bạn đã dùng hết lượt chibi hôm nay. Mai thử lại, hoặc chọn Giữ nguyên.",
+    "chibiFailed": "Họa sĩ chibi đang bận. Thử lại sau, hoặc chọn Giữ nguyên."
   }
 }

@@ -13,7 +13,6 @@ import { toBlob } from './render';
 interface Props {
   userId: string;
   avatar: string;
-  colorIdx: number;
   onChange: (avatar: string) => void;
   onClose: () => void;
 }
@@ -21,7 +20,7 @@ interface Props {
 type Tab = 'animals' | 'friends' | 'selfie';
 
 /** Change your avatar from inside a room. Your own choice always wins over the name-based default. */
-export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Props) {
+export function AvatarEditor({ userId, avatar, onChange, onClose }: Props) {
   const { t, tDyn } = useT();
   const [tab, setTab] = useState<Tab>('animals');
   const [busy, setBusy] = useState(false);
@@ -29,8 +28,7 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
   const current = parseAvatar(avatar);
   const [friend, setFriend] = useState(current.kind === 'member' ? current.key : '');
   const [chibi, setChibi] = useState(current.kind === 'member' ? current.chibi : false);
-  const [jiggle, setJiggle] = useState(current.kind === 'member' ? current.jiggle : false);
-  const friendAvatar = friend ? memberAvatar(friend, { chibi, jiggle }) : '';
+  const friendAvatar = friend ? memberAvatar(friend, { chibi }) : '';
 
   async function apply(next: string) {
     setErr('');
@@ -44,7 +42,7 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
     return true;
   }
 
-  async function saveSelfie(canvas: HTMLCanvasElement, jiggle: boolean) {
+  async function saveSelfie(canvas: HTMLCanvasElement) {
     setBusy(true);
     setErr('');
     try {
@@ -53,7 +51,7 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
       const up = await supabase.storage.from(AVATAR_BUCKET).upload(path, blob, { contentType: blob.type, cacheControl: '3600' });
       if (up.error) throw up.error;
       const old = current.kind === 'custom' ? current.path : null;
-      if (await apply(customAvatar(path, jiggle))) {
+      if (await apply(customAvatar(path))) {
         if (old && old !== path) void supabase.storage.from(AVATAR_BUCKET).remove([old]); // keep storage small
         onClose();
       } else {
@@ -131,11 +129,7 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
               <input type="checkbox" checked={chibi} onChange={(e) => setChibi(e.target.checked)} />
               {t('avatarEditor.chibi')}
             </label>
-            <label className="flex items-center gap-1">
-              <input type="checkbox" checked={jiggle} onChange={(e) => setJiggle(e.target.checked)} />
-              {t('avatarEditor.jiggle')}
-            </label>
-            {friend && <AvatarFace avatar={friendAvatar} compact={false} colorIdx={colorIdx} />}
+            {friend && <AvatarFace avatar={friendAvatar} compact={false} />}
             <button
               type="button"
               disabled={!friend}
@@ -146,7 +140,7 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
             </button>
           </div>
         )}
-        {tab === 'selfie' && <SelfieEditor colorIdx={colorIdx} busy={busy} onSave={saveSelfie} />}
+        {tab === 'selfie' && <SelfieEditor busy={busy} onSave={saveSelfie} />}
         {err && <p role="alert" className="text-sm text-accent">{err}</p>}
       </div>
     </Modal>

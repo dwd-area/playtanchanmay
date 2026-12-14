@@ -114,6 +114,7 @@ npx supabase functions deploy ai-generate
   ```
   Expected: `{"purged":0}`. `forbidden` means the secret differs from the one you set.
 - The Butler and game AI say "resting" until you add AI keys. Later: `npx supabase secrets set AI_PROVIDERS=gemini,groq GEMINI_API_KEY=... GEMINI_MODEL=... GROQ_API_KEY=... GROQ_MODEL=...` (see `supabase/functions/.env.example`).
+- Chibi avatars (free AI drawing): needs a Cloudflare account on the **Workers Free** plan (10,000 neurons a day, about 300 drawings; on a paid plan extra use is billed). Create an API token with the **Workers AI** permission, then run `npx supabase secrets set CLOUDFLARE_ACCOUNT_ID=... CLOUDFLARE_API_TOKEN=...` and `npx supabase functions deploy avatar-chibi`. Without it the Chibi button says the artist is unavailable. To draw the friends' chibi pictures once: `node scripts/make-chibi.mjs` (see the top of that file).
 
 ## 5. GitHub Actions (stay awake, delete old rooms)
 

@@ -1,19 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
 import { useT } from '@/i18n';
-import { clampCrop, drawCrop, OUT, renderAvatar, type Crop, type Effect } from './render';
+import { supabase } from '@/lib/supabase';
+import { clampCrop, drawCrop, OUT, renderAvatar, type Crop } from './render';
 
 const VIEW = 240; // size of the crop box on screen
 
+const SEND = 384; // the model accepts reference pictures under 512 px
+
+type Effect = 'none' | 'chibi';
+
 interface Props {
-  colorIdx: number;
   busy: boolean;
-  onSave: (canvas: HTMLCanvasElement, jiggle: boolean) => void;
+  onSave: (canvas: HTMLCanvasElement) => void;
 }
 
 type Source = { img: CanvasImageSource; w: number; h: number };
 
-/** Take or pick a photo, drag and zoom to crop it, choose chibi or plain, optionally jiggle. */
-export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
+/** Take or pick a photo, drag and zoom to crop it, choose plain or an AI chibi drawing. */
+export function SelfieEditor({ busy, onSave }: Props) {
   const { t } = useT();
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -22,8 +26,9 @@ export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
   const [live, setLive] = useState(false);
   const [src, setSrc] = useState<Source | null>(null);
   const [c, setC] = useState<Crop>({ zoom: 1, ox: 0, oy: 0 });
-  const [effect, setEffect] = useState<Effect>('chibi');
-  const [jiggle, setJiggle] = useState(true);
+  const [effect, setEffect] = useState<Effect>('none');
+  const [chibi, setChibi] = useState<HTMLImageElement | null>(null); // the AI drawing, once made
+  const [making, setMaking] = useState(false);
   const [err, setErr] = useState('');
   const drag = useRef<{ x: number; y: number; ox: number; oy: number } | null>(null);
 
@@ -90,6 +95,8 @@ export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
     im.src = url;
   }
 
+  useEffect(() => setChibi(null), [src]);
+
   // Redraw the crop box and the result preview whenever something changes.
   useEffect(() => {
     if (!src || !crop.current || !preview.current) return;
@@ -99,11 +106,11 @@ export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
     const cctx = crop.current.getContext('2d')!;
     cctx.clearRect(0, 0, VIEW, VIEW);
     cctx.drawImage(sq, 0, 0, VIEW, VIEW);
-    const out = renderAvatar(sq, effect, colorIdx);
+    const out = renderAvatar(effect === 'chibi' && chibi ? chibi : sq);
     const pctx = preview.current.getContext('2d')!;
     pctx.clearRect(0, 0, 96, 96);
     pctx.drawImage(out, 0, 0, 96, 96);
-  }, [src, c, effect, colorIdx]);
+  }, [src, c, effect, chibi]);
 
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -111,12 +118,42 @@ export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
     setC(clampCrop({ ...c, ox: d.ox + (e.clientX - d.x) / VIEW, oy: d.oy + (e.clientY - d.y) / VIEW }, src));
   };
 
+  const squareOf = (size: number) => {
+    const sq = document.createElement('canvas');
+    sq.width = sq.height = size;
+    drawCrop(sq.getContext('2d')!, src!.img, src!, c, size);
+    return sq;
+  };
+
+  /** Sends the cropped photo to the chibi service (free AI, a few tries a day) and shows the drawing it sends back. */
+  async function makeChibi() {
+    if (!src) return;
+    setErr('');
+    setMaking(true);
+    try {
+      const jpeg = squareOf(SEND).toDataURL('image/jpeg', 0.85).split(',')[1];
+      const { data, error } = await supabase.functions.invoke('avatar-chibi', { body: { image: jpeg } });
+      if (error) {
+        const status = (error as { context?: Response }).context?.status;
+        throw new Error(status === 429 ? 'limit' : 'fail');
+      }
+      const img = new Image();
+      await new Promise<void>((ok, bad) => {
+        img.onload = () => ok();
+        img.onerror = () => bad(new Error('fail'));
+        img.src = `data:image/png;base64,${data.image}`;
+      });
+      setChibi(img);
+    } catch (e) {
+      setErr(t((e as Error).message === 'limit' ? 'avatarEditor.chibiLimit' : 'avatarEditor.chibiFailed'));
+    } finally {
+      setMaking(false);
+    }
+  }
+
   function save() {
     if (!src) return;
-    const sq = document.createElement('canvas');
-    sq.width = sq.height = OUT;
-    drawCrop(sq.getContext('2d')!, src.img, src, c, OUT);
-    onSave(renderAvatar(sq, effect, colorIdx), jiggle);
+    onSave(renderAvatar(effect === 'chibi' && chibi ? chibi : squareOf(OUT)));
   }
 
   const btn = 'rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm';
@@ -169,7 +206,7 @@ export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
             </div>
             <div className="space-y-2">
               <p className="text-sm text-muted">{t('avatarEditor.result')}</p>
-              <canvas ref={preview} width={96} height={96} className={jiggle ? 'pt-jiggle' : ''} />
+              <canvas ref={preview} width={96} height={96} className="pt-jiggle" />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -184,19 +221,23 @@ export function SelfieEditor({ colorIdx, busy, onSave }: Props) {
             />
           </label>
           <div className="flex flex-wrap items-center gap-3 text-sm" role="radiogroup" aria-label={t('avatarEditor.effect')}>
-            {(['chibi', 'none'] as Effect[]).map((e) => (
+            {(['none', 'chibi'] as Effect[]).map((e) => (
               <label key={e} className="flex items-center gap-1">
                 <input type="radio" name="avatar-effect" checked={effect === e} onChange={() => setEffect(e)} />
                 {t(e === 'chibi' ? 'avatarEditor.chibi' : 'avatarEditor.plain')}
               </label>
             ))}
-            <label className="flex items-center gap-1">
-              <input type="checkbox" checked={jiggle} onChange={(e) => setJiggle(e.target.checked)} />
-              {t('avatarEditor.jiggle')}
-            </label>
           </div>
+          {effect === 'chibi' && (
+            <div className="space-y-1">
+              <button type="button" className={btn} disabled={making || busy} onClick={makeChibi}>
+                {making ? t('avatarEditor.making') : chibi ? t('avatarEditor.makeAgain') : t('avatarEditor.makeChibi')}
+              </button>
+              <p className="text-xs text-muted">{t('avatarEditor.chibiHint')}</p>
+            </div>
+          )}
           <div className="flex gap-2">
-            <button type="button" className={`${btn} bg-primary text-white`} disabled={busy} onClick={save}>
+            <button type="button" className={`${btn} bg-primary text-white`} disabled={busy || making || (effect === 'chibi' && !chibi)} onClick={save}>
               {busy ? t('avatarEditor.saving') : t('avatarEditor.useThis')}
             </button>
             <button type="button" className={btn} disabled={busy} onClick={() => setSrc(null)}>
