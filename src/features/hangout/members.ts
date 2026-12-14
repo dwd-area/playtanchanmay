@@ -20,11 +20,10 @@ const LIST: Omit<Member, 'src'>[] = [
   { key: 'dduc', name: 'Đức', aliases: ['duc'] },
   { key: 'manh', name: 'Mạnh', aliases: [] },
   { key: 'huy', name: 'Huy', aliases: [] },
-  { key: 'klinh', name: 'Khánh Linh', aliases: ['khanhlinh'] },
-  { key: 'tlinh', name: 'Trúc Linh', aliases: ['truclinh'] },
+  { key: 'klinh', name: 'Khánh Linh', aliases: ['khanhlinh', 'ka'] },
+  { key: 'tlinh', name: 'Trúc Linh', aliases: ['truclinh', 'truc'] },
   { key: 'anhs', name: 'Ánh', aliases: ['anh'] },
   { key: 'ngoc', name: 'Ngọc', aliases: [] },
-  { key: 'ka', name: 'Ka', aliases: [] },
 ];
 
 export const MEMBERS: Member[] = LIST.map((m) => ({ ...m, src: file(m.key) }));
