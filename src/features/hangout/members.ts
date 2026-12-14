@@ -22,11 +22,11 @@ const file = (key: string) => `${import.meta.env.BASE_URL}assets/avatars/${key}.
 
 const LIST: Omit<Member, 'src'>[] = [
   { key: 'dduc', name: 'Đức', aliases: ['duc', 'dduc', 'duong', 'minhduc'] },
-  { key: 'manh', name: 'Mạnh', aliases: ['manh', 'mamh'] },
+  { key: 'manh', name: 'Mạnh', aliases: ['manh', 'mamh', 'choe'] },
   { key: 'huy', name: 'Huy', aliases: ['huy', 'hui'] },
-  { key: 'klinh', name: 'Khánh Linh', aliases: ['khanhlinh', 'klinh', 'ka', 'khanh', 'linh'] },
-  { key: 'tlinh', name: 'Trúc Linh', aliases: ['truclinh', 'tlinh', 'truc', 'linh'] },
-  { key: 'anhs', name: 'Ánh', aliases: ['anh', 'anhs'] },
+  { key: 'klinh', name: 'Khánh Linh', aliases: ['khanhlinh', 'klinh', 'ka', 'kl', 'khanh', 'linh'] },
+  { key: 'tlinh', name: 'Trúc Linh', aliases: ['truclinh', 'tlinh', 'tl', 'truc', 'linh'] },
+  { key: 'anhs', name: 'Ánh', aliases: ['anh', 'anhs', 'nanh', 'en', 'ens'] },
   { key: 'ngoc', name: 'Ngọc', aliases: ['ngoc'] },
 ];
 
