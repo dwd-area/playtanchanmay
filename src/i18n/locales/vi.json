@@ -192,9 +192,9 @@
       "spectating": "Bạn đang xem",
       "gameOver": "Kết thúc",
       "howToPlay": "Cách chơi",
-    "enter": "Vào",
-    "everyone": "Mọi người",
-    "gotIt": "Đã hiểu"
+      "enter": "Vào",
+      "everyone": "Mọi người",
+      "gotIt": "Đã hiểu"
     },
     "tictactoe": {
       "name": "Cờ ca-rô 3×3",
@@ -880,5 +880,30 @@
     "full": "Game đã đủ người",
     "open": "Mở phòng chờ {game}",
     "waitingFor": "{game}: đang chờ người chơi (đã có {n})"
+  },
+  "avatarEditor": {
+    "title": "Đổi avatar",
+    "open": "Avatar",
+    "tabAnimals": "Thú cưng",
+    "tabFriends": "Bạn bè",
+    "tabSelfie": "Ảnh tự chụp",
+    "openCamera": "Mở camera",
+    "choosePhoto": "Chọn ảnh",
+    "snap": "Chụp",
+    "cancel": "Hủy",
+    "retake": "Làm lại",
+    "cropHint": "Kéo ảnh và dùng thanh trượt để khuôn mặt nằm gọn trong vòng tròn.",
+    "cropArea": "Vùng cắt",
+    "result": "Kết quả",
+    "zoom": "Thu phóng",
+    "effect": "Hiệu ứng",
+    "chibi": "Chibi (đầu to)",
+    "plain": "Giữ nguyên",
+    "jiggle": "Đầu lắc lư",
+    "useThis": "Dùng avatar này",
+    "saving": "Đang lưu…",
+    "noCamera": "Không mở được camera. Hãy cho phép dùng camera, hoặc chọn một ảnh.",
+    "badImage": "Tệp này không phải ảnh dùng được.",
+    "uploadFailed": "Không lưu được ảnh. Hãy thử lại."
   }
 }

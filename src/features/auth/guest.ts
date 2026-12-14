@@ -7,7 +7,14 @@ export interface GuestProfile {
   colorIdx: number;
 }
 
-const KEYS = { name: 'pt-name', avatar: 'pt-avatar', color: 'pt-color' };
+const KEYS = { name: 'pt-name', avatar: 'pt-avatar', color: 'pt-color', picked: 'pt-avatar-picked' };
+
+/** True once the person chose an avatar themselves. Until then a name that matches a friend picks their picture. */
+export const hasPickedAvatar = (): boolean => safeGet(KEYS.picked) === '1';
+export const rememberAvatar = (avatar: string, picked: boolean): void => {
+  safeSet(KEYS.avatar, avatar);
+  if (picked) safeSet(KEYS.picked, '1');
+};
 
 /** Last-used identity details, remembered in this browser only. */
 export function loadGuestPrefs(): GuestProfile {

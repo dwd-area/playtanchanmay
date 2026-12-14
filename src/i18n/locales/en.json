@@ -192,9 +192,9 @@
       "spectating": "You're watching",
       "gameOver": "Game over",
       "howToPlay": "How to play",
-    "enter": "Enter",
-    "everyone": "Everyone",
-    "gotIt": "Got it"
+      "enter": "Enter",
+      "everyone": "Everyone",
+      "gotIt": "Got it"
     },
     "tictactoe": {
       "name": "Tic-Tac-Toe",
@@ -880,5 +880,30 @@
     "full": "The game is full",
     "open": "Open a {game} lobby",
     "waitingFor": "{game}: waiting for players ({n} joined)"
+  },
+  "avatarEditor": {
+    "title": "Change your avatar",
+    "open": "Avatar",
+    "tabAnimals": "Animals",
+    "tabFriends": "Friends",
+    "tabSelfie": "Selfie",
+    "openCamera": "Open camera",
+    "choosePhoto": "Choose a photo",
+    "snap": "Take photo",
+    "cancel": "Cancel",
+    "retake": "Start over",
+    "cropHint": "Drag the photo and use the slider to fit your face in the circle.",
+    "cropArea": "Crop area",
+    "result": "How it will look",
+    "zoom": "Zoom",
+    "effect": "Effect",
+    "chibi": "Chibi (big head)",
+    "plain": "Plain",
+    "jiggle": "Jiggle head",
+    "useThis": "Use this avatar",
+    "saving": "Saving…",
+    "noCamera": "Could not open the camera. Allow camera access, or choose a photo instead.",
+    "badImage": "That file is not a usable image.",
+    "uploadFailed": "Could not save the picture. Try again."
   }
 }

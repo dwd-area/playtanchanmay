@@ -1,10 +1,12 @@
 import { useState } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { isValidKey, normalizeKey } from '@/features/rooms/key';
-import { loadGuestPrefs, signInGuest } from '@/features/auth/guest';
+import { hasPickedAvatar, loadGuestPrefs, rememberAvatar, signInGuest } from '@/features/auth/guest';
 import { TurnstileBox } from '@/features/auth/TurnstileBox';
 import { createRoom, joinRoom } from '@/features/rooms/api';
 import { AvatarPicker } from '@/features/hangout/AvatarPicker';
+import { matchMember } from '@/features/hangout/members';
+import { memberAvatar } from '@/features/hangout/avatars';
 import { SettingsBar } from '@/components/common/SettingsBar';
 import { useT } from '@/i18n';
 
@@ -16,6 +18,21 @@ export default function Landing() {
   const [name, setName] = useState(prefs.name);
   const [avatar, setAvatar] = useState(prefs.avatar);
   const [colorIdx, setColorIdx] = useState(prefs.colorIdx);
+  const [picked, setPicked] = useState(hasPickedAvatar);
+  const matched = matchMember(name);
+
+  // Until the person picks an avatar themselves, a name that matches a friend uses that friend's picture.
+  function changeName(v: string) {
+    setName(v);
+    if (picked) return;
+    const m = matchMember(v);
+    if (m) setAvatar(memberAvatar(m.key));
+    else if (avatar.startsWith('member:')) setAvatar('cat');
+  }
+  function chooseAvatar(a: string) {
+    setPicked(true);
+    setAvatar(a);
+  }
   const [code, setCode] = useState(invite);
   const [roomName, setRoomName] = useState('');
   const [roomKey, setRoomKey] = useState('');
@@ -29,6 +46,7 @@ export default function Landing() {
     try {
       if (mode === 'create' && roomKey.trim() && !isValidKey(roomKey)) throw new Error('KEY_INVALID');
       await signInGuest({ name, avatar, colorIdx }, token);
+      rememberAvatar(avatar, picked);
       const room =
         mode === 'create'
           ? await createRoom(roomName.trim() || t('landing.roomNameDefault', { name: name.trim() }), normalizeKey(roomKey))
@@ -54,8 +72,8 @@ export default function Landing() {
       <h1 className="font-display text-3xl text-primary">Playtanchanmay</h1>
       <p className="text-muted">{t('app.tagline')}</p>
       {invite && <p className="rounded-theme bg-surface-2 p-2 text-sm">{t('landing.invited', { code: invite })}</p>}
-      <input className={input} placeholder={t('landing.namePlaceholder')} value={name} maxLength={24} onChange={(e) => setName(e.target.value)} />
-      <AvatarPicker avatar={avatar} colorIdx={colorIdx} onAvatar={setAvatar} onColor={setColorIdx} />
+      <input className={input} placeholder={t('landing.namePlaceholder')} value={name} maxLength={24} onChange={(e) => changeName(e.target.value)} />
+      <AvatarPicker avatar={avatar} colorIdx={colorIdx} matchedKey={matched?.key} onAvatar={chooseAvatar} onColor={setColorIdx} />
       <TurnstileBox onToken={setToken} />
       <section className="space-y-2 rounded-theme bg-surface-2 p-3">
         <input className={input} placeholder={t('landing.roomNamePlaceholder')} value={roomName} maxLength={40} onChange={(e) => setRoomName(e.target.value)} />

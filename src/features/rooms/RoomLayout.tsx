@@ -9,6 +9,7 @@ import { useSession } from '@/features/auth/useSession';
 import { useRoomChannel, type Me, type Peer } from '@/features/rooms/useRoomChannel';
 import { getGame } from '@/games/registry';
 import type { Chan } from '@/games/useGame';
+import { AvatarEditor } from '@/features/avatar/AvatarEditor';
 import { VibesBar } from '@/features/vibes/VibesBar';
 import { SettingsBar } from '@/components/common/SettingsBar';
 import { useToast } from '@/components/common/Toast';
@@ -64,13 +65,14 @@ export default function RoomLayout() {
     return <p className="p-6">{msg === key ? t('errors.generic') : msg}</p>;
   }
   if (!room || !me) return <p className="p-6 text-muted">{t('room.loading')}</p>;
-  return <RoomShell room={room} me={me} />;
+  return <RoomShell room={room} me={me} onAvatar={(avatar) => setMe({ ...me, avatar })} />;
 }
 
-function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
+function RoomShell({ room: initialRoom, me, onAvatar }: { room: RoomRow; me: Me; onAvatar: (avatar: string) => void }) {
   const nav = useNavigate();
   const [room, setRoomState] = useState(initialRoom);
   const [showSettings, setShowSettings] = useState(false);
+  const [showAvatar, setShowAvatar] = useState(false);
   const { t, tDyn } = useT();
   const toast = useToast();
   const { peers, status, send, on, updateMe } = useRoomChannel(room.id, me);
@@ -202,6 +204,12 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
             >
               ⚙ {t('roomSettings.title')} · {room.code}
             </button>
+            <button
+              className="rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm"
+              onClick={() => setShowAvatar(true)}
+            >
+              🙂 {t('avatarEditor.open')}
+            </button>
             <VibesBar />
             <SettingsBar />
           </div>
@@ -212,6 +220,9 @@ function RoomShell({ room: initialRoom, me }: { room: RoomRow; me: Me }) {
           </p>
         )}
         <Outlet />
+        {showAvatar && (
+          <AvatarEditor userId={me.id} avatar={me.avatar} colorIdx={me.colorIdx} onChange={onAvatar} onClose={() => setShowAvatar(false)} />
+        )}
         {showSettings && (
           <RoomSettings room={room} meId={me.id} chan={chan} onRoomChange={setRoomState} onClose={() => setShowSettings(false)} />
         )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useReducedMotion } from '@/lib/useReducedMotion';
-import { colorOf, findAvatar } from './avatars';
+import { AvatarFace } from './AvatarFace';
+import { colorOf } from './avatars';
 import { X_MAX, X_MIN, ZONE_ACTIONS, ZONE_SPEED, type ZoneId } from './zones';
 
 interface Props {
@@ -80,7 +81,6 @@ export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compac
     };
   }, [zone, reduced]);
 
-  const { emoji, src } = custom ?? findAvatar(avatar);
   const walking = moveMs > 0;
 
   return (
@@ -103,11 +103,7 @@ export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compac
       )}
       <span className={walking ? 'pt-bob' : undefined}>
         <span className="block" style={{ transform: `scaleX(${facing})` }} aria-hidden>
-          {src ? (
-            <img src={src} alt="" draggable={false} className={compact ? 'h-8 w-8' : 'h-12 w-12'} style={{ imageRendering: 'pixelated' }} />
-          ) : (
-            <span className={compact ? 'text-2xl' : 'text-4xl'}>{emoji}</span>
-          )}
+          <AvatarFace avatar={avatar} compact={compact} custom={custom} />
         </span>
       </span>
       <span

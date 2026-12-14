@@ -1,22 +1,42 @@
 import { useT } from '@/i18n';
-import { AVATARS, COLORS, findAvatar } from './avatars';
+import { AVATARS, COLORS, findAvatar, memberAvatar, parseAvatar } from './avatars';
+import { memberByKey } from './members';
 
 interface Props {
   avatar: string;
   colorIdx: number;
+  /** A friend whose name matches what was typed; their picture is offered first. */
+  matchedKey?: string;
   onAvatar: (id: string) => void;
   onColor: (idx: number) => void;
 }
 
-export function AvatarPicker({ avatar, colorIdx, onAvatar, onColor }: Props) {
+export function AvatarPicker({ avatar, colorIdx, matchedKey, onAvatar, onColor }: Props) {
   const { t, tDyn } = useT();
+  const parsed = parseAvatar(avatar);
+  const member = matchedKey ? memberByKey(matchedKey) : undefined;
   return (
     <div className="space-y-3">
       <div>
         <p className="mb-1 text-sm text-muted">{t('landing.pickAvatar')}</p>
         <div className="flex flex-wrap gap-2" role="radiogroup" aria-label={t('landing.pickAvatar')}>
+          {member && (
+            <button
+              type="button"
+              role="radio"
+              aria-checked={avatar === memberAvatar(member.key)}
+              aria-label={member.name}
+              title={member.name}
+              onClick={() => onAvatar(memberAvatar(member.key))}
+              className={`flex h-12 w-12 items-center justify-center overflow-hidden rounded-theme border-theme bg-surface ${
+                avatar === memberAvatar(member.key) ? 'border-primary shadow-theme' : 'border-primary-soft'
+              }`}
+            >
+              <img src={member.src} alt="" className="h-10 w-10 rounded-full object-cover" />
+            </button>
+          )}
           {AVATARS.map((a) => {
-            const selected = a.id === findAvatar(avatar).id;
+            const selected = parsed.kind === 'preset' && a.id === findAvatar(avatar).id;
             const label = tDyn(`avatars.${a.id}`);
             return (
               <button
