@@ -859,7 +859,10 @@
     "feedTag": "{name} đã gắn thẻ {target}",
     "noAlbums": "Chưa có album.",
     "tagFriends": "Gắn thẻ bạn bè",
-    "you": "bạn"
+    "you": "bạn",
+    "chibi": "Vẽ chibi",
+    "chibiTitle": "Vẽ chibi",
+    "chibiCaption": "Tranh chibi 🎨"
   },
   "speech": {
     "start": "Nói (chuyển giọng nói thành chữ)",

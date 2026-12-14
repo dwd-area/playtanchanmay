@@ -10,6 +10,8 @@ const SEND = 384; // the model accepts reference pictures under 512 px
 type Effect = 'none' | 'chibi';
 
 interface Props {
+  /** avatar: round picture with a ring, plain or chibi. gallery: always chibi, square, no ring. */
+  variant?: 'avatar' | 'gallery';
   busy: boolean;
   onSave: (canvas: HTMLCanvasElement) => void;
 }
@@ -17,7 +19,8 @@ interface Props {
 type Source = { img: CanvasImageSource; w: number; h: number };
 
 /** Take or pick a photo, drag and zoom to crop it, choose plain or an AI chibi drawing. */
-export function SelfieEditor({ busy, onSave }: Props) {
+export function SelfieEditor({ variant = 'avatar', busy, onSave }: Props) {
+  const gallery = variant === 'gallery';
   const { t } = useT();
   const video = useRef<HTMLVideoElement>(null);
   const stream = useRef<MediaStream | null>(null);
@@ -26,7 +29,7 @@ export function SelfieEditor({ busy, onSave }: Props) {
   const [live, setLive] = useState(false);
   const [src, setSrc] = useState<Source | null>(null);
   const [c, setC] = useState<Crop>({ zoom: 1, ox: 0, oy: 0 });
-  const [effect, setEffect] = useState<Effect>('none');
+  const [effect, setEffect] = useState<Effect>(gallery ? 'chibi' : 'none');
   const [chibi, setChibi] = useState<HTMLImageElement | null>(null); // the AI drawing, once made
   const [making, setMaking] = useState(false);
   const [err, setErr] = useState('');
@@ -106,11 +109,11 @@ export function SelfieEditor({ busy, onSave }: Props) {
     const cctx = crop.current.getContext('2d')!;
     cctx.clearRect(0, 0, VIEW, VIEW);
     cctx.drawImage(sq, 0, 0, VIEW, VIEW);
-    const out = renderAvatar(effect === 'chibi' && chibi ? chibi : sq);
+    const shown = effect === 'chibi' && chibi ? chibi : sq;
     const pctx = preview.current.getContext('2d')!;
     pctx.clearRect(0, 0, 96, 96);
-    pctx.drawImage(out, 0, 0, 96, 96);
-  }, [src, c, effect, chibi]);
+    pctx.drawImage(gallery ? shown : renderAvatar(shown), 0, 0, 96, 96);
+  }, [src, c, effect, chibi, gallery]);
 
   const move = (e: React.PointerEvent) => {
     const d = drag.current;
@@ -153,7 +156,12 @@ export function SelfieEditor({ busy, onSave }: Props) {
 
   function save() {
     if (!src) return;
-    onSave(renderAvatar(effect === 'chibi' && chibi ? chibi : squareOf(OUT)));
+    const shown = effect === 'chibi' && chibi ? chibi : squareOf(OUT);
+    if (!gallery) return onSave(renderAvatar(shown));
+    const sq = document.createElement('canvas');
+    sq.width = sq.height = 512;
+    sq.getContext('2d')!.drawImage(shown, 0, 0, 512, 512);
+    onSave(sq);
   }
 
   const btn = 'rounded-theme border-theme border-primary-soft bg-surface px-3 py-1 text-sm';
@@ -202,11 +210,11 @@ export function SelfieEditor({ busy, onSave }: Props) {
                 onPointerUp={() => (drag.current = null)}
                 onPointerCancel={() => (drag.current = null)}
               />
-              <div className="pointer-events-none absolute inset-0 rounded-full border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.25)]" style={{ clipPath: 'inset(0)' }} />
+              <div className={`pointer-events-none absolute inset-0 ${gallery ? '' : 'rounded-full'} border-2 border-white/80 shadow-[0_0_0_999px_rgba(0,0,0,0.25)]`} style={{ clipPath: 'inset(0)' }} />
             </div>
             <div className="space-y-2">
               <p className="text-sm text-muted">{t('avatarEditor.result')}</p>
-              <canvas ref={preview} width={96} height={96} className="pt-jiggle" />
+              <canvas ref={preview} width={96} height={96} className={gallery ? '' : 'pt-jiggle'} />
             </div>
           </div>
           <label className="flex items-center gap-2 text-sm">
@@ -220,7 +228,7 @@ export function SelfieEditor({ busy, onSave }: Props) {
               onChange={(e) => setC(clampCrop({ ...c, zoom: Number(e.target.value) }, src))}
             />
           </label>
-          <div className="flex flex-wrap items-center gap-3 text-sm" role="radiogroup" aria-label={t('avatarEditor.effect')}>
+          <div className={`flex flex-wrap items-center gap-3 text-sm ${gallery ? 'hidden' : ''}`} role="radiogroup" aria-label={t('avatarEditor.effect')}>
             {(['none', 'chibi'] as Effect[]).map((e) => (
               <label key={e} className="flex items-center gap-1">
                 <input type="radio" name="avatar-effect" checked={effect === e} onChange={() => setEffect(e)} />

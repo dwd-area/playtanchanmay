@@ -859,7 +859,10 @@
     "feedTag": "{name} tagged {target}",
     "noAlbums": "No albums yet.",
     "tagFriends": "Tag friends",
-    "you": "you"
+    "you": "you",
+    "chibi": "Chibi maker",
+    "chibiTitle": "Chibi maker",
+    "chibiCaption": "Chibi drawing 🎨"
   },
   "speech": {
     "start": "Speak (speech to text)",
