@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 import { rememberAvatar } from '@/features/auth/guest';
 import { AVATARS, customAvatar, memberAvatar, parseAvatar } from '@/features/hangout/avatars';
 import { MEMBERS } from '@/features/hangout/members';
+import { AvatarFace } from '@/features/hangout/AvatarFace';
 import { useT } from '@/i18n';
 import { AVATAR_BUCKET } from './useAvatarUrl';
 import { SelfieEditor } from './SelfieEditor';
@@ -26,6 +27,10 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState('');
   const current = parseAvatar(avatar);
+  const [friend, setFriend] = useState(current.kind === 'member' ? current.key : '');
+  const [chibi, setChibi] = useState(current.kind === 'member' ? current.chibi : false);
+  const [jiggle, setJiggle] = useState(current.kind === 'member' ? current.jiggle : false);
+  const friendAvatar = friend ? memberAvatar(friend, { chibi, jiggle }) : '';
 
   async function apply(next: string) {
     setErr('');
@@ -111,13 +116,34 @@ export function AvatarEditor({ userId, avatar, colorIdx, onChange, onClose }: Pr
                 type="button"
                 title={m.name}
                 aria-label={m.name}
-                aria-pressed={current.kind === 'member' && current.key === m.key}
-                className={cell(current.kind === 'member' && current.key === m.key)}
-                onClick={async () => (await apply(memberAvatar(m.key))) && onClose()}
+                aria-pressed={friend === m.key}
+                className={cell(friend === m.key)}
+                onClick={() => setFriend(m.key)}
               >
                 <img src={m.src} alt="" className="h-12 w-12 rounded-full object-cover" />
               </button>
             ))}
+          </div>
+        )}
+        {tab === 'friends' && (
+          <div className="flex flex-wrap items-center gap-3 text-sm">
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={chibi} onChange={(e) => setChibi(e.target.checked)} />
+              {t('avatarEditor.chibi')}
+            </label>
+            <label className="flex items-center gap-1">
+              <input type="checkbox" checked={jiggle} onChange={(e) => setJiggle(e.target.checked)} />
+              {t('avatarEditor.jiggle')}
+            </label>
+            {friend && <AvatarFace avatar={friendAvatar} compact={false} colorIdx={colorIdx} />}
+            <button
+              type="button"
+              disabled={!friend}
+              className="rounded-theme border-theme border-primary-soft bg-primary px-3 py-1 text-white disabled:opacity-50"
+              onClick={async () => (await apply(friendAvatar)) && onClose()}
+            >
+              {t('avatarEditor.useThis')}
+            </button>
           </div>
         )}
         {tab === 'selfie' && <SelfieEditor colorIdx={colorIdx} busy={busy} onSave={saveSelfie} />}

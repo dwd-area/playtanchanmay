@@ -103,7 +103,7 @@ export function PixelAvatar({ name, avatar, colorIdx, spawnX, zone, isMe, compac
       )}
       <span className={walking ? 'pt-bob' : undefined}>
         <span className="block" style={{ transform: `scaleX(${facing})` }} aria-hidden>
-          <AvatarFace avatar={avatar} compact={compact} custom={custom} />
+          <AvatarFace avatar={avatar} compact={compact} colorIdx={colorIdx} custom={custom} />
         </span>
       </span>
       <span

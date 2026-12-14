@@ -25,12 +25,12 @@ export function AvatarPicker({ avatar, colorIdx, matchedKeys = [], onAvatar, onC
               key={member.key}
               type="button"
               role="radio"
-              aria-checked={avatar === memberAvatar(member.key)}
+              aria-checked={parsed.kind === 'member' && parsed.key === member.key}
               aria-label={member.name}
               title={member.name}
               onClick={() => onAvatar(memberAvatar(member.key))}
               className={`flex h-12 w-12 items-center justify-center overflow-hidden rounded-theme border-theme bg-surface ${
-                avatar === memberAvatar(member.key) ? 'border-primary shadow-theme' : 'border-primary-soft'
+                parsed.kind === 'member' && parsed.key === member.key ? 'border-primary shadow-theme' : 'border-primary-soft'
               }`}
             >
               <img src={member.src} alt="" className="h-10 w-10 rounded-full object-cover" />
