@@ -16,7 +16,8 @@ import { daily } from './daily';
 import { zodiac } from './zodiac';
 import { chinese } from './chinese';
 import { duyen } from './duyen';
+import { identity } from './identity';
 
 // Add new games here, one line each.
-export const GAMES: GameModule[] = [tictactoe, connect4, draw, jigsaw, undercover, tienlen, samloc, baicao, poker, wheel, straw, ball, lixi, daily, zodiac, chinese, duyen];
+export const GAMES: GameModule[] = [tictactoe, connect4, draw, jigsaw, undercover, tienlen, samloc, baicao, poker, wheel, straw, ball, lixi, daily, zodiac, chinese, duyen, identity];
 export const getGame = (id: string) => GAMES.find((g) => g.id === id);

@@ -64,6 +64,20 @@ Code: `src/games/undercover/`
 5. Civilians win by voting out every undercover (and Mr. White). The undercover wins if only two players are left. Voted-out Mr. White gets one guess at the civilians' word: a correct guess wins.
 6. Points: civilians 2 each, undercover and Mr. White 4 for a win. Scores add up over games.
 
+### Me, You and Strangers
+
+_6 or 7 players, hidden identities and double agents. Find everyone who shares your identity._
+
+Code: `src/games/identity/`
+
+1. 6 or 7 players. Everyone secretly gets an identity (A, B or C). Your goal is to find the other players who share your identity.
+2. Some players are double agents with two identities. They only win with the other double agents.
+3. Each round: everyone answers a secret question, the answers are shown with names (without the questions), then you debate. Lying is allowed.
+4. Then everyone locks a secret prediction: the exact list of players you think share your identity. One missing or extra name is wrong.
+5. A team wins when every normal player on it names exactly the other holders of its identity (double agents on the team included). Double agents win when each of them names exactly the other double agents.
+6. A team with 2 or more normal players can win from round 1, a team with 1 from round 2. 3 double agents can win from round 2, 2 double agents from round 3.
+7. The game lasts at most 5 rounds. If nobody has won by then, it is a draw.
+
 ## Card games
 
 ### Bài cào
@@ -272,6 +286,20 @@ Code: `src/games/undercover/`
 4. Thảo luận: cùng bàn xem ai nghe có vẻ lạ. Sau đó mọi người bỏ phiếu kín. Người nhiều phiếu nhất bị loại và vai được lộ ra. Hòa phiếu thì bỏ phiếu lại giữa những người bằng phiếu.
 5. Dân thường thắng khi loại hết điệp viên (và Mr. White). Điệp viên thắng khi chỉ còn hai người. Mr. White bị loại được đoán một lần từ của dân thường: đoán đúng là thắng.
 6. Điểm: dân thường mỗi người 2, điệp viên và Mr. White thắng được 4. Điểm cộng dồn qua các ván.
+
+### Tôi, Bạn và Người Lạ Ơi
+
+_6 hoặc 7 người chơi, danh tính ẩn và Kẻ Hai Mặt. Tìm ra những người cùng danh tính với bạn._
+
+Code: `src/games/identity/`
+
+1. 6 hoặc 7 người chơi. Mỗi người bí mật nhận một danh tính (A, B hoặc C). Mục tiêu của bạn là tìm ra những người khác cùng danh tính với mình.
+2. Một số người là Kẻ Hai Mặt, mang hai danh tính. Họ chỉ thắng cùng các Kẻ Hai Mặt khác.
+3. Mỗi vòng: mọi người trả lời một câu hỏi bí mật, các câu trả lời được hiện kèm tên (không hiện câu hỏi), rồi cả nhóm tranh luận. Được phép nói dối.
+4. Sau đó mọi người khóa một dự đoán bí mật: danh sách chính xác những người bạn nghĩ cùng danh tính với mình. Thiếu hoặc thừa một người là sai.
+5. Một đội thắng khi mọi người thường của đội chọn đúng chính xác những người còn lại mang danh tính của đội (kể cả Kẻ Hai Mặt có danh tính đó). Kẻ Hai Mặt thắng khi từng người chọn đúng chính xác các Kẻ Hai Mặt còn lại.
+6. Đội có từ 2 người thường được xét thắng từ vòng 1, đội chỉ có 1 người thường từ vòng 2. Phe 3 Kẻ Hai Mặt được xét từ vòng 2, phe 2 Kẻ Hai Mặt từ vòng 3.
+7. Ván kéo dài tối đa 5 vòng. Hết vòng 5 mà chưa ai thắng thì hòa.
 
 ## Bài
 
