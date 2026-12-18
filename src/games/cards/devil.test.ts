@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rankOf, rng } from './cards';
-import { FINE, handValue, makeOffer, makePeek, newDevil, settleTrial } from './devil';
+import { FINE, comboOf, handValue, makeOffer, makePeek, newDevil, settleTrial } from './devil';
 import { initState, reduceState, suggestPlay, type CState } from './shed';
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
@@ -59,8 +59,22 @@ describe('devil offers', () => {
       expect(after.filter((c) => rankOf(c) === rankOf(o.get)).length).toBeLessThan(4);
       const d = handValue(after) - handValue(hand);
       if (o.trap) expect(d).toBeLessThan(0);
-      else expect(d).toBeGreaterThan(0);
+      else {
+        expect(d).toBeGreaterThan(0);
+        expect(comboOf(hand, o.out, o.get)).not.toBeNull();
+      }
     }
+  });
+});
+
+describe('honest swaps build a real combination', () => {
+  // ranks 0,0,1,3,3,6,8,8,10,10 (card = rank * 4 + suit)
+  const hand = [0, 1, 4, 12, 13, 24, 32, 35, 40, 43];
+  it('names what a swap builds', () => {
+    expect(comboOf(hand, 4, 33)).toBe('triple'); // 4 out, a J in: pair of J becomes three
+    expect(comboOf(hand, 24, 5)).toBe('pair'); // lonely 9 out, a 4 in: pairs the 4
+    expect(comboOf(hand, 24, 8)).toBe('run'); // lonely 9 out, a 5 in: 3-4-5 run (3s are a pair but stay in the hand)
+    expect(comboOf(hand, 0, 44)).toBeNull(); // breaks a pair
   });
 });
 
