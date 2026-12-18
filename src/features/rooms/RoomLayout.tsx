@@ -221,7 +221,7 @@ function RoomShell({ room: initialRoom, me, onAvatar }: { room: RoomRow; me: Me;
         )}
         <Outlet />
         {showAvatar && (
-          <AvatarEditor userId={me.id} avatar={me.avatar} colorIdx={me.colorIdx} onChange={onAvatar} onClose={() => setShowAvatar(false)} />
+          <AvatarEditor userId={me.id} avatar={me.avatar} onChange={onAvatar} onClose={() => setShowAvatar(false)} />
         )}
         {showSettings && (
           <RoomSettings room={room} meId={me.id} chan={chan} onRoomChange={setRoomState} onClose={() => setShowSettings(false)} />

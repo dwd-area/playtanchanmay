@@ -1,6 +1,7 @@
 // Shared engine for "shedding" games where you play cards until your hand is empty: Tiến lên and Sâm lốc.
 // Rules that differ live in rules.ts (by variant); this file runs the table: deal, turns, tricks, passing, scoring.
 import { fullDeck, rng, shuffle, sortCards, rankOf } from './cards';
+import { applySwap, makeOffer, makePeek, newDevil, settleTrial, MAX_TAKEN, PEEK_CHANCE, type DevilOffer, type DevilState, type Trial } from './devil';
 import { beats, candidatePlays, classify, instantWin, isChopOfTwo, type Combo, type InstantWin, type Variant } from './rules';
 
 const GRACE_MS = 1500; // tolerance for clock differences between players
@@ -33,6 +34,8 @@ export interface Result {
   loser?: string;
   reason?: InstantWin;
   delta: Record<string, number>;
+  /** Sâm lốc: the butler's verdict on the devil's cheaters (fines are already in `delta`). */
+  trial?: Trial;
 }
 
 export interface Play {
@@ -64,6 +67,8 @@ export interface CState {
   scores: Record<string, number>;
   games: number;
   hintsUsed: Record<string, number>;
+  /** Sâm lốc only: the secret devil and its offers (see devil.ts). */
+  devil?: DevilState;
   cfg: Settings;
 }
 
@@ -73,7 +78,11 @@ export type CAction =
   | { type: 'play'; cards: number[]; now: number }
   | { type: 'pass'; now: number }
   | { type: 'timeout'; turnNo: number; now: number }
-  | { type: 'hint' };
+  | { type: 'hint' }
+  /** Sâm lốc: answer the devil's offer. */
+  | { type: 'devil'; accept: boolean };
+
+type CoreAction = Exclude<CAction, { type: 'devil' }>;
 
 const pick = <T,>(v: unknown, allowed: T[], d: T): T => (allowed.includes(v as T) ? (v as T) : d);
 
@@ -262,7 +271,7 @@ function play(s: CState, pid: string, cards: number[], now: number): CState {
   return advance(next, pid, now);
 }
 
-export function reduceState(s: CState, a: CAction, pid: string): CState {
+function reduceCore(s: CState, a: CoreAction, pid: string): CState {
   if (!s.players.includes(pid)) throw new Error('not a player');
 
   switch (a.type) {
@@ -313,4 +322,107 @@ export function suggestPlay(s: CState, pid: string): number[] | null {
   if (!plays.length) return null;
   const cost = (p: { cards: number[]; combo: Combo }) => p.combo.rank * 10 + (s.trick && p.combo.kind !== s.trick.combo.kind ? 500 : 0) - (s.trick ? 0 : p.cards.length * 3) + (p.combo.kind === 'quad' || p.combo.kind === 'dpairs' ? 200 : 0);
   return plays.sort((a, b) => cost(a) - cost(b))[0].cards;
+}
+
+// ── The devil layer (Sâm lốc only). Tiến lên never touches it. ──
+
+const handCards = (s: CState) => new Set(Object.values(s.hands).flat());
+
+/** Cards the devil may hand out: undealt or already played, and not in any hand or on the table. */
+function pool(s: CState): number[] {
+  const d = s.devil!;
+  const busy = handCards(s);
+  for (const c of s.trick?.cards ?? []) busy.add(c);
+  return [...new Set([...d.stock, ...d.played])].filter((c) => !busy.has(c));
+}
+
+/** After every action: count plays, retire stale offers, make a new offer when one is due, and hold the butler's trial at the end. */
+function devilStep(prev: CState, next: CState, deal: boolean, seed = 0): CState {
+  if (next.variant !== 'samloc') return next;
+  if (deal) {
+    const dealt = handCards(next);
+    const stock = Array.from({ length: 52 }, (_, i) => i).filter((c) => !dealt.has(c));
+    const halos = prev.phase === 'end' ? {} : prev.devil?.halos ?? {};
+    return { ...next, devil: newDevil(seed, next.players, stock, halos) };
+  }
+  let d = next.devil;
+  if (!d) return next;
+
+  // Cards that left a hand were played.
+  const played: number[] = [];
+  for (const p of next.players) for (const c of prev.hands[p] ?? []) if (!next.hands[p].includes(c)) played.push(c);
+  if (played.length) d = { ...d, plays: d.plays + 1, played: [...d.played, ...played] };
+
+  // An offer lasts for one turn: playing or passing without answering counts as a no.
+  if (d.offer && next.turnNo !== prev.turnNo) d = { ...d, offer: null };
+
+  if (next.phase === 'play' && !d.offer) {
+    const who = next.turn;
+    const hand = next.hands[who] ?? [];
+    const i = d.slots.findIndex((sl) => !sl.done && sl.to === who && sl.after <= d!.plays);
+    if (i >= 0 && hand.length >= 3 && next.declarer !== who && next.finished.indexOf(who) < 0) {
+      const taken = d.cheats.filter((c) => c.by === who).length;
+      const slots = d.slots.map((sl, k) => (k === i ? { ...sl, done: true } : sl));
+      d = { ...d, slots };
+      if (taken < MAX_TAKEN) {
+        const draft = { ...next, devil: d };
+        const rand = rng((d.seed + 1000 + d.made) >>> 0);
+        const peekFirst = rand() < PEEK_CHANCE;
+        const swap = (): DevilOffer | null => {
+          const o = makeOffer(hand, pool(draft), rand);
+          return o && { kind: 'swap', to: who, ...o };
+        };
+        const peek = (): DevilOffer | null => {
+          const o = makePeek(next.hands, who, rand);
+          return o && { kind: 'peek', to: who, trap: false, ...o };
+        };
+        const offer = peekFirst ? peek() ?? swap() : swap() ?? peek();
+        if (offer) d = { ...d, made: d.made + 1, offer, offered: d.offered.includes(who) ? d.offered : [...d.offered, who] };
+      }
+    }
+  }
+
+  let out: CState = { ...next, devil: d };
+  if (next.result && !prev.result) {
+    const trial = settleTrial(d, next.players);
+    const delta = { ...next.result.delta };
+    const scores = { ...next.scores };
+    for (const [id, fine] of Object.entries(trial.fines)) {
+      delta[id] = (delta[id] ?? 0) - fine;
+      scores[id] = (scores[id] ?? 0) - fine;
+    }
+    const halos = { ...d.halos };
+    for (const id of trial.saints) halos[id] = (halos[id] ?? 0) + 1;
+    out = { ...out, scores, result: { ...next.result, delta, trial }, devil: { ...d, offer: null, halos } };
+  }
+  return out;
+}
+
+export function reduceState(s: CState, a: CAction, pid: string): CState {
+  if (a.type === 'devil') {
+    const d = s.devil;
+    if (!d?.offer || d.offer.to !== pid || s.phase !== 'play') throw new Error('no offer');
+    const offer = d.offer;
+    if (!a.accept) return { ...s, devil: { ...d, offer: null } };
+    if (offer.kind === 'peek') {
+      if (!offer.cards.every((c) => s.hands[offer.of]?.includes(c))) throw new Error('offer is stale');
+      return { ...s, devil: { ...d, offer: null, cheats: [...d.cheats, { kind: 'peek', by: pid, of: offer.of, cards: offer.cards }] } };
+    }
+    const { out, get, trap } = offer;
+    const hand = s.hands[pid];
+    if (!hand.includes(out) || !pool(s).includes(get)) throw new Error('offer is stale');
+    return {
+      ...s,
+      hands: { ...s.hands, [pid]: applySwap(hand, out, get) },
+      devil: {
+        ...d,
+        offer: null,
+        stock: sortCards([...d.stock.filter((c) => c !== get), out]),
+        played: d.played.filter((c) => c !== get),
+        cheats: [...d.cheats, { kind: 'swap', by: pid, out, get, trap }],
+      },
+    };
+  }
+  const next = reduceCore(s, a, pid);
+  return devilStep(s, next, a.type === 'deal', a.type === 'deal' ? a.seed : 0);
 }

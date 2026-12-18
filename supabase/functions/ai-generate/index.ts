@@ -12,6 +12,17 @@ const PROMPTS: Record<string, (i: any) => string> = {
     `Write one original riddle about "${String(i.topic ?? 'anything').slice(0, 60)}". Return JSON: {"riddle": string, "answer": string}`,
   hint: (i) =>
     `Give a short, non-spoiler hint for the game "${String(i.game).slice(0, 40)}" given this state summary: ${String(i.state).slice(0, 500)}. Return JSON: {"hint": string}`,
+  // One tempting line from "little you", the cheeky devil in Sâm lốc. The name is the player's own, so it is cut down to harmless characters.
+  devil: (i) => {
+    const name = String(i.name ?? 'friend').replace(/[^\p{L}\p{N} ]/gu, '').slice(0, 20) || 'friend';
+    const what = i.kind === 'peek' ? "secretly peek at another player's cards" : 'secretly swap one of their cards for a luckier one';
+    const lang = i.lang === 'vi' ? 'Vietnamese' : 'English';
+    return (
+      `You are "Little You", a cheeky cartoon devil sitting on a friend's shoulder during a card game, like the devil next to a cartoon cat. ` +
+      `Write ONE short, playful, convincing line in ${lang} (at most 18 words) that tempts the player called "${name}" to ${what}. ` +
+      `Be funny and mischievous, not mean. Do not name any card. At most one emoji. Return JSON: {"line": string}`
+    );
+  },
   challenge: () => `Create a fun, safe, 1-sentence group challenge for friends. Return JSON: {"challenge": string}`,
 };
 

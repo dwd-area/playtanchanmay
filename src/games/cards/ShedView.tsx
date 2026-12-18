@@ -4,6 +4,7 @@ import type { GameViewProps } from '../types';
 import { CardFace } from './CardFace';
 import { sortCards } from './cards';
 import { beats, classify } from './rules';
+import { DevilLayer } from './devil/DevilLayer';
 import { chopPoints, SAM_POINTS, suggestPlay, type CAction, type CState } from './shed';
 
 function useNow(active: boolean) {
@@ -21,7 +22,7 @@ const ghost = 'rounded-theme border-theme border-primary-soft px-3 py-2 disabled
 const seed = () => Math.floor(Math.random() * 2 ** 32);
 
 /** One screen for Tiến lên and Sâm lốc: the rules differ in cards/rules.ts, the table is the same. */
-export function ShedView({ state, me, dispatch, names = {} }: GameViewProps<CState, CAction>) {
+export function ShedView({ state, me, dispatch, names = {}, avatars }: GameViewProps<CState, CAction>) {
   const { t, tDyn } = useT();
   const nameOf = (id: string) => names[id] ?? '?';
   const isPlayer = state.players.includes(me);
@@ -66,7 +67,7 @@ export function ShedView({ state, me, dispatch, names = {} }: GameViewProps<CSta
     <ol className="space-y-0.5 text-sm">
       {ranking.map((id) => (
         <li key={id} className="flex justify-between gap-2">
-          <span>{nameOf(id)}{id === me ? ` ${t('room.you')}` : ''}</span>
+          <span>{nameOf(id)}{id === me ? ` ${t('room.you')}` : ''}{'👼'.repeat(Math.min(3, state.devil?.halos[id] ?? 0))}</span>
           <b>{state.scores[id] ?? 0}</b>
         </li>
       ))}
@@ -224,6 +225,7 @@ export function ShedView({ state, me, dispatch, names = {} }: GameViewProps<CSta
         {header}
         {opponents}
         {table}
+        {state.variant === 'samloc' && <DevilLayer state={state} me={me} names={names} avatars={avatars} dispatch={dispatch} />}
         {result}
         {hand}
         {!isPlayer && <p className="text-center text-sm text-muted">{t('games.cards.watching')}</p>}

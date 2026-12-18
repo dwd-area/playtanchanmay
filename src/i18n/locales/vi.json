@@ -505,6 +505,57 @@
         "unlimited": "Không giới hạn",
         "strict": "Kiểm tra nước đi hợp lệ",
         "instant": "Tới trắng"
+      },
+      "devil": {
+        "offerTitle": "Suỵt… tí hon của bạn có kèo",
+        "offerLines": [
+          "Muốn ăn gian một chút không? Chỉ mình bạn biết thôi.",
+          "Không ai nhìn đâu… đổi một lá thôi, một lá thôi mà.",
+          "Bạn xứng đáng có bài đẹp hơn. Tin mình đi!",
+          "Thề là lá may mắn. Gần như chắc chắn. Chắc vậy."
+        ],
+        "contract": "Mình lấy lá {card} của bạn và đưa lại một lá \"may mắn\".",
+        "fineprint": "Chữ nhỏ: không đảm bảo may mắn. Quản gia có thể bắt được bạn, khi đó bạn nộp phạt {fine} điểm. Quỷ nhỏ không chịu trách nhiệm gì hết.",
+        "sign": "Ký luôn (gian lận)",
+        "refuse": "Thôi cảm ơn",
+        "youGot": "Bạn nhận được {card}.",
+        "gotGood": [
+          "Hehe, lá đẹp chưa? Suỵt!",
+          "Đã bảo mà. Giờ làm mặt ngây thơ đi."
+        ],
+        "gotTrap": [
+          "Hehehe, tiếc quá, lá này bị nguyền!",
+          "Mình nói may mắn hả? Ý mình là… cay cay."
+        ],
+        "cheers": [
+          "Chúc quý vị may mắn, người giỏi nhất sẽ thắng!",
+          "Chia bài xong rồi! Chơi đẹp nhé, các vị khách quý.",
+          "Tuyệt vời. Tôi sẽ dõi theo… từng người một.",
+          "Nhớ nhé: kẻ gian lận không bao giờ thịnh vượng. Thường là vậy."
+        ],
+        "dealing": "Quản gia đang xào bài rất trang trọng…",
+        "trialTitle": "Phiên tòa của quản gia",
+        "trialNone": [
+          "Hôm nay quản gia không bắt được ai. Hay là ông bỏ sót?",
+          "Không bắt được kẻ nào. Trung thực đến đáng ngờ."
+        ],
+        "trialCaught": "🚨 Bắt quả tang! {name} đã đổi {out} lấy {get}. Phạt {fine} điểm.",
+        "trialTrap": "(lại còn bị quỷ nhỏ lừa nữa, haha!)",
+        "trialSaints": "😇 {names} từ chối quỷ nhỏ và nhận được vầng hào quang.",
+        "gotAway": "Bạn đã ăn gian mà không bị bắt. Suỵt.",
+        "offerLinesPeek": [
+          "Suỵt, muốn liếc xem người khác cầm bài gì không?",
+          "Chỉ nhìn một chút thôi. Họ sẽ không biết đâu. 😈",
+          "Biết là sức mạnh. Gian lận thì nhanh hơn."
+        ],
+        "contractPeek": "Mình nhòm vào bài của {name} và cho bạn xem {n} lá.",
+        "peeked": "👀 {name} đang cầm",
+        "youPeeked": "Bạn đã nhìn trộm {name}: {cards}.",
+        "gotPeek": [
+          "Giờ bạn biết bí mật của họ rồi. Dùng cho khéo nhé. Hoặc không.",
+          "Hehe, thấy chưa? Họ cũng không thấy bạn nhìn đâu."
+        ],
+        "trialPeek": "🚨 Bắt quả tang! {name} nhìn trộm bài của {victim} ({cards}). Phạt {fine} điểm."
       }
     },
     "tienlen": {
@@ -859,7 +910,10 @@
     "feedTag": "{name} đã gắn thẻ {target}",
     "noAlbums": "Chưa có album.",
     "tagFriends": "Gắn thẻ bạn bè",
-    "you": "bạn"
+    "you": "bạn",
+    "chibi": "Vẽ chibi",
+    "chibiTitle": "Vẽ chibi",
+    "chibiCaption": "Tranh chibi 🎨"
   },
   "speech": {
     "start": "Nói (chuyển giọng nói thành chữ)",
@@ -897,13 +951,18 @@
     "result": "Kết quả",
     "zoom": "Thu phóng",
     "effect": "Hiệu ứng",
-    "chibi": "Chibi (đầu to)",
+    "chibi": "Chibi (AI vẽ)",
     "plain": "Giữ nguyên",
-    "jiggle": "Đầu lắc lư",
     "useThis": "Dùng avatar này",
     "saving": "Đang lưu…",
     "noCamera": "Không mở được camera. Hãy cho phép dùng camera, hoặc chọn một ảnh.",
     "badImage": "Tệp này không phải ảnh dùng được.",
-    "uploadFailed": "Không lưu được ảnh. Hãy thử lại."
+    "uploadFailed": "Không lưu được ảnh. Hãy thử lại.",
+    "makeChibi": "Vẽ chibi cho tôi",
+    "making": "Đang vẽ… (khoảng 10 giây)",
+    "makeAgain": "Vẽ lại",
+    "chibiHint": "AI vẽ lại ảnh của bạn thành chibi. Mỗi lần ra một bức khác nhau, và mỗi ngày chỉ có vài lượt.",
+    "chibiLimit": "Bạn đã dùng hết lượt chibi hôm nay. Mai thử lại, hoặc chọn Giữ nguyên.",
+    "chibiFailed": "Họa sĩ chibi đang bận. Thử lại sau, hoặc chọn Giữ nguyên."
   }
 }

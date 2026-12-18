@@ -16,11 +16,13 @@ export interface Member {
   /** Other spellings that should match (the key itself always matches). */
   aliases: string[];
   src: string;
+  /** The chibi drawing made by scripts/make-chibi.mjs. May not exist yet. */
+  chibiSrc: string;
 }
 
 const file = (key: string) => `${import.meta.env.BASE_URL}assets/avatars/${key}.png`;
 
-const LIST: Omit<Member, 'src'>[] = [
+const LIST: Omit<Member, 'src' | 'chibiSrc'>[] = [
   { key: 'dduc', name: 'Đức', aliases: ['duc', 'dduc', 'duong', 'minhduc'] },
   { key: 'manh', name: 'Mạnh', aliases: ['manh', 'mamh', 'choe'] },
   { key: 'huy', name: 'Huy', aliases: ['huy', 'hui'] },
@@ -30,7 +32,7 @@ const LIST: Omit<Member, 'src'>[] = [
   { key: 'ngoc', name: 'Ngọc', aliases: ['ngoc'] },
 ];
 
-export const MEMBERS: Member[] = LIST.map((m) => ({ ...m, src: file(m.key) }));
+export const MEMBERS: Member[] = LIST.map((m) => ({ ...m, src: file(m.key), chibiSrc: file(`${m.key}-chibi`) }));
 
 /** Lowercase, no accents (including Vietnamese đ), letters and digits only. */
 export const normalizeName = (s: string): string =>

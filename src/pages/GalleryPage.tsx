@@ -170,6 +170,7 @@ export default function GalleryPage() {
         <span className="text-xs text-muted">{all.length}/{MAX_PER_ROOM}</span>
       </div>
       <GalleryView
+        chibi
         items={visible.map(toItem)}
         filteredCount={filtered.length}
         filter={filter}

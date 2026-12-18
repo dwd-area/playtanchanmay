@@ -11,6 +11,7 @@ import RoomLayout from '@/features/rooms/RoomLayout';
 import GamePage from '@/pages/GamePage';
 import GalleryPage from '@/pages/GalleryPage';
 import DemoGallery from '@/pages/DemoGallery';
+import DemoDevil from '@/pages/DemoDevil';
 import DemoGame from '@/pages/DemoGame';
 import Library from '@/pages/Library';
 import AiCorner from '@/pages/AiCorner';
@@ -32,6 +33,7 @@ export default function App() {
               <Route path="/" element={<Landing />} />
               <Route path="/join/:code" element={<Landing />} />
               <Route path="/demo" element={<Demo />} />
+              <Route path="/demo/devil" element={<DemoDevil />} />
               <Route path="/demo/games/:gameId" element={<DemoGame />} />
               <Route path="/demo/gallery" element={<DemoGallery />} />
               <Route path="/lobby" element={<Protected><Lobby /></Protected>} />

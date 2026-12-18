@@ -20,10 +20,11 @@ export function GameContainer({ game, me, players, peers, chan, themeOverride, o
   const { state, dispatch } = useGame(game, chan, peers, me, players, options);
   const View = game.View;
   const names = Object.fromEntries(peers.map((p) => [p.userId, p.name]));
+  const avatars = Object.fromEntries(peers.map((p) => [p.userId, p.avatar]));
 
   return (
     <div data-theme={effective} data-mode={mode} className="relative mt-4 rounded-theme bg-surface p-4 text-text">
-      <View state={state} me={me} players={players} dispatch={dispatch} chan={chan} names={names} />
+      <View state={state} me={me} players={players} dispatch={dispatch} chan={chan} names={names} avatars={avatars} />
     </div>
   );
 }
