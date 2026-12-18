@@ -542,7 +542,20 @@
         "trialCaught": "🚨 Caught! {name} swapped {out} for {get}. Fine: {fine} points.",
         "trialTrap": "(and the devil tricked them, ha!)",
         "trialSaints": "😇 {names} turned the devil down and earned a halo.",
-        "gotAway": "You cheated and got away with it. Shh."
+        "gotAway": "You cheated and got away with it. Shh.",
+        "offerLinesPeek": [
+          "Psst, want a little peek at what the others are holding?",
+          "Just one tiny look at their hand. They will never know. 😈",
+          "Knowledge is power. Cheating is faster."
+        ],
+        "contractPeek": "I peek into {name}'s hand and show you {n} of their cards.",
+        "peeked": "👀 {name} is holding",
+        "youPeeked": "You peeked at {name}: {cards}.",
+        "gotPeek": [
+          "Now you know their secret. Use it wisely. Or not.",
+          "Hehe, did you see that? Neither did they."
+        ],
+        "trialPeek": "🚨 Caught! {name} peeked at {victim}'s cards ({cards}). Fine: {fine} points."
       }
     },
     "tienlen": {

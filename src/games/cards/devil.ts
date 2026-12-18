@@ -5,7 +5,8 @@ import { rankOf, rng, sortCards } from './cards';
 
 export const FINE = 5; // points a caught cheater pays (to the butler)
 export const TRAP_CHANCE = 0.25; // share of offers that make the hand worse
-export const MAX_TAKEN = 2; // swaps one player may accept per game
+export const PEEK_CHANCE = 0.3; // share of offers that show you another player's cards instead of swapping
+export const MAX_TAKEN = 2; // offers one player may accept per game
 const OFFER_WEIGHTS = [0.25, 0.35, 0.25, 0.15]; // chance that a player gets 0, 1, 2 or 3 offers in a game
 const CATCH_BASE = 0.5; // chance to catch a player who cheated once…
 const CATCH_PER_EXTRA = 0.15; // …plus this for every further swap
@@ -16,21 +17,14 @@ export interface Slot {
   after: number;
   done: boolean;
 }
-export interface DevilOffer {
-  to: string;
-  /** The card the devil takes from your hand. */
-  out: number;
-  /** The card you would get (shown only after accepting). */
-  get: number;
-  /** A trap: the new card is worse than it looks. */
-  trap: boolean;
-}
-export interface DevilCheat {
-  by: string;
-  out: number;
-  get: number;
-  trap: boolean;
-}
+/** Swap: the devil takes `out` and gives `get` (hidden until you sign). Peek: you get to see `cards` from `of`'s hand. */
+export type DevilOffer =
+  | { kind: 'swap'; to: string; out: number; get: number; trap: boolean }
+  | { kind: 'peek'; to: string; of: string; cards: number[]; trap: false };
+export type DevilCheat =
+  | { kind: 'swap'; by: string; out: number; get: number; trap: boolean }
+  | { kind: 'peek'; by: string; of: string; cards: number[] };
+export type CheatAct = { kind: 'swap'; out: number; get: number; trap: boolean } | { kind: 'peek'; of: string; cards: number[] };
 export interface DevilState {
   seed: number;
   slots: Slot[];
@@ -49,7 +43,7 @@ export interface DevilState {
   halos: Record<string, number>;
 }
 export interface Trial {
-  caught: { by: string; swaps: { out: number; get: number; trap: boolean }[] }[];
+  caught: { by: string; acts: CheatAct[] }[];
   /** Players who were tempted and refused every time. */
   saints: string[];
   fines: Record<string, number>;
@@ -135,6 +129,18 @@ export function makeOffer(hand: number[], pool: number[], rand: () => number): {
 
 export const applySwap = swapped;
 
+/** An offer to look at one or two cards of another player's hand. */
+export function makePeek(hands: Record<string, number[]>, me: string, rand: () => number): { of: string; cards: number[] } | null {
+  const victims = Object.keys(hands).filter((p) => p !== me && hands[p].length >= 3);
+  if (!victims.length) return null;
+  const of = victims[Math.floor(rand() * victims.length)];
+  const hand = [...hands[of]];
+  const n = rand() < 0.5 ? 1 : 2;
+  const cards: number[] = [];
+  for (let i = 0; i < n; i++) cards.push(hand.splice(Math.floor(rand() * hand.length), 1)[0]);
+  return { of, cards: sortCards(cards) };
+}
+
 /** Decide who the butler catches. More swaps make a player easier to catch; the butler never sees everything. */
 export function settleTrial(d: DevilState, players: string[]): Trial {
   const rand = rng((d.seed ^ 0x5bd1e995) >>> 0);
@@ -143,7 +149,11 @@ export function settleTrial(d: DevilState, players: string[]): Trial {
   for (const by of cheaters) {
     const mine = d.cheats.filter((c) => c.by === by);
     const p = Math.min(0.9, CATCH_BASE + CATCH_PER_EXTRA * (mine.length - 1));
-    if (rand() < p) caught.push({ by, swaps: mine.map(({ out, get, trap }) => ({ out, get, trap })) });
+    if (rand() < p)
+      caught.push({
+        by,
+        acts: mine.map((c): CheatAct => (c.kind === 'swap' ? { kind: 'swap', out: c.out, get: c.get, trap: c.trap } : { kind: 'peek', of: c.of, cards: c.cards })),
+      });
   }
   const saints = d.offered.filter((p) => !cheaters.includes(p));
   return { caught, saints, fines: Object.fromEntries(caught.map((c) => [c.by, FINE])) };

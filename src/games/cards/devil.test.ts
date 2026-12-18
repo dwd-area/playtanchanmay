@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { rankOf, rng } from './cards';
-import { FINE, handValue, makeOffer, newDevil, settleTrial } from './devil';
+import { FINE, handValue, makeOffer, makePeek, newDevil, settleTrial } from './devil';
 import { initState, reduceState, suggestPlay, type CState } from './shed';
 
 const ids = (n: number) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
@@ -64,6 +64,20 @@ describe('devil offers', () => {
   });
 });
 
+describe('peek offers', () => {
+  it('shows one or two cards of a real opponent hand', () => {
+    const hands = { a: [0, 4, 8, 12], b: [1, 5, 9, 13], c: [2, 6, 10, 14] };
+    for (let seed = 1; seed <= 100; seed++) {
+      const p = makePeek(hands, 'a', rng(seed))!;
+      expect(['b', 'c']).toContain(p.of);
+      expect(p.cards.length).toBeGreaterThanOrEqual(1);
+      expect(p.cards.length).toBeLessThanOrEqual(2);
+      for (const c of p.cards) expect(hands[p.of as 'b' | 'c']).toContain(c);
+    }
+    expect(makePeek({ a: [0, 1, 2], b: [3, 4] }, 'a', rng(1))).toBeNull(); // nobody with enough cards
+  });
+});
+
 describe('devil in a Sâm lốc game', () => {
   it('only exists in Sâm lốc', () => {
     expect(startGame(3, 5, 'samloc').devil).toBeDefined();
@@ -108,15 +122,22 @@ describe('devil in a Sâm lốc game', () => {
       expect(() => reduceState(s, { type: 'devil', accept: true }, other)).toThrow();
       const taken = reduceState(s, { type: 'devil', accept: true }, found.to);
       expect(taken.hands[found.to]).toHaveLength(s.hands[found.to].length);
-      expect(taken.hands[found.to]).toContain(found.get);
-      expect(taken.hands[found.to]).not.toContain(found.out);
+      if (found.kind === 'swap') {
+        expect(taken.hands[found.to]).toContain(found.get);
+        expect(taken.hands[found.to]).not.toContain(found.out);
+      } else {
+        expect(taken.hands).toEqual(s.hands); // a peek changes nothing on the table
+        for (const c of found.cards) expect(s.hands[found.of]).toContain(c);
+        expect(found.cards.length).toBeGreaterThanOrEqual(1);
+        expect(found.cards.length).toBeLessThanOrEqual(2);
+      }
       expect(taken.devil!.cheats).toHaveLength(1);
     }
   });
 
   it('settleTrial catches more often with more swaps', () => {
     const base = newDevil(3, ids(2), []);
-    const one = settleTrial({ ...base, cheats: [{ by: 'p1', out: 0, get: 4, trap: false }] }, ids(2));
+    const one = settleTrial({ ...base, cheats: [{ kind: 'swap', by: 'p1', out: 0, get: 4, trap: false }] }, ids(2));
     expect(one.caught.length).toBeLessThanOrEqual(1);
   });
 });

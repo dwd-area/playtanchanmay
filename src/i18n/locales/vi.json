@@ -542,7 +542,20 @@
         "trialCaught": "🚨 Bắt quả tang! {name} đã đổi {out} lấy {get}. Phạt {fine} điểm.",
         "trialTrap": "(lại còn bị quỷ nhỏ lừa nữa, haha!)",
         "trialSaints": "😇 {names} từ chối quỷ nhỏ và nhận được vầng hào quang.",
-        "gotAway": "Bạn đã ăn gian mà không bị bắt. Suỵt."
+        "gotAway": "Bạn đã ăn gian mà không bị bắt. Suỵt.",
+        "offerLinesPeek": [
+          "Suỵt, muốn liếc xem người khác cầm bài gì không?",
+          "Chỉ nhìn một chút thôi. Họ sẽ không biết đâu. 😈",
+          "Biết là sức mạnh. Gian lận thì nhanh hơn."
+        ],
+        "contractPeek": "Mình nhòm vào bài của {name} và cho bạn xem {n} lá.",
+        "peeked": "👀 {name} đang cầm",
+        "youPeeked": "Bạn đã nhìn trộm {name}: {cards}.",
+        "gotPeek": [
+          "Giờ bạn biết bí mật của họ rồi. Dùng cho khéo nhé. Hoặc không.",
+          "Hehe, thấy chưa? Họ cũng không thấy bạn nhìn đâu."
+        ],
+        "trialPeek": "🚨 Bắt quả tang! {name} nhìn trộm bài của {victim} ({cards}). Phạt {fine} điểm."
       }
     },
     "tienlen": {

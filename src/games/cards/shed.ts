@@ -1,7 +1,7 @@
 // Shared engine for "shedding" games where you play cards until your hand is empty: Tiến lên and Sâm lốc.
 // Rules that differ live in rules.ts (by variant); this file runs the table: deal, turns, tricks, passing, scoring.
 import { fullDeck, rng, shuffle, sortCards, rankOf } from './cards';
-import { applySwap, makeOffer, newDevil, settleTrial, MAX_TAKEN, type DevilState, type Trial } from './devil';
+import { applySwap, makeOffer, makePeek, newDevil, settleTrial, MAX_TAKEN, PEEK_CHANCE, type DevilOffer, type DevilState, type Trial } from './devil';
 import { beats, candidatePlays, classify, instantWin, isChopOfTwo, type Combo, type InstantWin, type Variant } from './rules';
 
 const GRACE_MS = 1500; // tolerance for clock differences between players
@@ -366,8 +366,18 @@ function devilStep(prev: CState, next: CState, deal: boolean, seed = 0): CState 
       d = { ...d, slots };
       if (taken < MAX_TAKEN) {
         const draft = { ...next, devil: d };
-        const offer = makeOffer(hand, pool(draft), rng((d.seed + 1000 + d.made) >>> 0));
-        if (offer) d = { ...d, made: d.made + 1, offer: { to: who, ...offer }, offered: d.offered.includes(who) ? d.offered : [...d.offered, who] };
+        const rand = rng((d.seed + 1000 + d.made) >>> 0);
+        const peekFirst = rand() < PEEK_CHANCE;
+        const swap = (): DevilOffer | null => {
+          const o = makeOffer(hand, pool(draft), rand);
+          return o && { kind: 'swap', to: who, ...o };
+        };
+        const peek = (): DevilOffer | null => {
+          const o = makePeek(next.hands, who, rand);
+          return o && { kind: 'peek', to: who, trap: false, ...o };
+        };
+        const offer = peekFirst ? peek() ?? swap() : swap() ?? peek();
+        if (offer) d = { ...d, made: d.made + 1, offer, offered: d.offered.includes(who) ? d.offered : [...d.offered, who] };
       }
     }
   }
@@ -392,8 +402,13 @@ export function reduceState(s: CState, a: CAction, pid: string): CState {
   if (a.type === 'devil') {
     const d = s.devil;
     if (!d?.offer || d.offer.to !== pid || s.phase !== 'play') throw new Error('no offer');
-    const { out, get, trap } = d.offer;
+    const offer = d.offer;
     if (!a.accept) return { ...s, devil: { ...d, offer: null } };
+    if (offer.kind === 'peek') {
+      if (!offer.cards.every((c) => s.hands[offer.of]?.includes(c))) throw new Error('offer is stale');
+      return { ...s, devil: { ...d, offer: null, cheats: [...d.cheats, { kind: 'peek', by: pid, of: offer.of, cards: offer.cards }] } };
+    }
+    const { out, get, trap } = offer;
     const hand = s.hands[pid];
     if (!hand.includes(out) || !pool(s).includes(get)) throw new Error('offer is stale');
     return {
@@ -404,7 +419,7 @@ export function reduceState(s: CState, a: CAction, pid: string): CState {
         offer: null,
         stock: sortCards([...d.stock.filter((c) => c !== get), out]),
         played: d.played.filter((c) => c !== get),
-        cheats: [...d.cheats, { by: pid, out, get, trap }],
+        cheats: [...d.cheats, { kind: 'swap', by: pid, out, get, trap }],
       },
     };
   }
