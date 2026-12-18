@@ -505,6 +505,44 @@
         "unlimited": "Không giới hạn",
         "strict": "Kiểm tra nước đi hợp lệ",
         "instant": "Tới trắng"
+      },
+      "devil": {
+        "offerTitle": "Suỵt… tí hon của bạn có kèo",
+        "offerLines": [
+          "Muốn ăn gian một chút không? Chỉ mình bạn biết thôi.",
+          "Không ai nhìn đâu… đổi một lá thôi, một lá thôi mà.",
+          "Bạn xứng đáng có bài đẹp hơn. Tin mình đi!",
+          "Thề là lá may mắn. Gần như chắc chắn. Chắc vậy."
+        ],
+        "contract": "Mình lấy lá {card} của bạn và đưa lại một lá \"may mắn\".",
+        "fineprint": "Chữ nhỏ: không đảm bảo may mắn. Quản gia có thể bắt được bạn, khi đó bạn nộp phạt {fine} điểm. Quỷ nhỏ không chịu trách nhiệm gì hết.",
+        "sign": "Ký luôn (gian lận)",
+        "refuse": "Thôi cảm ơn",
+        "youGot": "Bạn nhận được {card}.",
+        "gotGood": [
+          "Hehe, lá đẹp chưa? Suỵt!",
+          "Đã bảo mà. Giờ làm mặt ngây thơ đi."
+        ],
+        "gotTrap": [
+          "Hehehe, tiếc quá, lá này bị nguyền!",
+          "Mình nói may mắn hả? Ý mình là… cay cay."
+        ],
+        "cheers": [
+          "Chúc quý vị may mắn, người giỏi nhất sẽ thắng!",
+          "Chia bài xong rồi! Chơi đẹp nhé, các vị khách quý.",
+          "Tuyệt vời. Tôi sẽ dõi theo… từng người một.",
+          "Nhớ nhé: kẻ gian lận không bao giờ thịnh vượng. Thường là vậy."
+        ],
+        "dealing": "Quản gia đang xào bài rất trang trọng…",
+        "trialTitle": "Phiên tòa của quản gia",
+        "trialNone": [
+          "Hôm nay quản gia không bắt được ai. Hay là ông bỏ sót?",
+          "Không bắt được kẻ nào. Trung thực đến đáng ngờ."
+        ],
+        "trialCaught": "🚨 Bắt quả tang! {name} đã đổi {out} lấy {get}. Phạt {fine} điểm.",
+        "trialTrap": "(lại còn bị quỷ nhỏ lừa nữa, haha!)",
+        "trialSaints": "😇 {names} từ chối quỷ nhỏ và nhận được vầng hào quang.",
+        "gotAway": "Bạn đã ăn gian mà không bị bắt. Suỵt."
       }
     },
     "tienlen": {

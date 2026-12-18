@@ -11,6 +11,8 @@ export interface GameViewProps<S, A> {
   chan?: Chan;
   /** Display names by user id. */
   names?: Record<string, string>;
+  /** Avatar value (see features/hangout/avatars.ts) by user id. */
+  avatars?: Record<string, string>;
 }
 
 /** A setting the host picks before a game starts. Values are plain strings/numbers so they travel in the room message. */

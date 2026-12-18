@@ -505,6 +505,44 @@
         "unlimited": "Unlimited",
         "strict": "Check that plays are legal",
         "instant": "Instant wins (tới trắng)"
+      },
+      "devil": {
+        "offerTitle": "Psst… little you has a deal",
+        "offerLines": [
+          "Want to cheat a little? Only you will know. 😈",
+          "Nobody is looking… swap one card, just one.",
+          "You deserve better cards. Trust me!",
+          "I swear it is a lucky one. Mostly. Probably."
+        ],
+        "contract": "I take your {card} and hand you a \"lucky\" card in return.",
+        "fineprint": "Fine print: lucky is not guaranteed. The butler may catch you, and then you pay {fine} points. The devil is not responsible for any of this.",
+        "sign": "Sign it (cheat)",
+        "refuse": "No thanks",
+        "youGot": "You got {card}.",
+        "gotGood": [
+          "Hehe, nice card, right? Shh!",
+          "Told you. Now look innocent."
+        ],
+        "gotTrap": [
+          "Hehehe, oops, that one was cursed!",
+          "Did I say lucky? I meant… spicy."
+        ],
+        "cheers": [
+          "Good luck, everyone, and may the best player win!",
+          "Cards dealt! Play fair, dear guests.",
+          "Splendid. I shall be watching… every one of you.",
+          "Remember: cheaters never prosper. Usually."
+        ],
+        "dealing": "Shuffling the cards with great ceremony…",
+        "trialTitle": "The butler's trial",
+        "trialNone": [
+          "The butler found no cheaters today. Or did he miss them?",
+          "Not a single culprit caught. How suspiciously honest."
+        ],
+        "trialCaught": "🚨 Caught! {name} swapped {out} for {get}. Fine: {fine} points.",
+        "trialTrap": "(and the devil tricked them, ha!)",
+        "trialSaints": "😇 {names} turned the devil down and earned a halo.",
+        "gotAway": "You cheated and got away with it. Shh."
       }
     },
     "tienlen": {
