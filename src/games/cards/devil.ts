@@ -99,19 +99,51 @@ export function handValue(hand: number[]): number {
 
 const swapped = (hand: number[], out: number, get: number) => sortCards([...hand.filter((c) => c !== out), get]);
 
-/** Picks the swap for one offer. Honest offers improve the hand a little; traps make it a little worse. Never hands out a 2 or a four of a kind. */
+const rankCounts = (hand: number[]) => {
+  const counts = new Array(13).fill(0);
+  for (const c of hand) counts[rankOf(c)]++;
+  return counts;
+};
+/** Length of the run of consecutive ranks (2s excluded) that contains rank r. */
+const runLen = (counts: number[], r: number) => {
+  if (r >= 12 || !counts[r]) return 0;
+  let lo = r;
+  let hi = r;
+  while (lo > 0 && counts[lo - 1] > 0) lo--;
+  while (hi < 11 && counts[hi + 1] > 0) hi++;
+  return hi - lo + 1;
+};
+/** What a swap builds: a triple (get matches a pair), a run of 3+ (get fills the gap), a pair (get matches a single), or nothing worth it.
+ *  The card taken away must be a spare one: never part of a pair, a triple or a run. */
+export function comboOf(hand: number[], out: number, get: number): 'triple' | 'run' | 'pair' | null {
+  const counts = rankCounts(hand);
+  const ro = rankOf(out);
+  const rg = rankOf(get);
+  if (ro === 12 || rg === 12 || ro === rg) return null;
+  if (counts[ro] >= 2 || runLen(counts, ro) >= 3) return null;
+  const after = counts.slice();
+  after[ro]--;
+  after[rg]++;
+  if (counts[rg] === 2) return 'triple';
+  if (counts[rg] === 0 && runLen(after, rg) >= 3) return 'run';
+  if (counts[rg] === 1) return 'pair';
+  return null;
+}
+
+/** Picks the swap for one offer. An honest offer builds a real combination (a pair, a triple or a run) out of a spare card; a trap makes the hand a little worse.
+ *  Never hands out a 2 or a four of a kind. Returns null when nothing good can be offered. */
 export function makeOffer(hand: number[], pool: number[], rand: () => number): { out: number; get: number; trap: boolean } | null {
   const base = handValue(hand);
-  const options: { out: number; get: number; d: number }[] = [];
+  const options: { out: number; get: number; d: number; combo: ReturnType<typeof comboOf> }[] = [];
   for (const out of hand) {
     for (const get of pool) {
       if (rankOf(get) === 12 || rankOf(get) === rankOf(out)) continue;
       const next = swapped(hand, out, get);
       if (next.filter((c) => rankOf(c) === rankOf(get)).length >= 4) continue;
-      options.push({ out, get, d: handValue(next) - base });
+      options.push({ out, get, d: handValue(next) - base, combo: comboOf(hand, out, get) });
     }
   }
-  const choose = (list: typeof options) => list[Math.floor(rand() * list.length)];
+  const choose = <T,>(list: T[]) => list[Math.floor(rand() * list.length)];
   const wantTrap = rand() < TRAP_CHANCE;
   if (wantTrap) {
     const bad = options.filter((o) => o.d <= -1 && o.d >= -4);
@@ -120,10 +152,12 @@ export function makeOffer(hand: number[], pool: number[], rand: () => number): {
       return { out: o.out, get: o.get, trap: true };
     }
   }
-  const good = options.filter((o) => o.d >= 1 && o.d <= 4);
-  const any = good.length ? good : options.filter((o) => o.d >= 1);
-  if (!any.length) return null;
-  const o = choose(any);
+  const good = options.filter((o) => o.combo && o.d >= 1);
+  if (!good.length) return null;
+  // Triples and runs are the big prizes, so they come up more often than a plain pair.
+  const weight = { triple: 4, run: 4, pair: 2 } as const;
+  const bag = good.flatMap((o) => Array.from({ length: weight[o.combo!] }, () => o));
+  const o = choose(bag);
   return { out: o.out, get: o.get, trap: false };
 }
 
