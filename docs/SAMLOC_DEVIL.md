@@ -18,3 +18,6 @@ Secret by design: the in-app rules text does not mention it. Code: `src/games/ca
 **Tune it**: constants at the top of `devil.ts` (`FINE`, `TRAP_CHANCE`, `MAX_TAKEN`, offer odds, catch odds). Lines the devil and butler say: `games.cards.devil.*` in `en.json` and `vi.json`. Art is SVG in `devil/Art.tsx`.
 
 **Known limit**: like every hidden thing in this app, offers live in the shared game state, so someone with browser dev tools could peek. Accepted for a friends-only site.
+
+## Keep it a secret
+Players must not know "little you" exists until the first offer pops up. So: the in-app rules never mention him, the butler's deal-time lines are neutral (no hints about cheaters or watching), and the `/demo/devil` page has no link from the public demo page (the URL still works if you type it, so do not share it with the players).
