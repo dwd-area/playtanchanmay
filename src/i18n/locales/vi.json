@@ -81,10 +81,10 @@
     "send": "Gửi",
     "loadOlder": "Tải tin nhắn cũ hơn",
     "empty": "Chưa có tin nhắn. Chào mọi người nhé!",
-    "butler": "Quản gia",
-    "askButler": "Hỏi Quản gia",
-    "askPlaceholder": "Hỏi Quản gia bất cứ điều gì…",
-    "butlerThinking": "Quản gia đang suy nghĩ…",
+    "butler": "Mông",
+    "askButler": "Hỏi Mông",
+    "askPlaceholder": "Hỏi Mông bất cứ điều gì…",
+    "butlerThinking": "Mông đang suy nghĩ…",
     "normalChat": "Về khung chat",
     "tabRoom": "Phòng",
     "unread": "Tin nhắn chưa đọc",
@@ -515,7 +515,7 @@
           "Thề là lá may mắn. Gần như chắc chắn. Chắc vậy."
         ],
         "contract": "Mình lấy lá {card} của bạn và đưa lại một lá \"may mắn\".",
-        "fineprint": "Chữ nhỏ: không đảm bảo may mắn. Quản gia có thể bắt được bạn, khi đó bạn nộp phạt {fine} điểm. Quỷ nhỏ không chịu trách nhiệm gì hết.",
+        "fineprint": "Chữ nhỏ: không đảm bảo may mắn. Mông có thể bắt được bạn, khi đó bạn nộp phạt {fine} điểm. Quỷ nhỏ không chịu trách nhiệm gì hết.",
         "sign": "Ký luôn (gian lận)",
         "refuse": "Thôi cảm ơn",
         "youGot": "Bạn nhận được {card}.",
@@ -533,10 +533,10 @@
           "Tuyệt vời. Chúc các vị khách quý chơi vui vẻ.",
           "Chúc các lá bài luôn mỉm cười với quý vị."
         ],
-        "dealing": "Quản gia đang xào bài rất trang trọng…",
-        "trialTitle": "Phiên tòa của quản gia",
+        "dealing": "Mông đang xào bài rất trang trọng…",
+        "trialTitle": "Phiên tòa của Mông",
         "trialNone": [
-          "Hôm nay quản gia không bắt được ai. Hay là ông bỏ sót?",
+          "Hôm nay Mông không bắt được ai. Hay là ông bỏ sót?",
           "Không bắt được kẻ nào. Trung thực đến đáng ngờ."
         ],
         "trialCaught": "🚨 Bắt quả tang! {name} đã đổi {out} lấy {get}. Phạt {fine} điểm.",
@@ -763,13 +763,13 @@
     }
   },
   "butler": {
-    "hint": "Mẹo: nhấn Alt+B để hỏi Quản gia.",
+    "hint": "Mẹo: nhấn Alt+B để hỏi Mông.",
     "bilingual": "Trả lời bằng cả hai ngôn ngữ",
     "errors": {
-      "cooldown": "Quản gia cần vài giây giữa các câu hỏi.",
-      "user": "Bạn đã dùng hết lượt hỏi Quản gia hôm nay.",
-      "global": "Hôm nay Quản gia đã nghỉ ngơi.",
-      "generic": "Hiện Quản gia chưa sẵn sàng."
+      "cooldown": "Mông cần vài giây giữa các câu hỏi.",
+      "user": "Bạn đã dùng hết lượt hỏi Mông hôm nay.",
+      "global": "Hôm nay Mông đã nghỉ ngơi.",
+      "generic": "Hiện Mông chưa sẵn sàng."
     }
   },
   "vibes": {
