@@ -3,7 +3,7 @@
 Secret by design: the in-app rules text does not mention it. Code: `src/games/cards/devil.ts` (logic), `shed.ts` (`devilStep`, the `devil` action), `src/games/cards/devil/` (art and screens). Tests: `devil.test.ts`.
 
 **How a game goes**
-1. At the deal the game decides who gets offers: each player gets 0, 1, 2 or 3 offers (25/35/25/15 %), but at least two players always get one. An offer appears on its player's own turn after a set number of plays.
+1. At the deal the game decides who gets offers: each player gets 0, 1, 2 or 3 offers (10/30/35/25 %), but at least two players always get one. An offer appears on its player's own turn after a set number of plays.
 2. There are two kinds of offer (70 % swap, 30 % peek).
    - **Swap:** the offer shows the card the devil would take. The card you would get stays hidden ("lucky card?").
    - **Peek:** the devil shows you 1 or 2 random cards from another player's hand. They stay on your screen until those cards are played. Peeking is cheating too: it counts for the butler's trial and the fine.

@@ -515,7 +515,7 @@
           "I swear it is a lucky one. Mostly. Probably."
         ],
         "contract": "I take your {card} and hand you a \"lucky\" card in return.",
-        "fineprint": "Fine print: lucky is not guaranteed. Mông may catch you, and then you pay {fine} points. The devil is not responsible for any of this.",
+        "fineprint": "Fine print: lucky is not guaranteed. Mông may catch you, and then you pay {fine} points. Little you is not responsible for any of this.",
         "sign": "Sign it (cheat)",
         "refuse": "No thanks",
         "youGot": "You got {card}.",
@@ -540,8 +540,8 @@
           "Not a single culprit caught. How suspiciously honest."
         ],
         "trialCaught": "🚨 Caught! {name} swapped {out} for {get}. Fine: {fine} points.",
-        "trialTrap": "(and the devil tricked them, ha!)",
-        "trialSaints": "😇 {names} turned the devil down and earned a halo.",
+        "trialTrap": "(and little you tricked them, ha!)",
+        "trialSaints": "😇 {names} turned little you down and earned a halo.",
         "gotAway": "You cheated and got away with it. Shh.",
         "offerLinesPeek": [
           "Psst, want a little peek at what the others are holding?",

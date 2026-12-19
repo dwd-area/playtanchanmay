@@ -507,7 +507,7 @@
         "instant": "Tới trắng"
       },
       "devil": {
-        "offerTitle": "Suỵt… tí hon của bạn có kèo",
+        "offerTitle": "Suỵt… little you có kèo",
         "offerLines": [
           "Muốn ăn gian một chút không? Chỉ mình bạn biết thôi.",
           "Không ai nhìn đâu… đổi một lá thôi, một lá thôi mà.",
@@ -515,7 +515,7 @@
           "Thề là lá may mắn. Gần như chắc chắn. Chắc vậy."
         ],
         "contract": "Mình lấy lá {card} của bạn và đưa lại một lá \"may mắn\".",
-        "fineprint": "Chữ nhỏ: không đảm bảo may mắn. Mông có thể bắt được bạn, khi đó bạn nộp phạt {fine} điểm. Quỷ nhỏ không chịu trách nhiệm gì hết.",
+        "fineprint": "Chữ nhỏ: không đảm bảo may mắn. Mông có thể bắt được bạn, khi đó bạn nộp phạt {fine} điểm. Little you không chịu trách nhiệm gì hết.",
         "sign": "Ký luôn (gian lận)",
         "refuse": "Thôi cảm ơn",
         "youGot": "Bạn nhận được {card}.",
@@ -540,8 +540,8 @@
           "Không bắt được kẻ nào. Trung thực đến đáng ngờ."
         ],
         "trialCaught": "🚨 Bắt quả tang! {name} đã đổi {out} lấy {get}. Phạt {fine} điểm.",
-        "trialTrap": "(lại còn bị quỷ nhỏ lừa nữa, haha!)",
-        "trialSaints": "😇 {names} từ chối quỷ nhỏ và nhận được vầng hào quang.",
+        "trialTrap": "(lại còn bị little you lừa nữa, haha!)",
+        "trialSaints": "😇 {names} từ chối little you và nhận được vầng hào quang.",
         "gotAway": "Bạn đã ăn gian mà không bị bắt. Suỵt.",
         "offerLinesPeek": [
           "Suỵt, muốn liếc xem người khác cầm bài gì không?",
