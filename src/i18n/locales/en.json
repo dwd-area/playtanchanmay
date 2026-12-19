@@ -81,10 +81,10 @@
     "send": "Send",
     "loadOlder": "Load older messages",
     "empty": "No messages yet. Say hi!",
-    "butler": "Butler",
-    "askButler": "Ask the Butler",
-    "askPlaceholder": "Ask the Butler anything…",
-    "butlerThinking": "The Butler is thinking…",
+    "butler": "Mông",
+    "askButler": "Ask Mông",
+    "askPlaceholder": "Ask Mông anything…",
+    "butlerThinking": "Mông is thinking…",
     "normalChat": "Back to chat",
     "tabRoom": "Room",
     "unread": "Unread messages",
@@ -515,7 +515,7 @@
           "I swear it is a lucky one. Mostly. Probably."
         ],
         "contract": "I take your {card} and hand you a \"lucky\" card in return.",
-        "fineprint": "Fine print: lucky is not guaranteed. The butler may catch you, and then you pay {fine} points. The devil is not responsible for any of this.",
+        "fineprint": "Fine print: lucky is not guaranteed. Mông may catch you, and then you pay {fine} points. The devil is not responsible for any of this.",
         "sign": "Sign it (cheat)",
         "refuse": "No thanks",
         "youGot": "You got {card}.",
@@ -534,9 +534,9 @@
           "May the cards be kind to you all."
         ],
         "dealing": "Shuffling the cards with great ceremony…",
-        "trialTitle": "The butler's trial",
+        "trialTitle": "Mông's trial",
         "trialNone": [
-          "The butler found no cheaters today. Or did he miss them?",
+          "Mông found no cheaters today. Or did he miss them?",
           "Not a single culprit caught. How suspiciously honest."
         ],
         "trialCaught": "🚨 Caught! {name} swapped {out} for {get}. Fine: {fine} points.",
@@ -763,13 +763,13 @@
     }
   },
   "butler": {
-    "hint": "Tip: press Alt+B to ask the Butler a question.",
+    "hint": "Tip: press Alt+B to ask Mông a question.",
     "bilingual": "Reply in both languages",
     "errors": {
-      "cooldown": "The Butler needs a few seconds between questions.",
-      "user": "You've used up your Butler questions for today.",
-      "global": "The Butler is resting for today.",
-      "generic": "The Butler is unavailable right now."
+      "cooldown": "Mông needs a few seconds between questions.",
+      "user": "You've used up your questions for Mông for today.",
+      "global": "Mông is resting for today.",
+      "generic": "Mông is unavailable right now."
     }
   },
   "vibes": {

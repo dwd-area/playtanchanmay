@@ -45,7 +45,7 @@ export default function Landing() {
     setErr('');
     try {
       if (mode === 'create' && roomKey.trim() && !isValidKey(roomKey)) throw new Error('KEY_INVALID');
-      await signInGuest({ name, avatar, colorIdx }, token);
+      await signInGuest({ name, avatar, colorIdx }, token || undefined);
       rememberAvatar(avatar, picked);
       const room =
         mode === 'create'
