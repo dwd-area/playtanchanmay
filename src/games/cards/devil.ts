@@ -7,7 +7,7 @@ export const FINE = 5; // points a caught cheater pays (to the butler)
 export const TRAP_CHANCE = 0.25; // share of offers that make the hand worse
 export const PEEK_CHANCE = 0.3; // share of offers that show you another player's cards instead of swapping
 export const MAX_TAKEN = 2; // offers one player may accept per game
-const OFFER_WEIGHTS = [0.25, 0.35, 0.25, 0.15]; // chance that a player gets 0, 1, 2 or 3 offers in a game
+const OFFER_WEIGHTS = [0.1, 0.3, 0.35, 0.25]; // chance that a player gets 0, 1, 2 or 3 offers in a game
 const CATCH_BASE = 0.5; // chance to catch a player who cheated once…
 const CATCH_PER_EXTRA = 0.15; // …plus this for every further swap
 
@@ -67,10 +67,10 @@ export function newDevil(seed: number, players: string[], stock: number[], halos
   }
   const slots: Slot[] = [];
   players.forEach((to, i) => {
-    let after = 1 + Math.floor(rand() * 5);
+    let after = 1 + Math.floor(rand() * 3);
     for (let k = 0; k < counts[i]; k++) {
       slots.push({ to, after, done: false });
-      after += 3 + Math.floor(rand() * 4);
+      after += 2 + Math.floor(rand() * 3);
     }
   });
   return { seed: (seed ^ 0x9e3779b9) >>> 0, slots, made: 0, plays: 0, stock: sortCards(stock), played: [], offer: null, offered: [], cheats: [], halos };
