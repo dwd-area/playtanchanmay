@@ -1,3 +1,5 @@
+> Project paused 2026-12-21. Start with `docs/HANDOFF.md` (current status, setup state, gaps, next steps).
+
 # Playtanchanmay: integration plan and roadmap
 
 Last updated: 2026-11-30. Status: steps 1-2 built (UI previewable at /demo). Step 3 (Butler) built, untested against a live backend. Steps 4 (vibes + clock) and 5 (direct messages) built, untested against a live backend. Seat fix, Connect Four, Draw & Guess and Jigsaw done. Invites, room settings, custom room keys and the gallery done. Next: AI features, backend verification, deployment.

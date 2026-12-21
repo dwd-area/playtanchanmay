@@ -1,3 +1,5 @@
+> Coming back after a break? Read `docs/HANDOFF.md` first.
+
 # Playtanchanmay
 
 Private multiplayer hangout and games platform for 6–10 friends.
